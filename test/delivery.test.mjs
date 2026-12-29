@@ -28,7 +28,8 @@ test('shipping sources are closed over local imports, outside materials stay out
   }
   const all = (await readdir('game',{recursive:true})).filter(f=>/\.(js|json|html)$/.test(f))
   assert.deepEqual(all.sort(),[...sources,'pointer-coordinates.js'].sort())
-  assert.deepEqual(sounds.map(asset).sort(),['bounce','clasp','click','crack','duvet','gasp','glide','pop','sigh','swish','thud']
+  assert.deepEqual(sounds.map(asset).sort(),['bounce','clasp','click','crack','duvet','gasp','glide','pop','sigh','swish','thud',
+    'breeze','flip','muffle','paw','pearls','rings','snore','stamp'].sort()
     .map(id=>'./assets/'+id+'.mp3'))
   const episode = await read('game/episode.js')
   const clips = [...episode.matchAll(/(\w+): \(\) => new Audio\('([^']+)'\)/g)]
@@ -54,8 +55,8 @@ test('the official input plan is a separate Feed-only sequence of individual tap
   const plan = JSON.parse(await read('qa/feed.json'))
   assert.equal(plan.feed_only,true)
   assert.deepEqual(plan.steps.map(s=>s.id),['drop','again','retry-drop','bonus','cover','replay'])
-  const cues = ['bonus','first','bonus','second','replay','first']
-  const buttons = [null,'retry',null,'bonus',null,'replay']
+  const cues = ['bonus','first','bonus','second','chase','first']
+  const buttons = [null,'retry',null,'bonus',null,'retry']
   for (const [index,step] of plan.steps.entries()) {
     assert.equal(step.scene,'feed')
     assert.equal(step.gesture.type,'tap')

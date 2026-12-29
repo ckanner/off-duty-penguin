@@ -1,10 +1,8 @@
-import { painter } from './paint.js'
 import { DROP, LAND, POSE, CHOICE } from './rules.js'
 
 import { unit, mix, smooth, beat, approach, firstPose, secondPose, titleOpacity } from './acting.js'
 
-export function makeScene(ctx, images) {
-  const pen = painter(ctx, images)
+export function makeScene(ctx, pen) {
   const { sprite, star, oval } = pen
 
   function flakes(time) {
@@ -174,7 +172,7 @@ export function makeScene(ctx, images) {
     }
   }
 
-  return function draw(view, s, pressed) {
+  return function draw(view, s, pressed, chase = false) {
     const x = 360+s.x
     const after = s.aiming ? -LAND : s.age - LAND
     const fall = unit((s.age - DROP)/(LAND - DROP)) ** 2
@@ -193,7 +191,21 @@ export function makeScene(ctx, images) {
       mix(219, bag ? 259 : 372, zoom), .17*spring)
     if (s.aiming || s.age < DROP) suspended(s,x,s.aiming && pressed === 'drop')
     else if (s.act === 1) first(s,x,fall,zoom,30*spring,after)
-    else second(s,x,fall,zoom,30*spring,after)
+    else {
+      if (chase && s.age>1010) {
+        // Friday spots the incoming dot just before the sequel button.
+        const peep=approach(s.age,1010,292)
+        const ping=approach(s.age,1253,170)
+        sprite('cat',479+17*peep,806-106*peep,130*peep,.23)
+        if(ping) {
+          oval(536,635,25*ping,25*ping,'#ffb887')
+          oval(536,635,21*ping,21*ping,'#f34a38')
+          oval(530,628,6*ping,4*ping,'#ffccb8')
+          star(561,603,12*beat(s.age,1208,293))
+        }
+      }
+      second(s,x,fall,zoom,30*spring,after)
+    }
     ctx.restore()
 
     const outgoing = 1 - unit(t/.32)
@@ -201,7 +213,10 @@ export function makeScene(ctx, images) {
     if (result) pen.heading(view.ending, result, titleOpacity(result, after))
     if (!s.aiming && s.age >= CHOICE) {
       if (s.act === 1) for (const b of view.first) pen.button(b, b.action === pressed)
-      else pen.button(view.solo, pressed === 'again')
+      else if (chase) {
+        pen.button(view.first[0],pressed === 'again')
+        pen.button(view.first[1],pressed === 'chase','追下集')
+      } else pen.button(view.solo, pressed === 'again')
     }
   }
 }

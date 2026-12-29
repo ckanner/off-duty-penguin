@@ -94,7 +94,7 @@ try {
     },goal)
     await click(182,269)
     const first=stage1.includes(goal)
-    await buttons(first?2:1)
+    await buttons(2)
     const buf=await shot(index+'-'+goal)
     const patch=await raw(sharp(buf).extract({left:103,top:147,width:184,height:41}))
     const scores=(first?stage1:stage2).map(key=>{
@@ -119,7 +119,7 @@ try {
     await verifyReply(await raw(sharp(await shot(i+'-reply'))),first.seen)
     expected.push('click','glide')
     const second=await release(end,i)
-    await click(195,533)
+    await click(130,533)
     await buttons(0)
     expected.push('click','glide')
     report.routes.push({first,second})

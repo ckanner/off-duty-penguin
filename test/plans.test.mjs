@@ -55,11 +55,11 @@ test('coverage diagnostics list every missing route without borrowing from a dif
 
 test('changing game inputs, challenge plans or a visual oracle invalidates the review', async t=>{
   const root=await scratch(t)
-  for (const path of ['game','qa','foley','design/raw','design/words.png','tools/media.mjs']) {
+  for (const path of ['game','qa','foley','design/raw','design/words.png','tools/media.mjs','tools/plates.mjs','design/season/plates']) {
     await cp(path,join(root,path),{recursive:true})
   }
   assert.equal(await evidenceKey(root),await evidenceKey('.'))
-  for (const file of ['game/rules.js','qa/markers/sides.json','qa/markers/from-home.png','design/words.png']) {
+  for (const file of ['game/rules.js','qa/markers/sides.json','qa/markers/from-home.png','design/words.png','design/season/plates/bai.png']) {
     const previous=await evidenceKey(root)
     await appendFile(join(root,file),'changed')
     assert.notEqual(await evidenceKey(root),previous)

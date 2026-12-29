@@ -93,7 +93,7 @@
     },
     {
       "id": "cover",
-      "name": "松开被子等独立的重玩按钮",
+      "name": "松开被子等重来和追下集",
       "scene": "feed",
       "canvas_point": {
         "x": 0.596,
@@ -110,15 +110,15 @@
           "height": 0.022,
           "min_fraction": 0.92
         },
-        "appear": "markers/replay.png"
+        "appear": "markers/chase.png"
       }
     },
     {
       "id": "replay",
-      "name": "再玩一局回到第一幕",
+      "name": "点左侧重来回到第一幕",
       "scene": "feed",
       "canvas_point": {
-        "x": 0.5,
+        "x": 0.333,
         "y": 0.7
       },
       "gesture": {
@@ -134,7 +134,7 @@
         },
         "appear": "markers/first.png"
       },
-      "target": "markers/replay.png"
+      "target": "markers/retry.png"
     }
   ]
 }

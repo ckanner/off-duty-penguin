@@ -16,11 +16,11 @@ test('all cuts, title rows and button labels fit the source atlases', () => {
   assert.deepEqual(replies,['home','both','bag'])
 })
 
-test('sixteen shipping assets fit the episode budget and are decodable images or mono MP3s', async t => {
+test('first five sheets and nineteen sounds fit the episode budget and are decodable images or mono MP3s', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'media-test-'))
   t.after(() => rm(dir, {recursive: true, force: true}))
   const { files, total } = await exportMedia(dir)
-  assert.equal(new Set(files).size, 16)
+  assert.equal(new Set(files).size, 24)
   assert.ok(total < 1_020_000, 'Revisit the artwork budget: ' + total)
   let pixels=0
   for (const [id, [w, h]] of Object.entries(sheets)) {
@@ -54,10 +54,10 @@ test('sixteen shipping assets fit the episode budget and are decodable images or
     unique.add(bytes.toString('base64'))
     const skip = bytes.subarray(0, 3).toString() === 'ID3'
       ? 10 + bytes.subarray(6, 10).reduce((n,b) => n * 128 + b, 0) : 0
-    assert.ok(bytes.length > 700 && bytes.length < 7000)
+    assert.ok(bytes.length > 700 && bytes.length < (id==='breeze'?8500:id==='snore'?7200:7000))
     assert.equal(bytes.readUInt16BE(skip) & 0xfffe, 0xfffa) // MPEG-1 Layer III
     assert.equal(bytes[skip + 2] & 0xfc, 0x60) // 80 kbps, 44.1 kHz
     assert.equal(bytes[skip + 3] >>> 6, 3) // mono
   }
-  assert.equal(unique.size, 11)
+  assert.equal(unique.size, 19)
 })

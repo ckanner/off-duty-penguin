@@ -71,7 +71,7 @@ try {
     await tap(.65,.34)
     await stepFrames(97)
     await save()
-    await tap(.5,.7)
+    await tap(.333,.7)
     await save()
     await p.close()
     assert.ok(frames[0].equals(frames[4]),id+' must restart cleanly')

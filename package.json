@@ -12,6 +12,7 @@
     "bench:zip": "node tools/boot.mjs",
     "preview": "node tools/preview.mjs",
     "study": "npm run play && node tools/study.mjs",
+    "season": "npm run play && node tools/season-play.mjs",
     "journeys": "npm run play && node tools/journeys.mjs"
   },
   "engines": {

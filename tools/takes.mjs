@@ -20,7 +20,7 @@ const failures=[]
 // Read the independently drawn title, not the target time or the game state.
 // A different ending can still produce seven different pictures.
 async function checkSlate(shot, key) {
-  const i=[2,3,4,6,7][rows.indexOf(key)]
+  const i=key==='first'?0:[2,3,4,6,7][rows.indexOf(key)]
   const frame=await sharp(shot).resize(315,683).removeAlpha().raw().toBuffer()
   const expected=await sharp('docs/artboards.png').extract({
     left:i%4*315,top:Math.floor(i/4)*683,width:315,height:683
@@ -86,7 +86,8 @@ try {
   await tap(235,546)
   await step(960)
   await sequence('sleep')
-  await tap(180,546)
+  await tap(120,546)
+  await checkSlate(await grab(),'first')
   await step(1912)
   await sequence('both')
   await tap(120,546)
@@ -95,7 +96,8 @@ try {
   await tap(235,546)
   await step(144)
   await sequence('voice')
-  await tap(180,546)
+  await tap(120,546)
+  await checkSlate(await grab(),'first')
   assert.deepEqual(failures,[])
   await sharp({create:{width:227*shots.length+3,height:245*rows.length+3,channels:3,background:'#051d24'}})
     .composite(tiles).jpeg({quality:94,chromaSubsampling:'4:4:4'}).toFile(join(folder,'proof.jpg'))

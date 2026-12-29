@@ -46,6 +46,10 @@ test('snapshot beats fallback, obstruction is local to its row and never mirrors
   assert.equal(button(1, v.first[1].left+1, false), null)
   assert.equal(button(2, 360), 'again')
   assert.equal(button(2, v.first[1].right), null)
+  const sequel=x=>target(v,{aiming:false,act:2},true,{x,y:v.line.y},true)
+  assert.equal(sequel(240),'again')
+  assert.equal(sequel(360),'chase')
+  assert.equal(sequel((v.first[0].right+v.first[1].left)/2),null)
 })
 
 test('640 combinations of notch, author area and controls keep the pose above its CTA', () => {

@@ -105,11 +105,12 @@ export function layout(width, height, snapshot) {
   return { ...view, heading, ending, line, first, solo, stage, scale, origin, pose, collided }
 }
 
-export function target(view, round, available, p) {
+export function target(view, round, available, p, chase = false) {
   if (!view || view.collided || !inside(p, view.safe) || view.blocks.some(r => inside(p, r))) return null
   if (round.aiming) return 'drop'
   if (!available) return null
-  const options = round.act === 1 ? view.first : [view.solo]
-  for (const button of options) if (inside(p, button)) return button.action
+  if (round.act === 2 && !chase) return inside(p,view.solo) ? 'again' : null
+  if (inside(p,view.first[0])) return 'again'
+  if (inside(p,view.first[1])) return round.act === 1 ? 'bonus' : 'chase'
   return null
 }

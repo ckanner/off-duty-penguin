@@ -74,8 +74,7 @@ try {
         performance.now()-draws.at(-1)<100))return false
       const ctx=document.querySelector('canvas').getContext('2d')
       const near=(x,...rgb)=>rgb.every((v,i)=>Math.abs(ctx.getImageData(x*2,1066,1,1).data[i]-v)<8)
-      return first ? near(96,23,68,82)&&near(287,255,188,104)
-        : near(135,255,188,104)&&near(256,255,188,104)
+      return near(96,23,68,82)&&near(287,255,188,104)
     },{first,pollPixels},{polling:85})
     const before=await page.evaluate(()=>window.watchLoop().draws.length)
     await page.waitForTimeout(320)
@@ -87,7 +86,7 @@ try {
     const gaps=frames.slice(1).map((t,i)=>t-frames[i])
     report.drops.push({round,act:first?1:2,draws:frames.length,
       toControls:frames.at(-1)-tapInfo.release,gaps})
-    await tap(first?251:195,533)
+    await tap(first?251:130,533)
   }
   for(let i=1;i<=rounds;i++){
     // Let the sofa move different distances. All endings are valid here.
