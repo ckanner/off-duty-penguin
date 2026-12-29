@@ -5,6 +5,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { plans, evidenceKey } from './plans.mjs'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
 import { verifyPackage, verifyPreview } from './acceptance.mjs'
@@ -65,7 +66,7 @@ async function candidate() {
   const digest = await sha(zip)
   const plan = resolve('qa/feed.json')
   const identity = {source,cli:version.version,sdk:version.sdk_version,mediaBytes:total,bytes:size,sha256:digest,
-    actions:await sha(plan),projectSDK:await sha(join(project,'douyin-interact-bridge-sdk.js'))}
+    actions:await sha(plan),profiles:await evidenceKey(resolve('.')),projectSDK:await sha(join(project,'douyin-interact-bridge-sdk.js'))}
   await writeFile(join(root,'candidate.json'),JSON.stringify(identity,null,2)+'\n')
   console.log('ZIP SHA-256',digest,'bytes',size,'main compressed bytes',
     packed.package?.main?.compressed_bytes ?? checked.package?.main?.compressed_bytes ?? 'see report')
@@ -74,6 +75,7 @@ async function candidate() {
   const json = async path => JSON.parse(await readFile(path,'utf8'))
   // All sessions point at this exact ZIP. Exercise discrete taps only in Feed.
   async function exercise(dir, actionPlan, label) {
+    console.log('Testing',label,'on both densities')
     const base = join(root,dir)
     if (dir) await mkdir(base)
     const actionHash = await sha(actionPlan)
@@ -91,8 +93,7 @@ async function candidate() {
   const cold = await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
     '--scene','detail','--evidence',join(root,'direct'),'--json'],join(root,'direct-result'))
   const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),identity)
-  await exercise('miss',resolve('qa/markers/opposite.json'),'opposite')
-  await exercise('near',resolve('qa/markers/timing.json'),'timing')
+  for (const {folder,path,name} of plans.slice(1)) await exercise(folder,resolve(path),name)
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
   await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct},null,2)+'\n')
   execFileSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})

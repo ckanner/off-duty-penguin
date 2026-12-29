@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { readSequence, verifyOutcomes, verifyOpening, verifyInventory } from './outcomes.mjs'
+import { plans, evidenceKey } from './plans.mjs'
 import { verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
@@ -51,6 +52,7 @@ async function start() {
   assert.deepEqual(identity,checks.identity)
   const plan=join(base,'qa/feed.json')
   assert.equal(await sha(plan),identity.actions,'Feed plan changed')
+  assert.equal(await evidenceKey(base),identity.profiles,'Candidate inputs or visual references changed')
   const inputs={identity,checked:await json(file('check.json')),packed:await json(file('pack.json')),
     android:await json(file('android.json'))}
   const feed=await inspect(root,plan,inputs)
@@ -63,12 +65,11 @@ async function start() {
   assert.equal(names.length,1)
   assert.match(names[0],/^dpr-1-detail-init-\d+\.png$/)
   await verifyOpening(file('direct/'+names[0]),'detail')
-  const miss=await inspect(file('miss'),join(base,'qa/markers/opposite.json'),inputs,'opposite')
-  const timing=await inspect(file('near'),join(base,'qa/markers/timing.json'),inputs,'timing')
-  const routes=[feed,miss,timing]
+  const routes=[feed]
+  for (const {folder,name,path} of plans.slice(1)) routes.push(await inspect(file(folder),join(base,path),inputs,name))
   verifyOutcomes(routes.map(r=>r.states))
   const count=routes.flatMap(r=>r.checks.runs).reduce((n,run)=>n+run.taps,0)
-  console.log('两档像素密度各有五个结局，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
+  console.log('两档像素密度各有五个结局、三条前情与六种组合，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
   if (verifyOnly) return
   const preview=spawnSync('douyin-interact-bridge-cli',['preview',zip,'--scene','feed'],{stdio:'inherit'})
   if (preview.error) throw preview.error

@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { verifyPreview, verifyPackage } from '../tools/acceptance.mjs'
 import sharp from 'sharp'
-import { verifyOutcomes, verifyOpening, verifyInventory } from '../tools/outcomes.mjs'
+import { verifyOutcomes, verifyOpening, verifyInventory, verifyReply } from '../tools/outcomes.mjs'
 const sample={sha256:'a'.repeat(64),cli:'unit-test',sdk:'3',projectSDK:'c'.repeat(64)}
 
 function examples() {
@@ -99,11 +99,29 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
 })
 
 test('coverage on one DPR cannot fill a missing ending on the other', () => {
-  const states=['first','second','home','bag','both','voice','sleep']
-  const first={dpr:1,states}, second={dpr:2,states:[...states]}
-  verifyOutcomes([[first,second]])
-  second.states.splice(4,1)
-  assert.throws(()=>verifyOutcomes([[first,second]]),/DPR 2 missing both/)
+  const routes = ['home','both','bag'].flatMap(a=>['sleep','voice'].map(b=>
+    [1,2].map(dpr=>({dpr,states:[a,'second',b,'first']}))))
+  verifyOutcomes(routes)
+  routes[3].pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 2 missing full path both -> voice/)
+  routes[2].pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 2 missing both/)
+  routes[0][0].states.pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 1 incomplete path/)
+})
+
+test('a reply has to match the immediately preceding catch in the same image sequence', async () => {
+  const blank=()=>sharp({create:{width:390,height:761,channels:3,background:'#092639'}})
+  for (const a of ['home','both','bag']) {
+    const frame=await blank().composite([{input:'qa/markers/from-'+a+'.png',left:88,top:328}])
+      .removeAlpha().raw().toBuffer()
+    for (const b of ['home','both','bag']) {
+      if (a===b) await verifyReply(frame,b)
+      else await assert.rejects(verifyReply(frame,b),/Wrong or absent reply/)
+    }
+    await assert.rejects(verifyReply(await blank().raw().toBuffer(),a),/Wrong or absent reply/)
+    await assert.rejects(verifyReply(frame,'voice'),/No preceding first catch/)
+  }
 })
 
 test('a missing or empty startup screenshot fails even when the report is green', async () => {

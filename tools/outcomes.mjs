@@ -9,7 +9,11 @@ const markers=fileURLToPath(new URL('../qa/markers/',import.meta.url))
 const first=['home','both','bag'], second=['sleep','voice']
 const areas={first:[109,169,172,20],second:[109,169,172,20],
   bonus:[207,517,84,32],retry:[98,518,64,31],replay:[145,517,100,32]}
-for(const key of [...first,...second]) areas[key]=[103,147,184,41]
+for(const key of [...first,...second]) {
+  areas[key]=[103,147,184,41]
+  areas[key+'-line']=[84,190,222,20]
+}
+for (const key of first) areas['from-'+key]=[88,328,118,21]
 
 const raw=image=>image.removeAlpha().toColourspace('srgb').raw().toBuffer()
 const references=new Map()
@@ -46,7 +50,18 @@ export function verifyInventory(files, run) {
   for (const name of names) assert.ok(Object.hasOwn(files,'actions-1/'+name),'Unbound '+name)
 }
 
-export async function readOutcome(file,dpr,id){
+export async function verifyReply(frame,prior) {
+  assert.ok(first.includes(prior),'No preceding first catch')
+  const scores=[]
+  for (const key of first) scores.push([key,await difference(frame,'from-'+key)])
+  scores.sort((a,b)=>a[1]-b[1])
+  const [[seen,delta]]=scores
+  assert.ok(seen===prior && delta<12 && scores[1][1]-delta>12,
+    'Wrong or absent reply to '+prior+' '+JSON.stringify(scores))
+}
+
+export async function readOutcome(file,dpr,step,prior){
+  const id=step.replace(/-\d+$/,'')
   const src=sharp(file)
   const {width,height}=await src.metadata()
   assert.deepEqual([width,height],[1200*dpr,1000*dpr],'Recalibrate for this CLI viewport')
@@ -59,6 +74,10 @@ export async function readOutcome(file,dpr,id){
   scores.sort((a,b)=>a[1]-b[1])
   const [[key,delta]]=scores
   assert.ok(delta<12 && (!scores[1]||scores[1][1]-delta>12),basename(file)+' cannot identify '+id+' '+JSON.stringify(scores))
+  if (key==='second') await verifyReply(frame,prior)
+  if (first.includes(key)||second.includes(key)) {
+    assert.ok(await difference(frame,key+'-line')<12,basename(file)+' missing subtitle for '+key)
+  }
   for (const button of first.includes(key)?['retry','bonus']:second.includes(key)?['replay']:[]){
     assert.ok(await difference(frame,button)<12,basename(file)+' missing '+button)
   }
@@ -75,7 +94,7 @@ export async function readSequence(bundle, test, route){
       const files=run.evidence.map(p=>basename(p)).filter(name=>name.startsWith(prefix))
       assert.equal(files.length,1,'Missing or ambiguous '+prefix)
       assert.doesNotMatch(files[0],/failure/)
-      states.push(await readOutcome(join(bundle,'actions-1',files[0]),dpr,step.id))
+      states.push(await readOutcome(join(bundle,'actions-1',files[0]),dpr,step.id,states.at(-1)))
     }
     if(route==='opposite') assert.deepEqual(states,['bag','second','voice','first'])
     results.push({dpr,states})
@@ -85,9 +104,24 @@ export async function readSequence(bundle, test, route){
 
 export function verifyOutcomes(routes){
   for(const dpr of [1,2]){
-    const seen=new Set(routes.flat().filter(row=>row.dpr===dpr).flatMap(row=>row.states))
+    const rows=routes.flat().filter(row=>row.dpr===dpr)
+    const seen=new Set(rows.flatMap(row=>row.states))
     for(const key of ['first',...first,'second',...second]){
       assert.ok(seen.has(key),'DPR '+dpr+' missing '+key+' in rendered evidence')
+    }
+    // A route must start and end inside one actual capture. A pair of
+    // unrelated sessions cannot jointly demonstrate a previous response.
+    const pairs = new Set()
+    for (const {states} of rows) {
+      for (const [i,state] of states.entries()) {
+        if (state!=='second') continue
+        assert.ok(first.includes(states[i-1]) && second.includes(states[i+1]) && states[i+2]==='first',
+          'DPR '+dpr+' incomplete path through the second act')
+        pairs.add(states[i-1]+' -> '+states[i+1])
+      }
+    }
+    for (const a of first) for (const b of second) {
+      assert.ok(pairs.has(a+' -> '+b),'DPR '+dpr+' missing full path '+a+' -> '+b)
     }
   }
 }
