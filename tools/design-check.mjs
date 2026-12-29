@@ -65,8 +65,31 @@ try {
     await p.locator('#walk').tap();await current('home')
     await p.locator('[data-key=voice]').tap()
     await p.locator('#finish').tap();await current('first')
+    await p.goto(pathToFileURL(resolve('release/cover-test.html')).href)
+    for(const [index,name] of ['cover.jpg','cover-b.jpg'].entries()){
+      await p.locator('button').nth(index).tap()
+      const photo=p.locator('#sheet img')
+      await photo.waitFor({state:'visible'})
+      const crop=await photo.boundingBox()
+      assert.equal(await photo.getAttribute('src'),name)
+      assert.equal(await photo.evaluate(i=>i.naturalHeight),1920)
+      assert.equal(await p.locator('main').isVisible(),false)
+      assert.ok(Math.abs(crop.width/crop.height-.75)<.001 && crop.width<=160)
+      await p.touchscreen.tap(20,height-20)
+      assert.ok(await photo.isVisible())
+      if(index===0) await p.keyboard.press('Escape')
+      else{
+        await p.mouse.move(20,height-20)
+        await p.mouse.down()
+        await p.mouse.move(22,height-19)
+        await p.locator('main').waitFor({state:'visible'})
+        await p.mouse.up()
+      }
+      assert.equal(await photo.getAttribute('src'),null)
+      assert.ok(await p.locator('main').isVisible())
+    }
     assert.deepEqual(issues,[])
-    console.log(width,height,'eight frames, all follow-up paths and reference overlay OK')
+    console.log(width,height,'eight frames, all follow-up paths, reference overlay and single-cover study OK')
     await p.close()
   }
 }finally{await browser.close()}

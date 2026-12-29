@@ -21,7 +21,7 @@ test('cover originals have the supply ratio and the crop sheet stays separate', 
 })
 
 test('public observation sheets stay templates and contain no measured values or identities', async () => {
-  for (const [id,n,known] of [['device-check',20,2],['first-five',5,1],['observations',5,1]]) {
+  for (const [id,n,known] of [['device-check',20,2],['first-five',5,1],['observations',5,1],['attribution',6,1],['cover-first',6,1]]) {
     const csv = (await readFile('release/'+id+'.csv','utf8')).trimEnd().split('\n').map(s=>s.split(','))
     assert.equal(csv.length,n+1)
     for (const row of csv.slice(1)) {
