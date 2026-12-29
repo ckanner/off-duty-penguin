@@ -1,10 +1,10 @@
 // Standalone local player. Has no platform SDK and makes no network requests.
-import { createFeed } from '../game/scenes/feed.js'
+import { createEpisode } from '../game/episode.js'
 
 // Media metadata must not delay the load event of this self-contained file.
 window.addEventListener('load', () => {
   const canvas = document.getElementById('game')
-  const feed = createFeed(canvas, () => canvas.setAttribute('data-ready', 'true'), path => media[path])
+  const feed = createEpisode(canvas, () => canvas.setAttribute('data-ready', 'true'), path => media[path])
   function resize() {
     const {width, height} = canvas.getBoundingClientRect()
     // No overlaid social controls here. Entire surface accepts taps.
