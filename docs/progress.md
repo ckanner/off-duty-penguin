@@ -29,6 +29,7 @@
 | S1.3 | [#68 短屏来信](https://github.com/ckanner/off-duty-penguin/issues/68) | 66 后走读追加 | 署名可读性、四档竖屏实玩、同包复测 |
 | S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52、66、68 | 加载对照、审片、重新下载试玩、设备待测项 |
 | S1.3 | [#71 跨场按住](https://github.com/ckanner/off-duty-penguin/issues/71) | 交付复查时追加 | 分镜台长按重选、跨场抬手、正片四档按住暂停 |
+| S1.3 | [#73 审片起播](https://github.com/ckanner/off-duty-penguin/issues/73) | 追加浏览器检查后 | [延后读取影片](../design/screening/recovery.md)、卡住时重试与另存原片、换片及解压复验 |
 
 **取证与优化**　[同包验收 #65](https://github.com/ckanner/off-duty-penguin/pull/65) 走通 428 次触摸。17 组首轮缺 3 个首集交叉组合，在同一 ZIP 上另补 2 组。19 份双密度记录、466 张对照、独立详情启动通过。在初次验收后测了两个版本的加载。这份记录和样本保留作首剪基线。
 

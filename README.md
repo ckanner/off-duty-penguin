@@ -25,7 +25,7 @@ npm run play
 
 鼠标左键或一根手指都行。时机决定落点，不用拖沙发。每集有自己的结果。七集合在一条竖屏里，最后有六种收尾、七封[周一来信](docs/letters.md)。声音用 19 条短拟音做动作反馈，静音时看表情和字幕就能玩。
 
-想先看片，打开本机的 `out/acceptance/index.html`。从源码生成需要 Chromium 和 FFmpeg，运行 `npm run theater`。再执行 `npm run kit` 可导出整季离线审片包。完整解压后打开最外层的 `index.html`，三段样片、试玩和两套分镜都可以离线看。首次试玩建议直接从冰面开始。
+想先看片，打开本机的 `out/acceptance/index.html`。从源码生成需要 Chromium 和 FFmpeg，运行 `npm run theater`。再执行 `npm run kit` 可导出整季离线审片包。完整解压后打开最外层的 `index.html`，三段样片、试玩和两套分镜都可以离线看。若浏览器播不出样片，点「另存原片」，也可以从 `out/reels` 用系统播放器打开 MP4。首次试玩建议直接从冰面开始。
 
 ![第一季分镜](docs/season-boards.jpg)
 

@@ -82,5 +82,6 @@ jobs:
           SAMPLES=1 node tools/first-chase.mjs > out/first-chase.json
           STILLS=1 node tools/season-reel.mjs
           node --check design/screening/screen.js
+          node tools/film-wait.mjs
           node --check tools/screening.mjs
           node --check tools/check-screening.mjs

@@ -29,8 +29,14 @@
     </div>
     <div class="movie">
       <div class="frame">
-        <video id="filmPlayer" aria-label="独立版实录" preload="none" playsinline controls poster="images/friday.jpg" src="../reels/friday.mp4"></video>
+        <video id="filmPlayer" aria-label="独立版实录" preload="none" playsinline controls poster="images/friday.jpg"></video>
+        <img id="waitingPoster" hidden alt="">
         <button class="play" id="play" aria-label="播放短剧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4Q7 2 9 3L22 11Q23.5 12 22 13L9 21Q7 22 7 20Z"/></svg></button>
+        <div id="issue" hidden>
+          <p role="status"><strong id="notice">还没播出来？</strong>
+            也可以用系统播放器打开 <code id="filename"></code></p>
+          <div><button id="retry">再试一次</button><a id="original" target="_blank" rel="noopener" download>另存原片</a></div>
+        </div>
       </div>
       <div class="now"><output id="beat" aria-live="off"></output><button id="full" title="展开视频" aria-label="展开视频">⛶</button></div>
     </div>
@@ -39,7 +45,6 @@
       <div id="choices" role="group" aria-label="选择一条实录"></div>
       <div class="chapterTitle"><span>从这一幕播放</span><a target="_blank" rel="noopener" id="save">打开 MP4 ↗</a></div>
       <div id="chapters" role="group" aria-label="按场次跳转"></div>
-      <p id="issue" role="status" hidden>浏览器没能播放视频。可以打开原片，使用本机播放器。</p>
     </div>
   </section>
   <section id="guide" class="wrap part">
