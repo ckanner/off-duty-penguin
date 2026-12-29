@@ -15,21 +15,23 @@ export const plans = [
   ...['sides','quilt','message'].map(name=>({folder:name,name,path:'qa/markers/'+name+'.json'}))
 ]
 
-// If a faster simulator released every tap too early, use the last
-// three cues from the existing timing sweep. Keep the same constraints,
-// tap counts and scoring. Bind the new labels to the CLI step records.
-export async function latePlan(name,dir,create=false) {
-  assert.ok(name==='quilt'||name==='message','Late sampling requires a second-act plan')
+// Reuse one half of the existing timing sweep. Actual simulator latency
+// can move the double catch to either half. The CLI step names record
+// which cues were used. The 12 taps and their checks stay the same.
+export async function timingPlan(name,dir,part,create=false) {
+  assert.ok(name==='quilt'||name==='message','Sampling requires a second-act plan')
+  assert.ok(['early','late'].includes(part),'Invalid timing sample')
+  const start=part==='early'?1:4
   const root=fileURLToPath(new URL('../qa/markers/',import.meta.url))
   const read=async k=>JSON.parse(await readFile(join(root,k+'.json'),'utf8'))
   const plan=await read(name)
   const timing=await read('timing')
   for (const i of [0,1,2]) {
-    const cue=timing.steps[(3+i)*2], step=plan.steps[i*4]
-    assert.equal(cue.id,'time-'+(4+i))
+    const cue=timing.steps[(start+i-1)*2], step=plan.steps[i*4]
+    assert.equal(cue.id,'time-'+(start+i))
     assert.equal(step.id,'drop-'+(1+i))
     step.target=cue.target
-    step.name+='（时机 '+(4+i)+'）'
+    step.name+='（时机 '+(start+i)+'）'
   }
   const input=join(dir,'input')
   if(create) await mkdir(input)
@@ -42,7 +44,7 @@ export async function latePlan(name,dir,create=false) {
   for(const [key,bytes] of files){
     const path=join(input,key)
     if(create) await writeFile(path,bytes,{flag:'wx'})
-    assert.ok((await lstat(path)).isFile() && bytes.equals(await readFile(path)),'Late sample input changed: '+key)
+    assert.ok((await lstat(path)).isFile() && bytes.equals(await readFile(path)),'Timing sample input changed: '+key)
   }
   assert.equal((await readdir(input)).length,files.size,'Extra sample inputs')
   return join(input,'plan.json')
@@ -53,10 +55,10 @@ export async function latePlan(name,dir,create=false) {
 export async function sessions(root) {
   const extra = []
   for (const folder of (await readdir(root)).filter(n=>n.startsWith('sample-')).sort()) {
-    const m = /^sample-(sides|quilt|message)(-late)?-([A-Za-z0-9]{6})$/.exec(folder)
+    const m = /^sample-(sides|quilt|message)(?:-(early|late))?-([A-Za-z0-9]{6})$/.exec(folder)
     if (!m || !(await lstat(join(root,folder))).isDirectory()) throw Error('Invalid sample directory')
     const plan=plans.find(p=>p.name===m[1])
-    const path=m[2]?await latePlan(plan.name,join(root,folder)):plan.path
+    const path=m[2]?await timingPlan(plan.name,join(root,folder),m[2]):plan.path
     extra.push({...plan,folder,path})
   }
   return [...plans,...extra]

@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { retainInspection } from './acceptance.mjs'
-import { plans, latePlan } from './plans.mjs'
+import { plans, timingPlan } from './plans.mjs'
 const base=fileURLToPath(new URL('../',import.meta.url))
 const skill=process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
   join(homedir(),'.agents','skills','douyin-interact-bridge-skill')
@@ -19,11 +19,11 @@ function check(root) {
 }
 async function main(){
   const [folder,name,option,...rest]=process.argv.slice(2)
-  const late=option==='--late'
+  const part=option==='--early'?'early':option==='--late'?'late':null
   const plan=plans.find(p=>p.name===name)
-  if (!folder || rest.length || (option!==undefined&&!late) || (late&&name==='sides') ||
+  if (!folder || rest.length || (option!==undefined&&!part) || (part&&name==='sides') ||
     !plan || !['sides','message','quilt'].includes(name)) {
-    throw Error('Usage: npm run sample -- <candidate-directory> <sides|message|quilt> [--late]')
+    throw Error('Usage: npm run sample -- <candidate-directory> <sides|message|quilt> [--early|--late]')
   }
   const root=resolve(folder)
   const state=check(root)
@@ -32,8 +32,8 @@ async function main(){
     else process.exitCode=state
     return
   }
-  const dest=await mkdtemp(join(root,'sample-'+name+(late?'-late-':'-')))
-  const path=late?await latePlan(name,dest,true):join(base,plan.path)
+  const dest=await mkdtemp(join(root,'sample-'+name+(part?'-'+part+'-':'-')))
+  const path=part?await timingPlan(name,dest,part,true):join(base,plan.path)
   console.log('New evidence directory:',dest)
   const capture=spawnSync('python3',['-B',join(skill,'scripts/verify-canvas2d-report.py'),'capture',
     join(root,'episode.zip'),'--actions',path,'--out',join(dest,'evidence')],
