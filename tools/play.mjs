@@ -2,12 +2,18 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import { build } from 'esbuild'
 import { exportMedia } from './media.mjs'
+import { approvedProps } from './standalone-art.mjs'
 
-const {files, total} = await exportMedia('out/web')
+const {files} = await exportMedia('out/web')
+const props = await approvedProps()
+if (props) await writeFile('out/web/assets/props.png', props)
+let total = 0
 const types = {'.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg'}
 const media = {}
 for (const file of files) {
-  const encoded = await readFile(file, 'base64')
+  const data = await readFile(file)
+  const encoded = data.toString('base64')
+  total += data.length
   media['./assets/' + basename(file)] = 'data:' + types[extname(file)] + ';base64,' + encoded
 }
 const {outputFiles} = await build({

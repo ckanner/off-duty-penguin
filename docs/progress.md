@@ -13,7 +13,7 @@
 | [#37 动画](https://github.com/ckanner/off-duty-penguin/issues/37) | 35 后，用 36 的资源核对画质 | [两幕五组表演，点按截取 35 张中间帧和定格](https://github.com/ckanner/off-duty-penguin/pull/42) |
 | [#38 拟音](https://github.com/ckanner/off-duty-penguin/issues/38) | 按 35 的节拍和 37 并行制作，合入时复核动作 | [接入 11 条包内拟音、切后台与音频中断处理](https://github.com/ckanner/off-duty-penguin/pull/43)，三局联看按播放请求对齐 |
 | [#44 首声](https://github.com/ckanner/off-duty-penguin/issues/44) | 第一次整包测试后加测急点 | [先准备一条首声，在文件内留 80 毫秒间隔](https://github.com/ckanner/off-duty-penguin/pull/45)，解码复核，重做同包验收 |
-| [#39 交付](https://github.com/ckanner/off-duty-penguin/issues/39) | 36、37、38、44 完成后在同包走完两幕 | [同一 ZIP 284 次操作](comedy-build.md) · 两档各六条连续路线，三批 120 次独立启动对照 |
+| [#39 交付](https://github.com/ckanner/off-duty-penguin/issues/39) | 36、37、38、44 完成后在同包走完两幕 | [同一 ZIP 284 次操作](comedy-build.md) · 两档各六条连续路线，三批 120 次独立启动对照 · [下载复核和道具图一致性](https://github.com/ckanner/off-duty-penguin/pull/46) |
 
 之前的预览草稿已在一台安卓手机打开。这个观察只对应旧版。新版的双端验收、投稿和首玩观察仍在 M5。
 
