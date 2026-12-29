@@ -79,9 +79,9 @@ test('no early Ready or lost first input with reordered slow artwork',async t=>{
   step(120)
   assert.ok(created.includes('bounce'))
   assert.ok(!created.includes('thud') && !created.includes('duvet'))
-  assert.deepEqual(events,['ready','crack'])
+  assert.deepEqual(events,['ready','crack','gasp'])
   step(420)
-  assert.equal(events[2],'bounce')
+  assert.equal(events.at(-1),'bounce')
   app.destroy()
 })
 

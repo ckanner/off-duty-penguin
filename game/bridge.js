@@ -4,6 +4,13 @@ import { feedArea } from './scenes/feed.js'
 export function connect(ports, episode, host, loadDetail) {
   let snapshot = null, current = null, visible = false, disposed = false
   let detail = null, loading = false
+  let stopAudioWatch
+  try {
+    stopAudioWatch = ports.watchAudio?.(value => { if (!disposed) episode.interrupt(value) })
+  } catch (error) {
+    // Some hosts expose optional audio methods before the session is ready.
+    console.warn('Audio interruptions unavailable', error)
+  }
   function layout() {
     const area = current === 'feed' ? feedArea : detail
     if (!area || disposed || !visible) return
@@ -45,6 +52,8 @@ export function connect(ports, episode, host, loadDetail) {
   function exit(event) {
     if (event?.persisted || disposed) return
     disposed = true
+    try { stopAudioWatch?.() }
+    catch (error) { console.warn('Cannot remove audio listeners', error) }
     episode.destroy()
     areas.unsubscribe()
     ports.offLifecycleChange(lifecycle)

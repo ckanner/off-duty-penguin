@@ -6,6 +6,24 @@ const ready = dy.deferFeedReady()
 const episode = createEpisode(document.getElementById('game'), ready)
 // Keep the host object's methods and their receivers at the SDK boundary.
 const ports = {
+  watchAudio: interrupt => {
+    if (typeof dy.onAudioInterruptionBegin !== 'function' || typeof dy.onAudioInterruptionEnd !== 'function' ||
+        typeof dy.offAudioInterruptionBegin !== 'function' || typeof dy.offAudioInterruptionEnd !== 'function') return
+    const begin = () => interrupt(true)
+    const end = () => interrupt(false)
+    function remove() {
+      try { dy.offAudioInterruptionBegin(begin) }
+      finally { dy.offAudioInterruptionEnd(end) }
+    }
+    try {
+      dy.onAudioInterruptionEnd(end)
+      dy.onAudioInterruptionBegin(begin)
+    } catch (error) {
+      remove()
+      throw error
+    }
+    return remove
+  },
   watchSafeArea: listener => dy.watchSafeArea(listener),
   refreshSafeArea: () => dy.refreshSafeArea(),
   onLifecycleChange: listener => dy.onLifecycleChange(listener),

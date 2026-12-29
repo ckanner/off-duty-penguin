@@ -28,7 +28,7 @@ test('shipping sources are closed over local imports, outside materials stay out
   }
   const all = (await readdir('game',{recursive:true})).filter(f=>/\.(js|json|html)$/.test(f))
   assert.deepEqual(all.sort(),[...sources,'pointer-coordinates.js'].sort())
-  assert.deepEqual(sounds.map(asset).sort(),['bounce','click','crack','duvet','pop','swish','thud']
+  assert.deepEqual(sounds.map(asset).sort(),['bounce','clasp','click','crack','duvet','gasp','glide','pop','sigh','swish','thud']
     .map(id=>'./assets/'+id+'.mp3'))
   const episode = await read('game/episode.js')
   const clips = [...episode.matchAll(/(\w+): \(\) => new Audio\('([^']+)'\)/g)]

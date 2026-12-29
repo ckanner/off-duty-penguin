@@ -13,7 +13,8 @@ function random() {
 }
 
 function render(name) {
-  const duration = { crack: .38, swish: .23, click: .087, duvet: .48, pop: .25, bounce: .32, thud: .38 }[name]
+  const duration = { crack: .38, swish: .23, click: .087, duvet: .48, pop: .25, bounce: .32, thud: .38,
+    gasp: .215, clasp: .185, sigh: .436, glide: .47 }[name]
   const buf = new Float32Array(Math.ceil(duration * rate))
   function burst(offset, life, amp, shape, attack = .001) {
     let slow = 0, fast = 0
@@ -73,11 +74,59 @@ function render(name) {
       impact(.067, 164, .029, .49)
       burst(.083, .042, .18, brush)
       break
+    case 'gasp':
+      // A stunned intake of air, with a tiny catch in the throat.
+      burst(0, .032, .27, brush, .012)
+      burst(.015, .048, .64, (t,l,m) => {
+        const p = tau*(312*t + 34*t*(1-Math.exp(-45*t)) + 46*t*Math.sin(24*t))
+        const voice = Math.sin(p) + .39*Math.sin(2*p+.24) + .27*Math.sin(3*p)
+        return (.75+.2*m)*voice + 1.1*l
+      }, .024)
+      burst(.052, .03, .18, hush, .012)
+      break
+    case 'clasp':
+      // The small spring, then the heavier catch hitting leather.
+      impact(0, 1085, .006, .37)
+      burst(.002, .006, .34, brush)
+      burst(.009, .012, .12, t => Math.sin(tau*2370*t))
+      impact(.047, 293, .018, .61)
+      burst(.048, .008, .61, brush)
+      burst(.052, .019, .26, t => Math.sin(tau*1538*t)+.43*Math.sin(tau*3246*t))
+      impact(.082, 136, .013, .09)
+      break
+    case 'sigh': {
+      // Soft unpitched breath. Two moving resonances slowly round off the
+      // vowel without a motor-like, constant-pitch tail.
+      let air=0, mouth=0, lip=0, edge=0
+      burst(0, .142, .48, (t,l,m,w) => {
+        const low=tau*(520+350*Math.exp(-9*t))/rate
+        air+=low*mouth
+        mouth+=low*(w-air-.29*mouth)
+        const high=tau*(1550+390*Math.exp(-12*t))/rate
+        lip+=high*edge
+        edge+=high*(w-lip-.44*edge)
+        const p=tau*(243*t+6.7*(1-Math.exp(-18*t)))
+        return air+.44*lip+.16*m+.33*Math.exp(-18*t)*Math.sin(p)
+      }, .051)
+      break
+    }
+    case 'glide':
+      // Felt wheels over floorboards and a short room tail. No loop.
+      burst(0, .132, .16, hush, .068)
+      burst(.044, .07, .095, brush, .065)
+      impact(.033, 109, .032, .28)
+      impact(.045, 248, .022, .24)
+      impact(.141, 146, .025, .16)
+      burst(.083, .068, .11, (t,l) =>
+        Math.sin(tau*(412*t+5.1*(1-Math.exp(-22*t))))*(.72+l), .038)
+      impact(.235, 96, .037, .08)
+      break
     default: throw Error('Missing sound ' + name)
   }
   let max = .001
   for (const value of buf) max = Math.max(max, Math.abs(value))
-  const peak = {click: .25, swish: .32, crack: .48, duvet: .45}[name] || .5
+  const peak = {click: .25, swish: .32, crack: .48, duvet: .45,
+    clasp: .28, gasp: .235, sigh: .18, glide: .135}[name] || .5
   return buf.map((sample, i) => sample * peak / max * Math.min(1, (buf.length - i) / 441))
 }
 

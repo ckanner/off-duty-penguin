@@ -10,8 +10,8 @@
 |---|---|---|
 | [#35 分镜](https://github.com/ckanner/off-duty-penguin/issues/35) | 保持两幕、六条连续路线 | [近景、操作与三种窗口](https://github.com/ckanner/off-duty-penguin/pull/40) |
 | [#36 加载](https://github.com/ckanner/off-duty-penguin/issues/36) | 与演出设计并行采样 | [图集和分段预备拟音](https://github.com/ckanner/off-duty-penguin/pull/41) · [启动测量](measurement.md) |
-| [#37 动画](https://github.com/ckanner/off-duty-penguin/issues/37) | 35 后，用 36 的资源核对画质 | 已实现两幕五组表演，点按截取 35 张中间帧和定格 |
-| [#38 拟音](https://github.com/ckanner/off-duty-penguin/issues/38) | 按 35 的节拍和 37 并行制作，合入时复核动作 | 待接入 |
+| [#37 动画](https://github.com/ckanner/off-duty-penguin/issues/37) | 35 后，用 36 的资源核对画质 | [两幕五组表演，点按截取 35 张中间帧和定格](https://github.com/ckanner/off-duty-penguin/pull/42) |
+| [#38 拟音](https://github.com/ckanner/off-duty-penguin/issues/38) | 按 35 的节拍和 37 并行制作，合入时复核动作 | 接入 11 条包内拟音、切后台与音频中断处理，三局联看按播放请求对齐 |
 | [#39 交付](https://github.com/ckanner/off-duty-penguin/issues/39) | 36、37、38 完成后在同包走完两幕 | 待整包验收 |
 
 之前的预览草稿已在一台安卓手机打开。这个观察只对应旧版。新版的双端验收、投稿和首玩观察仍在 M5。

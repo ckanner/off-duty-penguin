@@ -1,8 +1,9 @@
-import { newRound, frameClock, advance, commit, canChoose, landingSound, DROP, POSE } from './rules.js'
+import { newRound, frameClock, advance, commit, canChoose } from './rules.js'
+import { soundBank } from './foley.js'
 import { layout, target } from './layout.js'
 import { makeScene } from './scene.js'
 import { singleTap } from './tap.js'
-import { asset, sheets, sounds } from './art.js'
+import { asset, sheets } from './art.js'
 import { pointerToCanvasUV } from './pointer-coordinates.js'
 
 function loadImage(url) {
@@ -22,34 +23,11 @@ const packagedClips = {
   duvet: () => new Audio('./assets/duvet.mp3'),
   pop: () => new Audio('./assets/pop.mp3'),
   bounce: () => new Audio('./assets/bounce.mp3'),
-  thud: () => new Audio('./assets/thud.mp3')
-}
-function soundBank(create) {
-  const bank = {}
-  function get(id) {
-    if (!(id in bank)) {
-      try { bank[id] = create(id) }
-      catch (error) { bank[id] = null; console.warn('Cannot load sound', id, error) }
-    }
-    return bank[id]
-  }
-  return {
-    prime: get,
-    play(id) {
-      const sound = get(id)
-      if (!sound) return
-      try {
-        sound.currentTime = 0
-        const result = sound.play()
-        if (result && result.catch) result.catch(error => {
-          if (!['NotAllowedError','AbortError'].includes(error.name)) console.warn('Playback failed', id, error)
-        })
-      } catch (error) { console.warn('Cannot start sound', id, error) }
-    },
-    pause() {
-      for (const id of sounds) bank[id]?.pause()
-    }
-  }
+  thud: () => new Audio('./assets/thud.mp3'),
+  gasp: () => new Audio('./assets/gasp.mp3'),
+  clasp: () => new Audio('./assets/clasp.mp3'),
+  sigh: () => new Audio('./assets/sigh.mp3'),
+  glide: () => new Audio('./assets/glide.mp3')
 }
 
 // JSON serialization of SDK rectangles probes a non-contract toJSON property.
@@ -70,7 +48,8 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   const round = newRound()
   const tap = singleTap()
   const clock = frameClock()
-  let view = null, render = null, audio = null, frameId = null
+  const audio = soundBank(clip)
+  let view = null, render = null, frameId = null
   let visible = false, disposed = false, notified = false, drawn = false
   let dimensions = ''
 
@@ -92,16 +71,9 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (!visible || !drawn || disposed) return
     const before = round.age
     const sound = advance(round, clock.sample(now))
-    if (sound) audio.play(sound)
+    audio.update(round, before, sound)
     repaint()
     schedule()
-    // The outcome is already locked. Only prepare sounds that can be used.
-    if (round.aiming || disposed || !visible) return
-    if (before < DROP && round.age >= DROP) audio.prime(landingSound(round.caught.result))
-    if (before < POSE && round.age >= POSE) {
-      audio.prime('click')
-      if (round.act === 1) audio.prime('swish')
-    }
   }
   function suspend() {
     tap.reset()
@@ -134,7 +106,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (disposed || visible === next) return
     visible = next
     suspend()
-    if (!visible) audio?.pause()
+    if (!visible) audio.pause()
     else refresh()
   }
 
@@ -153,7 +125,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (action) {
       const sound = commit(round, action)
       if (sound) {
-        audio.play(sound)
+        audio.action(sound)
         clock.reset()
         refresh()
       }
@@ -175,7 +147,6 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   })).then(() => {
     if (disposed) return
     render = makeScene(ctx, images)
-    audio = soundBank(clip)
     refresh()
     // The opening has one possible gesture. Other clips can wait until
     // their branch is known. A tap during Ready can still get its clip.
@@ -186,9 +157,10 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (disposed) return
     show(false)
     disposed = true
+    audio.destroy()
     for (const type of events) canvas.removeEventListener(type, pointer)
     canvas.removeEventListener('pointerleave', cancel)
     window.removeEventListener('blur', cancel)
   }
-  return { resize, show, loaded, destroy }
+  return { resize, show, loaded, destroy, interrupt: audio.interrupt }
 }
