@@ -12,7 +12,7 @@ function theater(t, options={}) {
     else delete globalThis[k]
   }))
   const pending=[],created=[],events=[],draws=[]
-  const frames=new Map()
+  const frames=new Map(),layers=[]
   const handlers={}
   let next=0, now=0
   const ctx=new Proxy({
@@ -25,7 +25,10 @@ function theater(t, options={}) {
     addEventListener:(name,fn)=>{handlers[name]=fn},
     removeEventListener:(name,fn)=>{if(handlers[name]===fn)delete handlers[name]}
   }
-  globalThis.document={createElement:()=>({getContext:()=>ctx})}
+  globalThis.document={createElement:type=>{
+    layers.push(type)
+    return {getContext:()=>ctx}
+  }}
   globalThis.window=new EventTarget()
   globalThis.Image=class{
     set src(path){this.path=path;[this.width,this.height]=sheets[path.split('/').pop().split('.')[0]];pending.push(this)}
@@ -58,7 +61,7 @@ function theater(t, options={}) {
   const app=createEpisode(canvas,ready,path=>path,create)
   app.resize(360,780,2,{safeArea:{left:0,top:0,right:360,bottom:780}})
   app.show(true)
-  return {app,frames,pending,events,created,step,pointer,tap,draws}
+  return {app,frames,pending,events,created,step,pointer,tap,draws,layers}
 }
 
 test('no early Ready or lost first input with reordered slow artwork',async t=>{
@@ -116,10 +119,11 @@ test('failed textures never report a playable screen',async t=>{
 })
 
 test('a late successful load cannot resurrect a destroyed episode',async t=>{
-  const {app,pending,events,created}=theater(t)
+  const {app,pending,events,created,layers}=theater(t)
   app.destroy()
   pending.forEach(img=>img.onload())
   await app.loaded
   app.show(true)
   assert.deepEqual([...events,...created],[])
+  assert.deepEqual(layers,[],'no offscreen buffers allocated after disposal')
 })
