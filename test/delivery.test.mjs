@@ -51,10 +51,22 @@ test('the official input plan is a separate Feed-only sequence of individual tap
   const plan = JSON.parse(await read('qa/feed.json'))
   assert.equal(plan.feed_only,true)
   assert.deepEqual(plan.steps.map(s=>s.id),['drop','again','retry-drop','bonus','cover','replay'])
-  for (const step of plan.steps) {
+  const cues = ['bonus','first','bonus','second','replay','first']
+  const buttons = [null,'retry',null,'bonus',null,'replay']
+  for (const [index,step] of plan.steps.entries()) {
     assert.equal(step.scene,'feed')
     assert.equal(step.gesture.type,'tap')
     assert.ok(step.name)
+    assert.equal(step.expect.appear,'markers/'+cues[index]+'.png')
+    if (buttons[index]) assert.equal(step.target,'markers/'+buttons[index]+'.png')
+    for (const file of [step.target,step.expect.appear].filter(Boolean)) {
+      const png = await readFile('qa/'+file)
+      assert.equal(png.toString('ascii',1,4),'PNG')
+      for (const offset of [16,20]) {
+        const size = png.readUInt32BE(offset)
+        assert.ok(size>=8 && size<=500)
+      }
+    }
     const r = step.expect.region_change
     assert.ok(r.min_fraction>0 && r.min_fraction<=1)
     assert.ok(r.x>=0 && r.y>=0 && r.x+r.width<=1 && r.y+r.height<=1)
