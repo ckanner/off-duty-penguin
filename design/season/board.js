@@ -74,6 +74,50 @@ function seat(p,q){
  if(p)sprite(p,274,744,183)
  if(q)sprite(q,448,745,185)
 }
+// Director's rehearsal. The audience receives the note after the curtain.
+// A skipped pair of scenes can only be reached by taking the fork again.
+let envelope=false
+function post(k,p) {
+ const letter={
+  carpet:['cat','周五','我挠松的那半边，','是给你坐的。'],
+  guest:['snore','白总','我没打呼。','是眼镜在磨牙。'],
+  all:['wave','白总','散会那两个字，','是我说的梦话。'],
+  lost:['bag','公文包','周末一共八条消息。','都咽了。有点撑。'],
+  hired:['bag','公文包','入职表问我特长。','我写了，能装。'],
+  duty:p[2]==='tea'?['jump','周五','我只拍了一下。','他们给我排了九条命。']:['shock','小困','撤回消息成功。','撤回周末失败。']
+ }[k]
+ const [episode,hint]=k==='carpet'?[7,'挤一挤，还能坐下谁？']:k==='hired'?[6,'换张单子盖盖看。']:
+    k==='duty'?[7,'金扣也能挂工牌。']:k==='lost'?[3,'拿走稿子，猫还管吗？']:
+    p[2]==='red'?[2,'让猫回话，你接奶茶。']:!p[3]?[2,'这回先查查爪印。']:
+    p[3]==='file'?[3,'先抱猫，稿子跑不掉。']:[4,'被窝能让闹钟睡着。']
+ return {letter,episode,hint}
+}
+function showMail(k,h){
+ const {letter:[actor,who,a,b],hint}=post(k,h)
+ box(360,690,442,500,28,'#351f23bb')
+ box(360,678,442,498,28,'#f1c899')
+ box(360,673,440,490,27,'#ffefd3')
+ for(let j=0;j<14;j++)box(165+30*j,444,17,7,3,j%2?'#3a8584':'#de764a')
+ box(203,522,94,100,8,'#b5d9c6')
+ sprite(actor,203,522,83,-.065)
+ text('周一来信',355,503,34,'#173b41',171)
+ text(who+'  ·  08:59',368,547,28,'#7f4522',218)
+ for(const y of [585,660,736])box(360,y,382,2,1,'#e5bc89')
+ text(a,360,627,35,'#173b41',379)
+ text(b,360,704,35,'#173b41',379)
+ box(360,832,402,103,23,'#f8d69b')
+ text('再演一遍',360,807,24,'#924219')
+ text(hint,360,849,30,'#512605',380)
+}
+function mailTag(k){
+ box(360,499,345,74,36,'#60291b')
+ box(360,495,345,72,36,'#8e4325')
+ text(k==='lost'?'隐藏结局':'第一季完',272,493,30,'#fff3d1',143)
+ box(441,495,168,60,31,'#ffce7f')
+ box(401,495,44,33,6,'#773b20')
+ c.strokeStyle='#ffd79a';c.lineWidth=3;c.beginPath();c.moveTo(379,483);c.lineTo(401,499);c.lineTo(423,483);c.stroke()
+ text('拆信',469,493,31,'#57270d',85)
+}
 function render(k,h){
  const host=h[2]==='tea'?'cat':'tired',friend=host==='cat'?'tired':'cat'
  c.save();c.setTransform(1.5,0,0,1.5,0,0)
@@ -147,7 +191,13 @@ else if(i===5){
  text(card[0],353-fs*card[1].length/2,296,fs,'#fff6dc')
  text(card[1],367+fs*card[0].length/2,296,fs,'#ffb562')
  text(card[2],360,373,32,'#fff4df',438)
+ const canPost=!still&&i===7&&!!k
+ $('mail').hidden=!canPost||envelope
  if(still){c.restore();return}
+ if(canPost){
+  if(envelope)showMail(k,h)
+  else mailTag(k)
+ }
  const labels=actions()
  for(const [idx,n] of ['a','b'].entries()){
   const x=idx?474:246
@@ -164,10 +214,11 @@ else if(i===5){
  c.restore()
 }
 function actions(){
+ if(envelope)return ['回片尾','重演第 '+post(result,path).episode+' 集']
  if(!result) return i===7&&path[6]==='work'?['照单值班','派包去']:cards[i].slice(4,6)
  return [['重来','接被子'],['重来','追下集'],['睡到早会','查爪印'],['再选','藏闹钟'],['再藏','去早会'],['再选','去盖章'],['重盖','上天台'],['从头追','改结局']][i]
 }
-function store(){historyStack.push({i,result,path:path.slice()})}
+function store(){historyStack.push({i,result,path:path.slice(),envelope})}
 let auto=false,elapsed=0,frame=0,start=null
 function playing(){return auto&&i>=3&&i<=6&&result&&!still&&!document.hidden}
 function advance(time){
@@ -186,7 +237,8 @@ function resetTimer(){
 }
 $('run').onclick=()=>{auto=!auto;resetTimer();render(result,path)}
 document.addEventListener('visibilitychange',resetTimer)
-function open(n,h=[],k=null){
+function open(n,h=[],k=null,letter=false){
+ envelope=letter
  if(n<2||n===7)auto=false
  i=n;path=h.slice(0,n);result=k
  if(still)setStill(false)
@@ -196,6 +248,11 @@ function open(n,h=[],k=null){
 }
 function choose(alt){
  store()
+ if(envelope){
+  if(alt)open(post(result,path).episode,path)
+  else open(i,path,result)
+  return
+ }
  if(!result){
    let key=cards[i][alt?7:6]
    if(i===6&&!alt&&path[3]==='paw')key='rescue'
@@ -230,7 +287,7 @@ function update(){
  $('slate').textContent='第 '+(j+1)+' 集  /  '+slates[i]+'　'+(result?'定格':'起手')
  const card=result?ending[result]:cards[i]
  $('title').textContent=result?card[0]+card[1]:i===1?'群聊没下班':catalog[j]
- $('notes').textContent=card[3]
+ $('notes').textContent=envelope?'周一早上，信箱里多了一封信。拆信和收好都不改变剧情。重演时从信中提到的那一集开始，保留此前的选择。':card[3]
  const record=[]
  if(path[0])record.push({home:'独占沙发',bag:'包抢座',both:'挤坐'}[path[0]])
  if(path[2])record.push(path[2]==='tea'?'周五主持':'小困主持')
@@ -260,9 +317,10 @@ function update(){
  $('prev').disabled=!historyStack.length
  render(result,path)
 }
+$('mail').onclick=()=>{store();open(i,path,result,true)}
 $('a').onclick=()=>choose(false);$('b').onclick=()=>choose(true)
 $('reset').onclick=()=>{historyStack=[];open(0)}
-$('prev').onclick=()=>{const step=historyStack.pop();if(step)open(step.i,step.path,step.result)}
+$('prev').onclick=()=>{const step=historyStack.pop();if(step)open(step.i,step.path,step.result,step.envelope)}
 $('still').onclick=()=>{setStill(!still)}
 let still=false
 function setStill(v){

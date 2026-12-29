@@ -60,6 +60,29 @@ try{
    }
   }
   assert.equal(outcomes.size,20)
+  const notes=new Set()
+  const finals=['地毯自愿的','再挤一位','全员散会','今日彻底失联','谁回谁值班','工牌归包']
+  for(const [index,n] of [7,3,3,3,7,6].entries()){
+   await p.locator('#branches button').nth(index).tap()
+   await see(finals[index])
+   const scene=()=>p.locator('canvas').screenshot({style:'#frame button:hover{background:transparent!important}'})
+   const held=await scene()
+   await tap('mail')
+   assert(await p.locator('#mail').isHidden())
+   assert.equal(await p.locator('#b').getAttribute('aria-label'),'重演第 '+n+' 集')
+   const letter=await take()
+   assert(!letter.equals(held))
+   notes.add(createHash('sha256').update(letter).digest('hex'))
+   if(index===0||index===4)await snap('letter-'+index)
+   await tap('a')
+   const after=await scene()
+   assert(held.equals(after),'a letter must close back to its own final frame '+width+' '+index)
+   await tap('mail')
+   await tap('b')
+   await see(n===3?'终稿又长了一版':n===6?'这个章算谁的':'沙发还只有一张')
+   await jump(7)
+  }
+  assert.equal(notes.size,6)
   await jump(3)
   await tap('run')
   await tap('b')
@@ -100,7 +123,7 @@ try{
     .composite(panels.map((input,i)=>({input,left:i%cols*200,top:Math.floor(i/cols)*396})))
     .jpeg({quality:91}).toFile(join(dir,'board.jpg'))
   }
-  console.log(width,'seven chapters, 20 distinct holds plus the original quilt scene, two story arcs and clean still toggle')
+  console.log(width,'seven chapters, 20 distinct holds plus the original quilt scene, two story arcs, six letters, exact return and clean still toggle')
   await p.close()
  }
  assert.deepEqual(errors,[])

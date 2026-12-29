@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import * as lines from '../design/season/lines.mjs'
 
 const base='design/season/', root=base+'plates/'
-const inputs=[base+'lines.mjs',base+'stage.ttf',base+'star.ttf','tools/season-type.mjs']
+const inputs=['game/letters.js',base+'lines.mjs',base+'stage.ttf',base+'star.ttf','tools/season-type.mjs']
 const hash=async file=>createHash('sha256').update(await readFile(file)).digest('hex')
 const manifest={}
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})
@@ -19,7 +19,7 @@ try {
       document.fonts.add(await face.load())
     },{name,data})
   }
-  const {premiere,tickets,cuts}=await page.evaluate(({cards,left,right,resume,plates,clocks})=>{
+  const {premiere,tickets,cuts}=await page.evaluate(({cards,left,right,resume,plates,clocks,mailText})=>{
     const cuts={}
     const sheet=(width,height)=>{
       const canvas=document.createElement('canvas')
@@ -53,7 +53,7 @@ try {
       c.fillStyle='#fff7df';c.fillText(tip,0,149,596)
       c.restore()
     })
-    const t=sheet(1536,880)
+    const t=sheet(1536,1200)
     let x=0,y=0
     function row(data,size,color){
       for(const line of data){
@@ -73,6 +73,7 @@ try {
     row(resume,47,'#fff6dc')
     row(plates,48,'#123744')
     row(clocks,43,'#ffecbd')
+    row(mailText,37,'#123744')
     return {premiere:image(c),tickets:image(t),cuts}
   },{...lines})
   const sizes={}

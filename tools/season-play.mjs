@@ -55,9 +55,9 @@ async function screen(width,height,dpr){
   const touch=(x,y)=>p.touchscreen.tap(Math.round(x*width),Math.round(y*height))
   const drop=()=>touch(.454,.41), a=()=>touch(.33,.70), b=()=>touch(.645,.70)
   const still=async()=>Buffer.from(await p.locator('canvas').evaluate(c=>c.toDataURL().split(',')[1]),'base64')
-  async function expect(key,exportAs=key,papers=[]){
+  async function expect(key,exportAs=key,papers=[],labels=captions[key]||[],extra=[]){
     const rows=[[key,360,324*view.h/1560,432,126]]
-    for(const [i,label] of (captions[key]||[]).entries()){
+    for(const [i,label] of labels.entries()){
       const {left,right}=view.first[i]
       rows.push([label,(left+right)/2,.7*view.h,right-left-20,54])
     }
@@ -65,6 +65,7 @@ async function screen(width,height,dpr){
       const {origin,scale}=view.pose
       rows.push([name,view.stage.x+(x-360)*scale,origin+y*scale,w*scale,h*scale])
     }
+    rows.push(...extra)
     const scores=await p.evaluate(({refs,rows,uw,uh})=>{
       const c=document.querySelector('canvas')
       const copy=document.createElement('canvas')
@@ -125,11 +126,42 @@ async function screen(width,height,dpr){
     await expect(key,out)
   }
   const enter=(key,ms=154)=>action(b,ms,key)
+  const letters={
+    carpet:['周五','我挠松的那半边，','是给你坐的。','挤一挤，还能坐下谁？',7],
+    guest:['白总','我没打呼。','是眼镜在磨牙。','这回先查查爪印。',2],
+    all:['白总','散会那两个字，','是我说的梦话。','让猫回话，你接奶茶。',2],
+    duty:['小困','撤回消息成功。','撤回周末失败。','金扣也能挂工牌。',7],
+    catDuty:['周五','我只拍了一下。','他们给我排了九条命。','金扣也能挂工牌。',7],
+    hired:['公文包','入职表问我特长。','我写了，能装。','换张单子盖盖看。',6],
+    lost:['公文包','周末一共八条消息。','都咽了。有点撑。','拿走稿子，猫还管吗？',3]
+  }
+  const unseal=()=>touch(.592,height===761?.316:.338)
+  async function readLetter(key,as){
+    const [who,line1,line2,hint,n]=letters[as]
+    await unseal()
+    await run(95)
+    await b() // replay cannot leak through a turning page
+    await run(333)
+    const cy=(Math.max(view.heading.y+68,view.stage.y-315*view.scale)+
+      Math.min(view.line.y-56,view.stage.y+315*view.scale))/2
+    const lines=[['周一来信',372,cy-171,169,72],[who,322,cy-121,98,45],
+      [line1,360,cy-48,387,75],[line2,360,cy+25,387,75],[hint,360,cy+159,366,68]]
+    await expect(key,'mail-'+as,[],['回片尾','重演第 '+n+' 集'],lines)
+    const before=hash(await still())
+    await run(555)
+    assert.equal(hash(await still()),before,'postcard should hold')
+    await a()
+    await run(45)
+  }
   const end=async(f,key,as=key)=>{
     await action(f,2440,key,as)
     const before=hash(await still())
     await run(470)
     assert.equal(hash(await still()),before,key+' must stay on screen')
+    if(letters[as]){
+      await readLetter(key,as)
+      assert.equal(hash(await still()),before,'closing mail should restore '+as)
+    }
   }
   async function faceAboveBlanket(){
     const {count,visible}=await p.evaluate(({img,view})=>{
@@ -281,9 +313,19 @@ async function screen(width,height,dpr){
   await drop()
   await run(5738)
   await expect('leave','manualAfterEnd')
+  // Retake only the final decision from the letter. The clock is still
+  // quiet and the earlier cat paw still counts toward the hidden finale.
+  await enter('sitAim',571)
+  await end(a,'carpet','giveUp')
+  await unseal();await run(550)
+  await action(b,320,'sitAim','retakeSeat')
+  await end(b,'lost','sharedAgain')
+  await unseal();await run(400)
+  await action(b,284,'fileAim','retakeFile')
+  await action(a,6150,'file','manualRetake')
   assert.deepEqual(seen,new Set(Object.keys(cards)))
   await ref.dispose();await p.close()
-  console.log(width+'×'+height,'DPR',dpr,seen.size,'headlines, visible action labels, stamp targets, chronology and six endings')
+  console.log(width+'×'+height,'DPR',dpr,seen.size,'headlines, visible action labels, stamp targets, chronology, six endings, seven letters and two targeted retakes')
   return {width,height,dpr,shots}
 }
 try {

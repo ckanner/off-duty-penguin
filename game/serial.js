@@ -1,3 +1,5 @@
+import { letterFor } from './letters.js'
+
 // The first two shots share chapter 1. Thereafter the index of the next
 // shot is the chapter number. A skipped night occupies two explicit holes.
 const options = [
@@ -60,8 +62,27 @@ export function makeShot(route) {
 export function resting(s) {
   return !s.aiming && s.age>=stillAt(s.result)
 }
+export const revealTime=315
+export const unfolding=s=>!!s.mail && s.mail.age<revealTime
+
+export function turnLetter(s,input) {
+  if (s.chapter!==7 || !resting(s) || unfolding(s)) return false
+  if (s.mail) {
+    if (input!=='left') return false
+    s.mail=null
+  } else {
+    if (input!=='letter') return false
+    s.mail={...letterFor(s.result,s.history),age:0}
+  }
+  return true
+}
 export function stepShot(s,dt) {
-  if (!Number.isFinite(dt) || dt<=0 || resting(s)) return
+  if (!Number.isFinite(dt) || dt<=0) return
+  if (s.mail) {
+    s.mail.age=Math.min(revealTime,s.mail.age+dt)
+    return
+  }
+  if (resting(s)) return
   if (s.aiming) {
     s.age+=dt
     s.x=motion(s.history,s.age)
@@ -104,6 +125,7 @@ export function decide(s,input) {
 // Never keep a later decision when returning to a previous shot.
 export function continueFrom(s,input) {
   if (!resting(s) || !['left','right'].includes(input)) return null
+  if (s.mail) return !unfolding(s) && input==='right'?s.history.slice(0,s.mail.episode):null
   if (s.chapter===7) return input==='left'?[]:s.history.slice(0,6)
   const next=[...s.history,s.result]
   if (input==='right') return next
@@ -119,7 +141,8 @@ export function choices(s) {
     if (n===7) return s.history[6]==='work'?['照单值班','派包去']:['给猫坐','一起挤']
     return []
   }
-  if (!resting(s)) return []
+  if (!resting(s) || unfolding(s)) return []
+  if (s.mail) return ['回片尾','重演第 '+s.mail.episode+' 集']
   return [
     ['睡到早会','查爪印'], ['再选','藏闹钟'], ['再藏','去早会'],
     ['再选','去盖章'], ['重盖','上天台'], ['从头追','改结局']

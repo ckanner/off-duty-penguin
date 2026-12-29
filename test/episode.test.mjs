@@ -253,6 +253,50 @@ test('one uninterrupted muted audience can see all seven chapters with no second
   assert.equal(frames.size,0)
 })
 
+test('a crease cannot consume a second tap, save a letter or replay the last sound', async t=>{
+  const route=['home','voice','tea','paw','hush','play','rescue']
+  const writes=[]
+  const archive=JSON.stringify({version:1,route})
+  const th=theater(t,{archive:{
+    load:async()=>({ok:true,code:0,exist:true,archive}),
+    save:async data=>{writes.push(JSON.parse(data));return {ok:true,code:0}}
+  }})
+  const {app,events,step,pending,pointer,tap,frames}=th
+  pending.splice(0).forEach(i=>i.onload())
+  await app.loaded
+  await flush()
+  await warmCast(pending)
+  step(40) // give the warmed cast a visible frame for the bookmark
+  tap(180,409)
+  assert.equal(events.at(-1),'click')
+  step(313)
+  tap(234,546);step(1350)
+  const before=events.filter(k=>k==='flip').length
+  tap(218,264);step(1500)
+  assert.equal(frames.size,0)
+  pointer('down',218,264);pointer('move',240,264);pointer('up',218,264)
+  pointer('down',218,264);step(560);pointer('up',218,264)
+  pointer('down',218,264);pointer('cancel',218,264);pointer('up',218,264)
+  assert.equal(events.filter(k=>k==='flip').length,before)
+  tap(218,264);step(90);tap(234,546)
+  assert.equal(frames.size,1)
+  app.show(false);step(6900)
+  assert.equal(frames.size,0)
+  app.show(true);step(700)
+  assert.equal(frames.size,0,events.join(' '))
+  assert.equal(events.filter(k=>k==='flip').length,before+1)
+  assert.equal(events.filter(k=>k==='sigh').length,1)
+  tap(120,546)
+  assert.equal(frames.size,0)
+  await flush()
+  assert.deepEqual(writes,[])
+  tap(218,264);step(700);tap(234,546)
+  await flush()
+  assert.equal(frames.size,1)
+  assert.deepEqual(writes,[{version:1,route:route.slice(0,3)}])
+  app.destroy()
+})
+
 test('a late bookmark is opt-in and never displaces an ice tap already in progress',async t=>{
   let deliver
   const deferred=new Promise(resolve=>{deliver=resolve})

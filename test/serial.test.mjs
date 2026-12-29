@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {makeShot, choices, stepShot, resting, validHistory, decide, continueFrom,
-  timed, papers, presenter, stillAt, teaOnRight, finales} from '../game/serial.js'
+  timed, papers, presenter, stillAt, teaOnRight, finales, turnLetter} from '../game/serial.js'
 
 const paths=[]
 function walk(h,night) {
@@ -49,6 +49,7 @@ function walk(h,night) {
     assert.equal(s.x,x)
     assert.equal(s.releaseAge,time)
     assert.equal(resting(s),false)
+    assert.equal(turnLetter(s,'letter'),false)
     assert.deepEqual(choices(s),[])
     assert.equal(continueFrom(s,'left'),null)
     stepShot(s,35)
@@ -62,6 +63,31 @@ function walk(h,night) {
       assert.deepEqual(next,h.slice(0,6))
       assert.deepEqual(retry,[])
       assert.equal(makeShot(next).chapter,6)
+      const parent=result==='duty'?(drink==='tea'?'周五':'小困'):
+        ({all:'白总',guest:'白总',lost:'公文包',hired:'公文包',carpet:'周五'})[result]
+      const target=result==='carpet'||result==='duty'?7:result==='hired'?6:result==='lost'?3:
+        drink!=='tea'||!night?2:cat!=='paw'?3:4
+      for(let pass=0;pass<2;pass++){
+        assert.ok(turnLetter(s,'letter'))
+        assert.equal(s.mail.who,parent)
+        assert.equal(s.mail.episode,target)
+        assert.deepEqual(choices(s),[])
+        assert.equal(continueFrom(s,'right'),null)
+        stepShot(s,314)
+        assert.equal(turnLetter(s,'left'),false)
+        stepShot(s,1)
+        assert.equal(turnLetter(s,'letter'),false)
+        assert.deepEqual(choices(s),['回片尾','重演第 '+target+' 集'])
+        assert.equal(continueFrom(s,'left'),null)
+        const again=continueFrom(s,'right')
+        assert.ok(validHistory(again))
+        assert.notEqual(again,s.history)
+        assert.deepEqual(again,saved.slice(0,target))
+        assert.ok(turnLetter(s,'left'))
+        assert.deepEqual(choices(s),['从头追','改结局'])
+        assert.equal(s.result,result)
+        assert.deepEqual(s.history,saved)
+      }
     } else {
       assert.deepEqual(next,[...h,result])
       if(n===2) {

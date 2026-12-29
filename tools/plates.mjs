@@ -18,7 +18,7 @@ export async function screened(file,expected) {
 // Fail on stale exports even when the dimensions happen to agree.
 export async function exportPlates(root) {
   const art=await load('art'),text=await load('letters')
-  for(const file of ['design/season/lines.mjs','design/season/stage.ttf','design/season/star.ttf',
+  for(const file of ['game/letters.js','design/season/lines.mjs','design/season/stage.ttf','design/season/star.ttf',
     'tools/season-type.mjs','game/types.js'])await screened(file,text[file])
   const files=[]
   let total=0

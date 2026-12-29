@@ -115,11 +115,15 @@ try{
   await resume(5,'catHost','-short')
   await b(1840);await b(145);await drop(1840);await b(441)
   await resume(7,'workCat','-short')
+  await b(2450)
+  await tap(212,264,561)
+  await b(131)
+  await resume(6,'signBag','-letter')
   await load(false)
   for(let j=0;j<25&&!await hasOffer();j++){await run(48);await p.waitForTimeout(35)}
   assert.ok(await hasOffer())
   await drop(1610)
   assert.ok(!await hasOffer(),'an ordinary ice tap must start the game')
   assert.deepEqual(errors,[])
-  console.log('All six offers, reset, rewrite and shortcut survived real reloads')
+  console.log('All six offers, reset, rewrite, shortcut and letter retake survived real reloads')
 }finally{await browser.close()}

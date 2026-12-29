@@ -1,7 +1,7 @@
 import { rolling, switchBox } from './pace.js'
 import { target } from './layout.js'
 import { beat, approach } from './acting.js'
-import { choices, resting, timed, presenter, finales } from './serial.js'
+import { choices, resting, timed, presenter, finales, revealTime, unfolding } from './serial.js'
 import { performShot } from './performance.js'
 
 const clocks=['21:30','22:18','06:59','07:00','07:01','18:20']
@@ -20,6 +20,18 @@ export function title(s) {
   }
 }
 
+// A letter belongs to the curtain, not the shooting history. Its controls
+// stay entirely inside the same safe band as the final photograph.
+export function letterArea(view) {
+  const {stage,pose,line,heading}=view
+  const top=Math.max(heading.y+68,stage.y-315*view.scale)
+  const bottom=Math.min(line.y-56,stage.y+315*view.scale)
+  const w=Math.min(338,stage.width-4)
+  const y=Math.max(top+46,pose.origin+528*pose.scale)
+  return {left:stage.x-w/2,right:stage.x+w/2,top:y-46,bottom:y+46,
+    cx:stage.x,cy:(top+bottom)/2,scale:Math.min(1,(stage.width-4)/428,(bottom-top)/482)}
+}
+
 export function seriesHit(view,s,point) {
   const active=target(view,{aiming:true},false,point)
   if (!active) return null
@@ -28,7 +40,11 @@ export function seriesHit(view,s,point) {
     if (point.x>=r.left && point.x<=r.right && point.y>=r.top && point.y<=r.bottom) return 'pace'
   }
   if (s.aiming && timed(s.chapter)) return active
-  if (!s.aiming && !resting(s)) return null
+  if ((!s.aiming && !resting(s)) || unfolding(s)) return null
+  if (s.chapter===7 && resting(s) && !s.mail) {
+    const r=letterArea(view)
+    if (point.x>=r.left && point.x<=r.right && point.y>=r.top && point.y<=r.bottom) return 'letter'
+  }
   const hit=target(view,{act:1},true,point)
   return hit==='again'?'left':hit==='bonus'?'right':null
 }
@@ -107,6 +123,49 @@ export function makeStage(c,pen) {
     if(end)for(const d of [-1,1])star(360+d*(w/2+19),532,10+9*beat(t,releases[k],490))
   }
   const props={c,...pen,paper,pad,red,badge,pass,sparks,track}
+  function postmark(view,s,pressed) {
+    const r=letterArea(view), x=r.cx, y=(r.top+r.bottom)/2
+    const w=r.right-r.left
+    c.save()
+    c.translate(x,y+(pressed?4:0))
+    c.scale(w/338,w/338)
+    rounded(-169,-32,338,70,35,'#512921')
+    rounded(-169,-36,338,70,35,'#843c24')
+    rounded(-5,-30,167,58,29,pressed?'#efaa60':'#ffd28f')
+    sign(s.result==='lost'?'隐藏结局':'第一季完',-88,-1,146,58)
+    rounded(15,-16,43,31,5,'#783a1d')
+    c.beginPath();c.moveTo(15,-13);c.lineTo(36,2);c.lineTo(58,-13)
+    c.lineWidth=3;c.strokeStyle='#ffd28f';c.stroke()
+    sign('拆信',106,-1,83,58)
+    c.restore()
+  }
+  function openLetter(view,note) {
+    const {cx,cy,scale}=letterArea(view)
+    const unfurl=approach(note.age,0,revealTime)
+    const ink=approach(note.age,93,revealTime-93)
+    c.save()
+    c.translate(cx,cy-63*(1-unfurl))
+    c.scale(scale,scale*(.27+.73*unfurl))
+    rounded(-214,-227,428,468,24,'rgba(20,21,28,.41)')
+    rounded(-214,-239,428,468,24,'#d8a56b')
+    rounded(-214,-239,428,460,24,'#fff0d4')
+    for(let j=0;j<14;j++)rounded(-196+29*j,-225,16,7,3,j%2?'#398682':'#df774b')
+    c.globalAlpha=ink
+    rounded(-193,-198,91,97,7,'#b5d9c6')
+    pen.sprite(note.stamp,-148,-149,77,-.06)
+    sign('周一来信',12,-171,169,72)
+    sign(note.who,-38,-121,98,45)
+    oval(24,-121,3,3,'#a46635')
+    sign('08:59',95,-121,113,56)
+    pad(160,-172,51,.20,'#cf6842')
+    for(const y of [-84,-11,62])rounded(-186,y,372,2,1,'#e1c095')
+    sign(note.line1,0,-48,387,75)
+    sign(note.line2,0,25,387,75)
+    rounded(-194,87,388,107,20,'#f9d69d')
+    sign('再演一遍',0,115,158,54)
+    sign(note.hint,0,159,366,68)
+    c.restore()
+  }
   function paceSwitch(view,active,down) {
     const r=switchBox(view),w=r.right-r.left
     const y=(r.top+r.bottom)/2+(down?3:0)
@@ -128,9 +187,12 @@ export function makeStage(c,pen) {
     c.save()
     c.translate(view.stage.x-360*scale,origin)
     c.scale(scale,scale)
-    performShot(props,s,pressed)
-    ribbon(s)
+    const finished=n===7 && resting(s)
+    if (!s.mail)performShot(props,s,pressed)
+    if (!finished)ribbon(s)
     c.restore()
+    if (s.mail)openLetter(view,s.mail)
+    else if (finished)postmark(view,s,pressed==='letter')
 
     if(n<7)paceSwitch(view,speed.enabled(),pressed==='pace')
     const at=releases[s.result] || 0
