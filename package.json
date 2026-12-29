@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "play": "node tools/play.mjs"
+    "play": "node tools/play.mjs",
+    "candidate": "node tools/official.mjs",
+    "journeys": "npm run play && node tools/journeys.mjs"
   },
   "engines": {
     "node": ">=22"
