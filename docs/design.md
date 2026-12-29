@@ -1,6 +1,6 @@
 # 第一集的画面与操作
 
-[点击查看交互稿](../design/index.html) · [八张定格](artboards.png) · [立项取舍](episode.md)
+[五组表演分镜与拟音时间表](directing.md) · [点击查看交互稿](../design/index.html) · [八张定格](artboards.png) · [立项取舍](episode.md)
 
 ![两幕与五个结局](artboards.png)
 

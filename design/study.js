@@ -9,7 +9,7 @@ const cuts={
  quilt:['props',4,712,615,472], voice:['props',634,770,602,351],
  ice:['ice',16,54,1478,936]
 }
-function board(el,key,mask=false,offset=0,origin='home'){
+function board(el,key,mask=false,offset=0,origin='home',take=null){
  const c=el.getContext('2d')
  const aim=key==='first'||key==='second'||key==='crack'
  const second=key==='second',end2=key==='sleep'||key==='voice'
@@ -49,7 +49,9 @@ function board(el,key,mask=false,offset=0,origin='home'){
    fill(x-w/2,y-42,w,82,41,k?'#ffbc68':'#174452')
    c.drawImage(art.words,k%2*436,1764+(k>1?108:0),436,108,x-109,y-27,218,54)
  }
- c.save();c.scale(el.width/720,el.height/1560)
+ c.save()
+ if(take)c.translate(-144,-507)
+ else c.scale(el.width/720,el.height/1560)
  if(aim)c.drawImage(art.room,0,0,720,1560)
  else c.drawImage(art.room,-177,-758,1074,2320)
  const shade=c.createLinearGradient(0,850,0,1480)
@@ -100,21 +102,31 @@ function board(el,key,mask=false,offset=0,origin='home'){
     c.beginPath();c.moveTo(guide-12,803);c.lineTo(guide,814);c.lineTo(guide+12,803);c.strokeStyle='#ffce75';c.lineWidth=6;c.lineJoin='round';c.stroke()
    }
  }else{
+   // Three close-ups in a locked camera, independent of the runtime timeline.
+   const land=take==='land',turn=take==='turn',hold=!land&&!turn
    const x=key==='bag'?440:360
    couch(x,824,key==='bag'?259:372)
    if(key==='bag'){
-    sprite('bag',433,756,157,-.025);oval(260,938,113,19,'#3c15155e')
-    sprite('shock',264,868,195,-1.29)
+    sprite('bag',433,land?773:turn?745:756,157,land ? .13 : turn ? -.14 : -.025)
+    if(turn)star(449,746,22,'#fff5bd')
+    oval(264,938,113,19,'#3c15155e')
+    sprite(hold?'tired':'shock',land?294:264,land?832:turn?854:868,195,land?-.42:turn?-1.02:-1.22)
    }else if(key==='both'){
-    sprite('tired',288,751,215,-.13);sprite('bag',454,791,139,.1)
+    sprite(land?'happy':'tired',turn?278:288,land?762:751,215,turn?-.24:-.13)
+    sprite('bag',turn?433:454,turn?772:791,139,turn?-.14:.1)
+    if(turn)star(446,768,17)
    }else if(key==='home'){
-    sprite('happy',360,707,299)
-    star(200,612,23);star(530,651,15);star(480,556,11)
+    sprite(land?'shock':turn?'tired':'happy',360,land?735:707,land?251:turn?240:299,turn ? .09 : 0)
+    if(land)sprite('bag',528,641,93,1.12)
+    if(hold){star(200,612,23);star(530,651,15);star(480,556,11)}
    }else if(key==='sleep'){
-    sprite('sleep',360,726,264,.04);sprite('quilt',360,841,289)
-    star(222,574,21);star(493,521,13);star(466,546,8)
+    sprite(land?'tired':'sleep',360,turn?735:726,264,turn ? .115 : .04)
+    sprite('quilt',360,turn?803:land?859:841,289,turn?-.06:0)
+    if(hold){star(222,574,21);star(493,521,13);star(466,546,8)}
    }else{
-    sprite('shock',360,730,263,-.04);bubble(366,849,292)
+    sprite(land?'sleep':'shock',360,turn?698:730,263,turn?-.11:-.04)
+    bubble(366,turn?829:849,292)
+    if(turn){star(496,618,19);star(519,653,10)}
    }
    if(end2)button(360,1092,288,2)
    else{button(242,1092,176,0);button(466,1092,210,1)}
@@ -131,12 +143,12 @@ let screen='first', origin='home'
 const info={
  first:'第一幕　·　沙发滑到左侧，才会只接到企鹅。点画面演示开冰，或直接选其他结局。',
  crack:'松手后　·　锁住刚才看见的落点。这里只展示拆开的中间帧，点击再往下看。',
- home:'接对了　·　保留完整结果。点重来，或自愿挑战被子。',
- both:'刚好压线　·　公文包挤上来。第一幕失手也能选下一幕。',
- bag:'过早或过晚　·　工作上座，企鹅滚到地毯。让用户一眼看懂失误。',
+ home:'惊一下，往门口看一眼。确定包飞出去了，才敢举起两只翅膀。',
+ both:'笑早了。包往里挪了一下，挤掉半个笑容。企鹅收起翅膀，盯着它。',
+ bag:'包比我先下班。企鹅摔懵了，听到咔哒一声，瞟一眼包，再看镜头。',
  second:'第二幕　·　换边接被子。点画面演示入睡，点「接语音」看另一种结局。',
- sleep:'接对了　·　被子有重量，落下时遮住领带，露出表情。点按钮回到第一幕。',
- voice:'失手了　·　把语音当被子，静音也看得出笑点。点按钮重新开局。'
+ sleep:'把被角拉到下巴，呼出一口气。星光暗示这次终于睡着了。',
+ voice:'还闭着眼睛就把语音当被子抱了。波形跳动，企鹅惊醒，手里还抱得紧紧的。'
 }
 function show(key){
  screen=key
@@ -145,6 +157,9 @@ function show(key){
  document.querySelector('#origins').hidden=key!=='second'
  document.querySelector('input[value="'+origin+'"]').checked=true
  board(stage,key,document.querySelector('#mask').checked,0,origin)
+ const acts=document.querySelector('.acts')
+ acts.hidden=!['home','both','bag','sleep','voice'].includes(key)
+ if(!acts.hidden)acts.querySelectorAll('canvas').forEach((el,i)=>board(el,key,false,0,origin,['land','turn','hold'][i]))
  document.querySelector('#note').textContent=info[key]+(key==='second'?' 前情回应「'+penguinReplies[origin]+'」。':'')
  document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
  document.querySelector('#num').textContent='0'+(boards.indexOf(key)+1)+' / 08'

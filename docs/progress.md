@@ -2,6 +2,22 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## M4.2　企鹅职场短剧
+
+[里程碑](https://github.com/ckanner/off-duty-penguin/milestone/8) · [导演稿与五组三拍](directing.md)
+
+| 工作 | 依赖 | 进度 |
+|---|---|---|
+| [#35 分镜](https://github.com/ckanner/off-duty-penguin/issues/35) | 保持两幕、六条连续路线 | 完成近景与动作分镜，核对三种窗口 |
+| [#36 加载](https://github.com/ckanner/off-duty-penguin/issues/36) | 与演出设计并行采样 | 旧包已留档，待对照 |
+| [#37 动画](https://github.com/ckanner/off-duty-penguin/issues/37) | 35 后，用 36 的资源核对画质 | 待接入 |
+| [#38 拟音](https://github.com/ckanner/off-duty-penguin/issues/38) | 按 35 的节拍和 37 并行制作，合入时复核动作 | 待接入 |
+| [#39 交付](https://github.com/ckanner/off-duty-penguin/issues/39) | 36、37、38 完成后在同包走完两幕 | 待整包验收 |
+
+之前的预览草稿已在一台安卓手机打开。这个观察只对应旧版。新版的双端验收、投稿和首玩观察仍在 M5。
+
+## 先前里程碑
+
 | 里程碑 | 任务 | 依赖与并行 | 验收 | 进度 |
 |---|---|---|---|---|
 | M0 | [#1 立项](https://github.com/ckanner/off-duty-penguin/issues/1) | 起点 | 范围、文档、CI | [已合并](https://github.com/ckanner/off-duty-penguin/pull/10) |
