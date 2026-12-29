@@ -7,7 +7,8 @@
 延续第一集的双色字和轻微倾斜。标题下只有一句话。场内工牌、单据和字幕各自落在不透明的底色上。长按和划走不触发故事。字幕全部从字图中裁取。手机无需联网取字体。
 
 - 标题采用 [ZCOOL KuaiLe](https://github.com/google/fonts/tree/main/ofl/zcoolkuaile)，原始字库 Git blob 为 `3cf6cd927ee910d46875de173efdaac4330e84ac`。取 82 个标题用字，子集重命名为 PenguinStar，保留[协议](../fonts/heading-OFL.txt)。
-- 正文采用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)，原始可变字体 Git blob 为 `fb0637bafbcd804fe32152370a1225990745b4bc`。取 850 字重和 217 个字符，重命名为 PenguinStage，保留[协议](../fonts/body-OFL.txt)。
+- 正文采用 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)，原始可变字体 Git blob 为 `fb0637bafbcd804fe32152370a1225990745b4bc`。取 850 字重和 258 个字符，重命名为 PenguinStage，保留[协议](../fonts/body-OFL.txt)。
+- 片尾信与按钮共用 tickets 图集。清掉原型中没有演出的字条，沿用既有七张图的加载顺序。信件按实际署名选择。信中提示与实拍镜头一并检查。
 - 两个子集只在本地制图使用。图集记录包含中文母稿、字库、排版工具、坐标和两张 PNG 的 SHA-256。27 个标题块统一按 640 × 186 排版，按钮与工牌按实际宽度保留透明边缘。
 
 ## 修改后重做

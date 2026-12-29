@@ -2,7 +2,7 @@ import { newRound, frameClock, advance, commit, canChoose } from './rules.js'
 import { soundBank } from './foley.js'
 import { layout, target } from './layout.js'
 import { seriesSheets, scenery } from './plates.js'
-import { makeShot, stepShot, resting, decide, continueFrom } from './serial.js'
+import { makeShot, stepShot, resting, decide, continueFrom, turnLetter, unfolding } from './serial.js'
 import { soundEvents } from './series-sound.js'
 import { makeStage, seriesHit } from './stage.js'
 import { painter } from './paint.js'
@@ -115,7 +115,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     }
   }
   function schedule() {
-    const active=shot ? !resting(shot) || rolling(shot,speed.enabled()) : !canChoose(round)
+    const active=shot ? !resting(shot) || unfolding(shot) || rolling(shot,speed.enabled()) : !canChoose(round)
     if (visible && drawn && frameId === null && active) frameId=requestAnimationFrame(frame)
   }
   function frame(now) {
@@ -137,7 +137,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     }
     if (shot) {
       stepShot(shot,dt)
-      if (!shot.aiming) soundEvents(shot.result,before,shot.age,audio.play)
+      if (!shot.aiming && !shot.mail) soundEvents(shot.result,before,shot.age,audio.play)
     } else audio.update(round,before,advance(round,dt))
     repaint()
     schedule()
@@ -199,6 +199,8 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
       if (action==='pace') {
         speed.toggle()
         audio.play('click')
+      } else if (turnLetter(shot,action)) {
+        audio.play(shot.mail?'flip':'click')
       } else if (shot.aiming) {
         if (!decide(shot,action)) return
         audio.pause()

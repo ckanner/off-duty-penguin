@@ -1,9 +1,10 @@
 {
-  "design/season/lines.mjs": "8e658e91bb0b453e3871385b10499af19756f69e242e923be64bf1a8b5c3653b",
-  "design/season/stage.ttf": "e463e7878a368f3490bb5828dbe2151718ee99e8f21bd4df5fc84a3f4bd1ccad",
+  "game/letters.js": "2336f841c0aa18c7c8ea10dabda3ee4388589c64b809fa071427907267d9e6a2",
+  "design/season/lines.mjs": "7e8d6966c880d3932206cc5296852ba210f2cd77348ced77a9c97707fb7bde70",
+  "design/season/stage.ttf": "bd3927e802aab43c3ad874e4b65a048700db1815f102494d392a071c31521024",
   "design/season/star.ttf": "5c472dcf9e9537801c7a6648e412af5356246ee56280051f9f99a293e38db63d",
-  "tools/season-type.mjs": "b3c66b300dc74d402fb272943f43abaee5494c3a0b3124c190233f710394ba81",
+  "tools/season-type.mjs": "a412704ec100d45e2a6b02c88d68ceaa430a0dde7ff52323950e14addc4919cc",
   "design/season/plates/premiere.png": "a689c8e5b21ed05f5240f8e2b2357ef49f66c253c4bfc147c6745894d3ff4491",
-  "design/season/plates/tickets.png": "1403babd6ead78c54ffa26d8303268dba6b445f367b6174b4ef7be46e037d9f7",
-  "game/types.js": "935e14bc81f6b6fe783b3658acb6ae70dd565b5b7a5b233461b5b711f90a37e9"
+  "design/season/plates/tickets.png": "1703a78693b108309c6f5e7e656f7f9c678d03780de3f810219ee8d5905706e4",
+  "game/types.js": "f79077690629629f4a8addd09c93b99d1ae2cc59bc837380c3f1620b6372016b"
 }

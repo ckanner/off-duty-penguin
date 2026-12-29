@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path'
 
 export const sources = [
   'index.html','openplay.json','main.js','bridge.js','art.js','episode.js','layout.js','serial.js',
-  'plates.js','types.js','stage.js','performance.js','bookmark.js','pace.js',
+  'plates.js','types.js','letters.js','stage.js','performance.js','bookmark.js','pace.js',
   'paint.js','rules.js','acting.js','foley.js','scene.js','tap.js','scenes/feed.js','scenes/detail.js','series-sound.js'
 ]
 export const provided = ['douyin-interact-bridge-sdk.js','.dy/dy.d.ts','pointer-coordinates.js']

@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import {makeShot,decide,stepShot,stillAt} from '../game/serial.js'
 import {rolling,pace,switchBox} from '../game/pace.js'
 import {layout} from '../game/layout.js'
-import {seriesHit} from '../game/stage.js'
+import {seriesHit,letterArea} from '../game/stage.js'
 
 const path=['home','sleep','tea','paw','hush','play','leave']
 test('the clock never chooses for a player, and pauses on the real fork and finale',()=>{
@@ -63,6 +63,18 @@ test('switch hit area remains in the safe stage, separate from aim and choice',(
       }
       assert.ok(r.top>view.heading.y+63)
       assert.ok(r.bottom<view.line.y-46)
+      const seal=letterArea(view)
+      assert.ok(seal.right-seal.left>=88&&seal.bottom-seal.top>=88)
+      assert.ok(seal.top>view.heading.y+63&&seal.bottom<view.line.y-46)
+      assert.ok(seal.cy-239*seal.scale>=view.heading.y+63)
+      assert.ok(seal.cy+241*seal.scale<view.line.y-46)
+      const end=makeShot(path)
+      decide(end,'right')
+      stepShot(end,3100)
+      for(const x of [seal.left,seal.right])for(const y of [seal.top,seal.bottom]){
+        assert.equal(seriesHit(view,end,{x,y}),'letter')
+        assert.equal(seriesHit(view,makeShot(path),{x,y}),null)
+      }
     }
   }
 })

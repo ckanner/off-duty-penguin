@@ -8,7 +8,7 @@ import {exportPlates,screened} from '../tools/plates.mjs'
 import {seriesSheets,scenery,seriesCuts} from '../game/plates.js'
 import {titlesheets,titlesigns} from '../game/types.js'
 import {sheets,cuts} from '../game/art.js'
-import {cards,clocks,resume,plates,left,right} from '../design/season/lines.mjs'
+import {cards,clocks,resume,plates,left,right,mailText} from '../design/season/lines.mjs'
 
 test('the five cold assets stay separate from the seven screened plates',async()=>{
   assert.equal(Object.keys(sheets).length,5)
@@ -16,7 +16,7 @@ test('the five cold assets stay separate from the seven screened plates',async()
   try {
     const {files,total}=await exportPlates(root)
     assert.equal(files.length,7)
-    assert.ok(total<1120000,total)
+    assert.ok(total<1120000,String(total))
     for (const [key,[w,h]] of Object.entries(seriesSheets)){
       assert.ok(!sheets[key])
       const file=join(root,scenery(key))
@@ -53,7 +53,7 @@ test('faces, paws and props retain a transparent surround and source cuts',async
 })
 
 test('every sign and heading has a distinct visible, padded rectangle',async()=>{
-  const keys=[...Object.keys(cards),...left,...right,...plates,...clocks,...resume]
+  const keys=[...Object.keys(cards),...left,...right,...plates,...clocks,...resume,...mailText]
   assert.deepEqual(Object.keys(titlesigns).sort(),keys.sort())
   assert.equal(Object.keys(cards).length,27)
   for(const [id,[w,h]] of Object.entries(titlesheets)){
