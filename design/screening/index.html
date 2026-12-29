@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>谁回了「收到」 · 接住我，别接活</title>
+<link rel="icon" href="images/kun.webp">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<header class="wrap mast">
+  <a class="brand" href="#film"><img alt="" src="images/kun.webp">接住我，别接活</a>
+  <nav><a href="#guide">怎么玩</a><a href="#endings">片尾来信</a><a href="#speed">电脑验收</a></nav>
+  <a href="../play.html" class="smallbutton" target="_blank" rel="noopener">离线试玩 <span>↗</span></a>
+</header>
+<main>
+  <section class="wrap feature" id="film">
+    <div class="story">
+      <p class="eyebrow"><i></i> 互动喜剧　 /　 第一季</p>
+      <h1>谁回了<br><em>收到</em></h1>
+      <p class="intro">周五晚上七点，小困准时下班。周六早上七点，他也准时开会。</p>
+      <p class="intro">这次老板说，谁回「收到」谁主讲。小困忍住了。他的猫没忍住。</p>
+      <a class="cta" href="../play.html" target="_blank" rel="noopener">替小困下班 <span>↗</span></a>
+      <p class="fine">点一下就能演。第一集结束，选「追下集」。</p>
+      <div class="related"><button id="watch">看一段实录 ▷</button><a href="../../design/season/index.html" target="_blank" rel="noopener">互动分镜 ↗</a>
+        <a id="local" hidden target="_blank" rel="noreferrer">小站模拟器 ↗</a>
+      </div>
+    </div>
+    <div class="movie">
+      <div class="frame">
+        <video id="filmPlayer" aria-label="独立版实录" preload="none" playsinline controls poster="images/friday.jpg" src="../reels/friday.mp4"></video>
+        <button class="play" id="play" aria-label="播放短剧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4Q7 2 9 3L22 11Q23.5 12 22 13L9 21Q7 22 7 20Z"/></svg></button>
+      </div>
+      <div class="now"><output id="beat" aria-live="off"></output><button id="full" title="展开视频" aria-label="展开视频">⛶</button></div>
+    </div>
+    <div class="cuts">
+      <div class="topline"><h2>看他们演</h2><span>每条两个结局</span></div>
+      <div id="choices" role="group" aria-label="选择一条实录"></div>
+      <div class="chapterTitle"><span>从这一幕播放</span><a target="_blank" rel="noopener" id="save">打开 MP4 ↗</a></div>
+      <div id="chapters" role="group" aria-label="按场次跳转"></div>
+      <p id="issue" role="status" hidden>浏览器没能播放视频。可以打开原片，使用本机播放器。</p>
+    </div>
+  </section>
+  <section id="guide" class="wrap part">
+    <div class="head"><div><div class="eyebrow">01 — 07　/　看动作，拿主意</div><h2>这一幕怎么演</h2></div><p>不用拖。接东西时看它移动到哪里，再轻点一下。遇到两个选项，轮到你替角色决定。</p></div>
+    <div class="guide">
+      <div class="guidePhoto"><img src="images/scene1.jpg" alt="冰面上方的小困和公文包" width="620" height="454" id="still"></div>
+      <div class="manual">
+        <div id="episodes" role="group" aria-label="每集操作"></div>
+        <div aria-live="polite"><h3 id="epname"></h3><p id="how"></p></div>
+        <div class="line"><span id="clock"></span><button id="next">下一集　→</button></div>
+      </div>
+    </div>
+    <div class="extra"><p><strong>想多停一停</strong>　默认由你翻页。第二集起可以打开「连播」，它只帮你过场，所有选择仍在你手里。</p><p><strong>看一半有事</strong>　进度保存成功后，下次在冰面上点「续看」。离线版请用原来的浏览器，保留同一份文件。</p></div>
+  </section>
+  <section id="endings" class="wrap part">
+    <details id="postbox">
+      <summary><div class="eyebrow">特别放送　 /　 含剧透</div><h2>周一，信箱满了 <span></span></h2><p>看六种片尾和七封信。正片里点「拆信」，可以跟着寄信人的提示重演。</p></summary>
+      <div class="answers" id="cards"></div>
+    </details>
+  </section>
+  <section id="speed" class="wrap part">
+    <div class="head"><div><div class="eyebrow">电脑验收　 /　 2026.12.29</div><h2>从打开到第一下</h2></div><p>这里记录本机和官方模拟器。扫码后的抖音启动、网络下载、排队与手机解压，需要在对应手机上另测。</p></div>
+    <div id="measurement"></div>
+    <details id="inspection" hidden>
+      <summary><h3>打开模拟器逐步截图 <span></span></h3><p id="auditSize"></p></summary>
+      <div class="audit">
+        <div>
+          <label for="testPath">选择一条操作记录</label>
+          <select id="testPath"></select>
+          <div class="seek">
+            <button id="backFrame" aria-label="上一步">←</button>
+            <input type="range" id="scrub" aria-label="查看步骤" min="0" step="1" value="0">
+            <button id="aheadFrame" aria-label="下一步">→</button>
+          </div>
+          <output id="showStep" for="testPath scrub"></output>
+          <p>左图是单倍，右图是双倍。两次各自实点，结果可能不同。点图看官方原始截图，图下可打开对应的独立版参考画面。</p>
+          <p><a id="detailShot" target="_blank" rel="noopener">详情独立启动 ↗</a></p>
+          <p>仅本机记录，宿主内的互动数为模拟展示。<small id="proofID"></small></p>
+        </div>
+        <figure><a id="open1" target="_blank" rel="noopener"><img id="shot1" alt="单倍像素密度的当前帧"></a>
+          <figcaption>1×　<a id="see1" target="_blank" rel="noopener">独立版 ↗</a></figcaption></figure>
+        <figure><a id="open2" target="_blank" rel="noopener"><img id="shot2" alt="双倍像素密度的当前帧"></a>
+          <figcaption>2×　<a id="see2" target="_blank" rel="noopener">独立版 ↗</a></figcaption></figure>
+      </div>
+    </details>
+    <div class="footlinks">
+      <a href="../season/paths.json">独立版逐幕记录</a>
+      <a href="../../docs/season-boards.jpg">28 张分镜</a>
+      <a href="../../release/cover.jpg">首发封面</a>
+      <a hidden id="prior">旧版审片台</a>
+    </div>
+  </section>
+</main>
+<footer class="wrap">企鹅职场喜剧　·　第一季　<span>本机审片版，未发布</span></footer>
+<script>window.screening=/*SCREENING*/null</script>
+<script src="screen.js"></script></body>
+</html>

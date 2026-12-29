@@ -1,10 +1,18 @@
 # 验收与打包
 
-适用范围是竖屏信息流里的本集。下文把可离线复现的结果、官方环境和真实玩家分开记录。具体代码随 [PR](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr) 追踪。每个候选以 ZIP 的 SHA-256 确认身份。
+适用范围是竖屏信息流里的完整第一季。下文把可离线复现的结果、官方环境和真实玩家分开记录。具体代码随 [PR](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr) 追踪。每个候选以 ZIP 的 SHA-256 确认身份。
 
-**[2026-12-29 短剧版本机验收与加载](comedy-build.md)**　已核对官方模板和创作权限。当前 ZIP 两档各 142 次操作，逐档覆盖五种结局和六条连续路线。另测详情直接启动。只有旧草稿在安卓上打开过，新包尚未上传、真机验收或投稿。
+**[第一季验收与启动实测](season-build.md)**　首集两幕之后点「追下集」。整季在纯 Feed 中走完。只有旧草稿在安卓打开过，整季包尚未在手机上实测或投稿。
 
-## 可复核的本地结果
+## 全季复核
+
+- [分镜台](../design/season/index.html)用独立脚本操作。先走完整夜班再试捷径，选择回到正确的集，幕间不会跳过玩家决定。
+- [剧情](../game/serial.js)遍历 384 条完整路线与 96 条短路线。组合计数只表示决策历史。画面按实际收尾分成六种，有七封信。测试另查伪造历史、越过开信动画、选择中断、连播与存档。
+- [实玩](../tools/season-play.mjs)在 390 × 761、360 × 780 使用触摸与受控的帧时钟。用 `PORTRAIT_EDGES=1 node tools/season-play.mjs` 加跑 320 × 568 与 430 × 932。读取画布像素核对 27 个标题、道具、操作、来信和两种密度下隐藏合影中猫脸的可见性。每次打开来信，单独检查署名和时间的墨色像素与空间占比。重载版独立复查存档。实时走戏用鼠标与触摸，按画面等待，分别留记录。
+- [整季包](../tools/official.mjs)沿用首集六组计划，追加 11 组从冰面开始的路线，每组分别走两种像素密度。每个脚本最多 12 步。只执行官方 CLI 指定的触摸脚本。包内共 12 张图和 19 条拟音。独立详情只测冷启动。完整原始包、账号、日志与本机地址不进 GitHub。
+- [首集独立验收存档](comedy-build.md)记录整季制作前的数字。历史版本的 284 次操作、11 条音效和单个重玩按钮只对应那一版。
+
+## 首集回归与历史基线
 
 | 范围 | 方式与结果 | 限制 |
 |---|---|---|
@@ -30,22 +38,31 @@
 
 播放器先执行全部素材的导出。道具图的颜色量化在两种机器上曾有差异。[离线导出处理](../tools/standalone-art.mjs)只在原画与导出设置都符合本次记录时使用[定稿图](../design/exports/props.png)。更新这两项中的任一项，离线预览即使用新生成的文件。重新定稿时，先按小站实测图核对效果，再在同一 PR 里替换定稿图和 `propsEdition` 的三条 SHA-256。不要通过修改指纹来跳过有差异的画面。平台装配仍使用原有媒体导出流程。
 
-Node 24、npm。建议使用 Chrome 系列浏览器跑回归。若电脑已有兼容的 Chrome，设置 `CHROMIUM` 为可执行文件路径即可。否则先安装 Playwright 自带浏览器。
+Node 24、npm 和 Python 3.9 或更高版本。建议使用 Chrome 系列浏览器跑回归。若电脑已有兼容的 Chrome，设置 `CHROMIUM` 为可执行文件路径即可。否则先安装 Playwright 自带浏览器。
 
 ```sh
 npm ci --ignore-scripts
 npx playwright install chromium
 npm test
 node tools/design-check.mjs
+node tools/season-design.mjs
 npm run journeys
 node tools/smoke.mjs
 node tools/study.mjs
 node tools/takes.mjs
+node tools/season-play.mjs
+node tools/season-resume.mjs
+node tools/season-live.mjs tap
+node tools/season-live.mjs mouse
 ```
 
-实时走完六条路线，另用 `node tools/walk.mjs tap` 和 `node tools/walk.mjs mouse`。连续重开与定格后停画检查使用 `node tools/replay-loop.mjs`。重新剪片需先安装 ffmpeg，再执行 `node tools/rehearsal.mjs`。启动分段对照和首声另见[测量说明](measurement.md)。
+整季审片在本地执行 `npm run theater`，或在 `out/season` 已完成实玩时依次运行 `node tools/season-reel.mjs` 和 `node tools/screening.mjs`。在 `out/acceptance/index.html` 看三段实录、逐集图解与周一来信。工具会对照游戏 HTML、截图和导出的电影，不混用不同文件。录像生成需要带 libx264、AAC 的 ffmpeg。用可解码 H.264 / AAC 的 Chrome 运行 `CHROMIUM="$CHROME_PATH" node tools/check-screening.mjs`，检查五种视口、三条原片、分段播放、分集、信件和本机截图入口。GitHub Verify 有两项并行工作。主线检查分镜、测试、开场、整季和重载，附上离线试玩、片尾、来信与续看画面。另一项独立构建试玩，检查短屏与长屏、首次追剧以及三条剪辑，均通过后才合并。CI 不合成视频。用 `STILLS=1` 在 `out/shot-check` 单独抽取镜头并核对声音事件，避免覆盖审片实录。浏览器受控时钟决定画面时间，片中的声音按本次实际播放请求与本机拟音重新合成。原片支持在新标签页打开。加载数字需同一份本地采样。
 
-`out/play.html` 是可直接双击的独立游戏。`out/paths/` 的截图由运行时生成。测试代码仅观察浏览器版本，从未指向小站预览。GitHub Actions 检查相同路径，[运行记录](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)中成功任务随附离线版、16 张流程截图和一张 35 帧的动作拼图，当前保留 14 天。GitHub 的[下载说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)适用于有读取权限的登录用户。
+想把离线整季带到另一台电脑，在 `npm run theater` 后执行 `npm run kit`。将 `out/接住我别接活-第一季审片.zip` 完整解压到新目录，再打开最外层的 `index.html`。要做不剧透的首次观察，只打开包内的 `out/play.html`。审片包从新的临时目录单独构建，含三条电影、正片、七集图解、信件、封面、首集原画台和可操作分镜。它不读取旧的审片目录，不带官方 ZIP、模拟器链接或账号记录。在解压根目录运行 `CHROMIUM="$CHROME_PATH" node "$PROJECT/tools/check-screening.mjs" --kit` 可检查入口跳转、离线链接、播放器、每封信和所有章节。PROJECT 指向本机源码根目录。
+
+首集实时走完六条路线，另用 `node tools/walk.mjs tap` 和 `node tools/walk.mjs mouse`。连续重开与定格后停画检查使用 `node tools/replay-loop.mjs`。重新剪片需先安装 ffmpeg，再执行 `node tools/rehearsal.mjs`。启动分段对照和首声另见[测量说明](measurement.md)。
+
+`out/play.html` 是可直接双击的独立游戏。`out/paths/` 的截图由运行时生成。Playwright 只操作独立版或本地资料页面。小站包的操作由官方 CLI 执行。GitHub Actions 检查相同路径，[运行记录](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)中成功任务随附离线版、16 张首集流程截图、一张 35 帧的动作拼图、双档剧情数据、六张片尾、七封信和十张续看截图，当前保留 14 天。GitHub 的[下载说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)适用于有读取权限的登录用户。
 
 ## 抖音小站
 
@@ -69,7 +86,7 @@ douyin-interact-bridge-cli auth status --require-access --json
 
 1. 读取权限与版本，创建临时官方 Canvas 模板。通过白名单装配源码和媒体，SDK、类型、坐标助手取自该模板。模板副本留在私有目录。工具升级后重新核对入口、分场景、配置和坐标签名。
 2. 执行移动端检查，保存预检产物，再正式打包。[归档检查](../tools/archive.py)对照 ZIP 全部条目，逐个校验程序与素材字节。目录预检只允许官方元数据中的构建时间变化。CLI 1.3.1 复查已编译 ZIP 时会生成临时产物，在元数据中把 h5 与 h5-canvas 记为 minigame 与 h5，并重写构建时间。逐组留存并只核准这三项具体变化，其他差异报错。两类预估都可能受重新压缩影响。正式 ZIP 必须和打包报告、实际目录项、复查结果和记录的散列相符。记录提交、SDK、ZIP SHA-256、主包压缩字节与最大文件。相同代码也可能因为打包时间不同而得到不同的 ZIP。
-3. 对这份 ZIP 做两种 Canvas 检查。用官方 `verify-canvas2d-report.py capture` 分别执行[常规](../qa/feed.json)、[接错](../qa/markers/opposite.json)、[临界时机](../qa/markers/timing.json)与[三组连续操作](../qa/README.md)，合计六组 CLI 触摸计划。另测 `--scene detail` 独立启动。竖屏纯 Feed 没有详情按钮，往返状态是 `not_covered`。
+3. 对这份 ZIP 做两种 Canvas 检查。用官方 `verify-canvas2d-report.py capture` 分别执行[常规](../qa/feed.json)、[接错](../qa/markers/opposite.json)、[临界时机](../qa/markers/timing.json)与[三组连续操作](../qa/README.md)，合计六组首集 CLI 触摸计划，再执行[整季十一组](../qa/season)。另测 `--scene detail` 独立启动。竖屏纯 Feed 没有详情按钮，往返状态是 `not_covered`。
 4. 逐份核对 CLI 的来源散列、错误、警告、显式 Ready 次数、启动图、日志和真实触摸来源。按实际截图检查标题、结局短句、前情与结算按钮。每档独立判定，不跨档补结果。代码见[报告读取器](../tools/acceptance.mjs)、[画面检查](../tools/outcomes.mjs)和[用例说明](../qa/README.md)。
 5. 如有失败，保留原始目录，按实际诊断处理。时机类玩法会受系统负载影响，未观测到的结局列为未覆盖。所有采样有效且只缺路线时，可按[同包补测说明](../qa/README.md)补证。整套命令未完成时会非零退出。保留输出中的实际目录，单独执行 `npm run preview -- --check "$CANDIDATE"` 判断结果。只有这条复核命令返回 3 并列出具体缺项才可补路线。若是 CLI 指出自检环境不可用，应先检查浏览器支持。只改文档也核对候选输入不变。手动复核主体、背景、遮挡、位置与参考图的差异，把玩法清单、对照说明和同一 ZIP 交给官方脚本的 `verify` 子命令核验。
 6. 从命令输出获取 `out/official/<提交前缀>-<随机后缀>/` 的实际路径。通过后用 `npm run preview -- "$CANDIDATE"` 明确选择该目录。本机核验目录、官方 SDK、模拟器 URL、完整截图和账号日志均不进仓库。

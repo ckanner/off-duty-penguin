@@ -36,8 +36,6 @@ jobs:
           CHROMIUM="$(command -v google-chrome)" node tools/study.mjs
       - name: Check the choices, forms and six endings at two densities
         run: CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
-      - name: Verify letter signatures and all routes on short and tall screens
-        run: PORTRAIT_EDGES=1 CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
       - name: Reload the six chapter bookmarks
         run: CHROMIUM="$(command -v google-chrome)" node tools/season-resume.mjs
       - name: Attach just the offline player and its visible outcomes
@@ -56,5 +54,30 @@ jobs:
             out/season/dpr1-carpet.png
             out/season/dpr1-duty.png
             out/season/dpr1-hired.png
+            out/season/dpr1-mail-*.png
+            out/season/return-*.png
           if-no-files-found: error
           retention-days: 14
+
+  portrait-and-reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run play
+      - name: Verify letter signatures and all routes on short and tall screens
+        run: PORTRAIT_EDGES=1 CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
+      - name: Observe the first chase, sample three edits and check the screen scripts
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          SAMPLES=1 node tools/first-chase.mjs > out/first-chase.json
+          STILLS=1 node tools/season-reel.mjs
+          node --check design/screening/screen.js
+          node --check tools/screening.mjs
+          node --check tools/check-screening.mjs

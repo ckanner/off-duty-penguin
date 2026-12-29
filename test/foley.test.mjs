@@ -121,3 +121,34 @@ test('a denied play never blocks the next interaction',async()=>{
   bank.action('click')
   assert.deepEqual(events,['crack','click'])
 })
+
+// The pilot once reported canplay after the landing had already silenced
+// the crack. A slow HTML playback promise must not stall or replay the act.
+test('landing wins over a pending first decode, a late abort leaves the next cue intact', async()=>{
+  const {bank,clips,events}=stage()
+  const s=newRound()
+  const clip=bank.prime('crack')
+  let abort
+  clip.play=()=>{
+    events.push('crack')
+    return new Promise((resolve,reject)=>{abort=reject})
+  }
+  bank.action(commit(s,'drop'))
+  step(bank,s,499)
+  assert.deepEqual(events,['crack'])
+  step(bank,s,1)
+  assert.deepEqual(events,['crack','stop-crack','bounce'])
+  abort(Object.assign(new Error(),{name:'AbortError'}))
+  await Promise.resolve()
+  step(bank,s,335)
+  assert.deepEqual(events,['crack','stop-crack','bounce','sigh'])
+  assert.ok(clips.has('sigh'))
+  step(bank,s,650)
+  bank.action(commit(s,'again'))
+  bank.action(commit(s,'drop'))
+  assert.equal(clip.seeks,1)
+  assert.equal(events.at(-1),'crack')
+  abort(Object.assign(new Error(),{name:'AbortError'}))
+  await Promise.resolve()
+  bank.destroy()
+})

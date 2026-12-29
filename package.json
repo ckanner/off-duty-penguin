@@ -13,7 +13,9 @@
     "preview": "node tools/preview.mjs",
     "study": "npm run play && node tools/study.mjs",
     "season": "npm run play && node tools/season-play.mjs",
-    "journeys": "npm run play && node tools/journeys.mjs"
+    "journeys": "npm run play && node tools/journeys.mjs",
+    "theater": "npm run season && node tools/season-reel.mjs && node tools/screening.mjs",
+    "kit": "node tools/screening.mjs --kit"
   },
   "engines": {
     "node": ">=22"
