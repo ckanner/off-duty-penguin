@@ -89,9 +89,9 @@ export function painter(c, images) {
     part('words', (label % 2)*436, 1764 + (label > 1 ? 108 : 0), 436, 108,
       (left+right)/2, top+46+offset, 218*scale, 54*scale)
   }
-  function room(view, zoom) {
+  function room(view, zoom, origin = view.origin, scale = view.scale) {
     // Pin the wall/floor seam to the sofa as the camera pushes in.
-    const {w, h, cx, origin, scale} = view
+    const {w, h, cx} = view
     const bh = Math.max(h, 1560*scale) * (1 + .487*zoom)
     const bw = Math.max(w, bh*720/1560)
     const seam = origin + scale*(1001 - 270*zoom)

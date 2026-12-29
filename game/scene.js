@@ -64,7 +64,7 @@ export function makeScene(ctx, images) {
   }
 
   function first(s, x, fall, zoom, recoil, after) {
-    const {happy, work, result} = s.caught
+    const {work, result} = s.caught
     const bagOnly = result === 'bag', both = result === 'both'
     const scoop = smooth(unit((fall - .67)/.33))
     const clear = smooth(unit(after/332))
@@ -138,10 +138,12 @@ export function makeScene(ctx, images) {
     const spring = Math.sin(4*Math.PI*t)*Math.exp(-t*4)*(1-t)
     const result = s.caught?.result
     const bag = result === 'bag'
-    pen.room(view, zoom)
+    const scale = mix(view.scale,view.pose.scale,zoom)
+    const origin = mix(view.origin,view.pose.origin,zoom)
+    pen.room(view, zoom, origin, scale)
     ctx.save()
-    ctx.translate(view.stage.x - 360*view.scale, view.origin)
-    ctx.scale(view.scale, view.scale)
+    ctx.translate(view.stage.x - 360*scale, origin)
+    ctx.scale(scale,scale)
     pen.couch(mix(x, bag ? 440 : 360, zoom), mix(1001,824,zoom),
       mix(219, bag ? 259 : 372, zoom), .17*spring)
     if (s.aiming || s.age < DROP) suspended(s,x)
