@@ -154,9 +154,11 @@ export function makeStage(c,pen) {
     rounded(-193,-198,91,97,7,'#b5d9c6')
     pen.sprite(note.stamp,-148,-149,77,-.06)
     sign('周一来信',12,-171,169,72)
-    sign(note.who,-38,-121,98,45)
+    // The three-character name is set in a smaller face on the prop sheet.
+    // Match its ink height to the other three signatures on a short screen.
+    sign(note.who,-39,-121,112,note.who==='公文包'?66:55)
     oval(24,-121,3,3,'#a46635')
-    sign('08:59',95,-121,113,56)
+    sign('08:59',95,-121,113,62)
     pad(160,-172,51,.20,'#cf6842')
     for(const y of [-84,-11,62])rounded(-186,y,372,2,1,'#e1c095')
     sign(note.line1,0,-48,387,75)
