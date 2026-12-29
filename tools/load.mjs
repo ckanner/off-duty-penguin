@@ -11,6 +11,8 @@ import { describe, schedule } from './sampling.mjs'
 const paths=process.argv.slice(2)
 if (!paths.length) paths.push('out/play.html')
 const count=Number(process.env.SAMPLES??10)
+const hold=Number(process.env.HOLD_MS??0)
+assert.ok(Number.isInteger(hold)&&hold>=0&&hold<=5000)
 const order=schedule(paths.length,count)
 const ids=await Promise.all(paths.map(async path=>{
   const bytes=await readFile(path)
@@ -46,6 +48,8 @@ try {
         mark('release')
         requestAnimationFrame(()=>mark('followingRaf'))
       },{once:true,capture:true})
+      const firstClip=[]
+      Object.defineProperty(window,'firstClipLog',{value:()=>firstClip.slice()})
       const play=HTMLMediaElement.prototype.play
       HTMLMediaElement.prototype.play=function(...args){
         // No mock sounds or permission overrides. Observe the first post-tap
@@ -53,6 +57,11 @@ try {
         if(performance.getEntriesByName('release').length&&!performance.getEntriesByName('request').length){
           mark('request')
           this.addEventListener('playing',()=>mark('playing'),{once:true})
+          for(const type of ['play','waiting','canplay','playing','pause','error','abort']){
+            this.addEventListener(type,()=>firstClip.push({
+              type,ms:performance.now(),readyState:this.readyState,paused:this.paused
+            }),{once:true})
+          }
         }
         return play.apply(this,args)
       }
@@ -61,8 +70,20 @@ try {
       if(fresh)await page.goto(href)
       else await page.reload()
       await page.waitForFunction(()=>performance.getEntriesByName('afterPaintOpportunity').length>0)
+      if(hold)await page.waitForFunction(ms=>
+        performance.now()-performance.getEntriesByName('available')[0].startTime>=ms,hold)
       await page.touchscreen.tap(161,289)
-      await page.waitForFunction(()=>performance.getEntriesByName('playing').length && performance.getEntriesByName('followingRaf').length)
+      try {
+        await page.waitForFunction(()=>performance.getEntriesByName('playing').length && performance.getEntriesByName('followingRaf').length)
+      } catch (error) {
+        // Keep failed launches separate from completed distributions.
+        const observation=await page.evaluate(()=>({
+          marks:performance.getEntriesByType('mark').map(m=>[m.name,m.startTime]),
+          events:window.firstClipLog()
+        }))
+        console.error(JSON.stringify({round,index,fresh,engine,hold,observation,completed:rows}))
+        throw error
+      }
       const times=await page.evaluate(()=>{
         const at=k=>performance.getEntriesByName(k)[0].startTime
         const nav=performance.getEntriesByType('navigation')[0]
@@ -79,5 +100,9 @@ try {
     if(isolated){await browser.close();browser=null}
   }
   assert.deepEqual(errors,[])
-  console.log(JSON.stringify({engine,isolated,ids,unit:'ms',summary:describe(rows),rows},null,2))
+  for(const [index,path] of paths.entries()){
+    const bytes=await readFile(path)
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),ids[index].sha256,'Player changed during sampling')
+  }
+  console.log(JSON.stringify({engine,isolated,hold,ids,unit:'ms',summary:describe(rows),rows},null,2))
 } finally {await browser?.close()}

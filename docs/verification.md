@@ -2,7 +2,7 @@
 
 适用范围是竖屏信息流里的本集。下文把可离线复现的结果、官方环境和真实玩家分开记录。具体代码随 [PR](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr) 追踪。每个候选以 ZIP 的 SHA-256 确认身份。
 
-**[2026-12-29 本机验收记录与玩法](accepted-build.md)**　已取得正式模板并核对创作权限，三条前情版同一份 ZIP 两档各 94 步，逐档覆盖五种结局和六条连续路线。另测详情直接启动。尚未真机测试、上传或发布。
+**[2026-12-29 短剧版本机验收与加载](comedy-build.md)**　已核对官方模板和创作权限。当前 ZIP 两档各 142 次操作，逐档覆盖五种结局和六条连续路线。另测详情直接启动。只有旧草稿在安卓上打开过，新包尚未上传、真机验收或投稿。
 
 ## 可复核的本地结果
 
@@ -13,7 +13,7 @@
 | 几何 | 宽 280–500、长宽比约 1.60–2.45 的 73,378 个竖屏整数宽高组合，检查边界、可见性和最小热区。另测非对称遮挡、窗口变动及极窄冲突 | 无宿主时按参考范围推算。冲突会留告警并暂停点按，须在目标端复查 |
 | 实际浏览器 | Chromium 实时触屏从开场到重玩。独立文件也经 WebKit 和 Firefox 检查。先前发现过 Firefox 在本地文件媒体加载阶段延迟 load、桌面缩放画布溢出和 360×640 误判冲突，均已修复并重试 | 浏览器内核无法证明抖音真机表现 |
 | 可见结果 | Chromium 的本地文件用受控帧钟、真实浏览器 tap 事件，分别在 360×780 DPR 1 和 390×845 DPR 2 覆盖五个结局、重试、三条前情、六条连续路线和重玩。按实际画布的字形与按钮颜色断言。额外合成无效指针序列测试取消和多指 | 合成事件只用于浏览器反例。未改变游戏内部状态 |
-| 资源 | 五张图与七个音效。逐项核对尺寸、图集边界、路径、单声道 44.1 kHz 80 kbps，浏览器解码七个文件。两次离线生成的拟音散列一致 | 文件解码和真人听感分别验收 |
+| 资源 | 五张图与 11 个音效。逐项核对尺寸、图集边界、路径、单声道 44.1 kHz 80 kbps，浏览器解码 11 个文件。两次离线生成的拟音散列一致 | 文件解码和真人听感分别验收 |
 | 参考工具 | 本机 1.3.1 配套的 `check-canvas2d.py` 在最终 ZIP 跑 `web-policy-v1` 与 `android-detail-41.5.0-sample`，两者都为零错误零告警 | 这里只是可识别 API 的扫描，不能证明 Android 真机运行 |
 
 ## 追加复核
@@ -28,6 +28,8 @@
 
 ## 重跑离线版
 
+播放器先执行全部素材的导出。道具图的颜色量化在两种机器上曾有差异。[离线导出处理](../tools/standalone-art.mjs)只在原画与导出设置都符合本次记录时使用[定稿图](../design/exports/props.png)。更新这两项中的任一项，离线预览即使用新生成的文件。重新定稿时，先按小站实测图核对效果，再在同一 PR 里替换定稿图和 `propsEdition` 的三条 SHA-256。不要通过修改指纹来跳过有差异的画面。平台装配仍使用原有媒体导出流程。
+
 Node 24、npm。建议使用 Chrome 系列浏览器跑回归。若电脑已有兼容的 Chrome，设置 `CHROMIUM` 为可执行文件路径即可。否则先安装 Playwright 自带浏览器。
 
 ```sh
@@ -38,9 +40,12 @@ node tools/design-check.mjs
 npm run journeys
 node tools/smoke.mjs
 node tools/study.mjs
+node tools/takes.mjs
 ```
 
-`out/play.html` 是可直接双击的独立游戏。`out/paths/` 的截图由运行时生成。测试代码仅观察浏览器版本，从未指向小站预览。GitHub Actions 检查相同路径，[运行记录](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)中成功任务随附离线版与 16 张截图，当前保留 14 天。GitHub 的[下载说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)适用于有读取权限的登录用户。
+实时走完六条路线，另用 `node tools/walk.mjs tap` 和 `node tools/walk.mjs mouse`。连续重开与定格后停画检查使用 `node tools/replay-loop.mjs`。重新剪片需先安装 ffmpeg，再执行 `node tools/rehearsal.mjs`。启动分段对照和首声另见[测量说明](measurement.md)。
+
+`out/play.html` 是可直接双击的独立游戏。`out/paths/` 的截图由运行时生成。测试代码仅观察浏览器版本，从未指向小站预览。GitHub Actions 检查相同路径，[运行记录](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)中成功任务随附离线版、16 张流程截图和一张 35 帧的动作拼图，当前保留 14 天。GitHub 的[下载说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)适用于有读取权限的登录用户。
 
 ## 抖音小站
 
