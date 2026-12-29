@@ -103,7 +103,12 @@ async function candidate() {
   for (const {folder,path,name} of plans.slice(1)) await exercise(folder,resolve(path),name)
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
   await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct,launchScreen},null,2)+'\n')
-  execFileSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})
+  const check=spawnSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})
+  if(check.error) throw check.error
+  if(check.status!==0){
+    process.exitCode=check.status===3?3:1
+    return
+  }
   console.log('Review the actual screens, timing and device behavior.')
 }
 

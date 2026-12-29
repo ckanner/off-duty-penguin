@@ -8,6 +8,8 @@
 
 **制作记录**　[分镜 #55](https://github.com/ckanner/off-duty-penguin/pull/55) 后并行完成[剧情 #56](https://github.com/ckanner/off-duty-penguin/pull/56)、[拟音 #57](https://github.com/ckanner/off-duty-penguin/pull/57) 和[图版 #58](https://github.com/ckanner/off-duty-penguin/pull/58)。正片在桌面点过长线与捷径、重盖、改结局和六个片尾。首次审片发现单据用了缩小的标题图，猫脸被棉被遮住。改为独立字图，抬高周五的头，加入画面回归。用 `npm run season` 生成离线试玩和两档记录。真机与发版单列。
 
+**官方取证设计**　[续看 #61](https://github.com/ckanner/off-duty-penguin/pull/61)、[连播 #62](https://github.com/ckanner/off-duty-penguin/pull/62)、[周一来信 #64](https://github.com/ckanner/off-duty-penguin/pull/64) 汇入后，增加[十一组从头开始的整季路线](../qa/README.md)。预演曾盖中另一张单、闹钟落错边、移动的印章找不到、杯子定位太晚，另一回采样时修改了输入导致取证无效。均保留原始失败。改为先等相反的提示，再看当前亮点或单据的高低差。实拍每一档独立判定，不为核对路线调整作品判定。移动端和用户回访仍需单列。
+
 **片尾走读**　彩蛋先在分镜台检查三档宽度。浏览器触摸高亮曾留在左键，已改成按下时明确变色。正片额外检查了七版[周一来信](letters.md)，两档分辨率逐像素比较收信前后的合影。刷新验证从工牌归包重演第六集时，仍由公文包代签。删去原型中未用的字条，保留后续图包的 112 万字节上限。
 
 **体验复核**　[正片 #59](https://github.com/ckanner/off-duty-penguin/pull/59) 的第一轮 CI 发现旧审片脚本仍点中间重玩，已复现并改为左侧，另外核对两次重开后的首屏标题。续看覆盖 2 至 7 集、两种重演、损坏与慢返回，见[存档约定](bookmark.md)。走读中发现有四次操作只为翻页，追加[可选连播](playback.md)，默认关闭。分镜台先跑三种宽度，扩大了窄屏的开关触摸范围。播放器实测了中断、停播和完整长线，长线开启连播从 15 次轻点减为 12 次。

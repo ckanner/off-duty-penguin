@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { cp, mkdir, mkdtemp, readFile, rm, appendFile, writeFile, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import { plans, sessions, evidenceKey, timingPlan } from '../tools/plans.mjs'
+import { plans, sessions, evidenceKey, timingPlan, seasonNames } from '../tools/plans.mjs'
 import { verifyOutcomes } from '../tools/outcomes.mjs'
 import { spawnSync } from 'node:child_process'
 
@@ -14,7 +14,8 @@ async function scratch(t) {
 }
 
 test('all challenge plans use distinct ids, packaged visual locators and 1 to 12 real Feed taps', async () => {
-  assert.equal(plans.length,6)
+  assert.equal(plans.length,17)
+  assert.equal(seasonNames.length,11)
   for (const {path,name} of plans) {
     const plan=JSON.parse(await readFile(path,'utf8'))
     assert.equal(plan.feed_only,true)
@@ -25,7 +26,12 @@ test('all challenge plans use distinct ids, packaged visual locators and 1 to 12
       assert.equal(step.scene,'feed')
       assert.ok(step.expect.region_change.min_fraction>0)
       const files=[step.expect.appear]
-      if (name!=='feed') {
+      if (seasonNames.includes(name)) {
+        assert.equal(plan.steps.length,12)
+        assert.ok(!!step.target!==!!step.canvas_point)
+        if(step.target)files.push(step.target)
+        else for(const axis of ['x','y'])assert.ok(step.canvas_point[axis]>.2&&step.canvas_point[axis]<.75)
+      } else if (name!=='feed') {
         if(name==='timing' && step.id.startsWith('again-')) assert.deepEqual(step.canvas_point,{x:.335,y:.7})
         else assert.equal(step.canvas_point,undefined)
         files.push(step.target)
@@ -55,11 +61,11 @@ test('coverage diagnostics list every missing route without borrowing from a dif
 
 test('changing game inputs, challenge plans or a visual oracle invalidates the review', async t=>{
   const root=await scratch(t)
-  for (const path of ['game','qa','foley','design/raw','design/words.png','tools/media.mjs','tools/plates.mjs','design/season/plates']) {
+  for (const path of ['game','qa','foley','design/raw','design/season/lines.mjs','design/words.png','tools/media.mjs','tools/plates.mjs','design/season/plates']) {
     await cp(path,join(root,path),{recursive:true})
   }
   assert.equal(await evidenceKey(root),await evidenceKey('.'))
-  for (const file of ['game/rules.js','qa/markers/sides.json','qa/markers/from-home.png','design/words.png','design/season/plates/bai.png']) {
+  for (const file of ['game/rules.js','qa/markers/sides.json','qa/markers/from-home.png','design/words.png','design/season/plates/bai.png','qa/season/guest.json','qa/season/on.png']) {
     const previous=await evidenceKey(root)
     await appendFile(join(root,file),'changed')
     assert.notEqual(await evidenceKey(root),previous)

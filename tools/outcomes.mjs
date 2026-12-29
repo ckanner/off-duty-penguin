@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { basename, join } from 'node:path'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
+import {seasonNames} from './plans.mjs'
+import {readCard,checkPath} from './season-inspect.mjs'
 
 const markers=fileURLToPath(new URL('../qa/markers/',import.meta.url))
 const first=['home','both','bag'], second=['sleep','voice']
@@ -88,16 +90,25 @@ export async function readSequence(bundle, test, route){
   const results=[]
   for(const run of test.pixel_ratio_runs){
     const dpr=run.device_pixel_ratio, states=[]
+    const serial=seasonNames.includes(route)
+    let auto=false
     await verifyOpening(join(bundle,'actions-1','dpr-'+dpr+'-feed-first-screen.png'),'feed')
     for(const [index,step] of run.steps.entries()){
       const prefix='dpr-'+dpr+'-action-'+String(index+1).padStart(2,'0')+'-'
       const files=run.evidence.map(p=>basename(p)).filter(name=>name.startsWith(prefix))
       assert.equal(files.length,1,'Missing or ambiguous '+prefix)
       assert.doesNotMatch(files[0],/failure/)
-      states.push(await readOutcome(join(bundle,'actions-1',files[0]),dpr,step.id,states.at(-1)))
+      const file=join(bundle,'actions-1',files[0])
+      if(step.id==='pace')auto=true
+      if(serial && index>=3 && step.id!=='restart'){
+        states.push(await readCard(file,dpr,auto,step.id==='letter'))
+      } else {
+        states.push(await readOutcome(file,dpr,step.id==='restart'?'replay':step.id,states.at(-1)))
+      }
     }
     if(route==='opposite') assert.deepEqual(states,['bag','second','voice','first'])
-    results.push({dpr,states})
+    if(serial)checkPath(route,states)
+    results.push({dpr,states,route})
   }
   return results
 }

@@ -8,11 +8,13 @@ import { join } from 'node:path'
 import { sources } from './sources.mjs'
 import { sounds } from '../game/art.js'
 
+export const seasonNames=['continuous','rescue','overtime','duty','hired','rest','carpet','guest','postcard','dispatch','hush']
 export const plans = [
   {folder:'', name:'feed', path:'qa/feed.json'},
   {folder:'miss', name:'opposite', path:'qa/markers/opposite.json'},
   {folder:'near', name:'timing', path:'qa/markers/timing.json'},
-  ...['sides','quilt','message'].map(name=>({folder:name,name,path:'qa/markers/'+name+'.json'}))
+  ...['sides','quilt','message'].map(name=>({folder:name,name,path:'qa/markers/'+name+'.json'})),
+  ...seasonNames.map(name=>({folder:'series-'+name,name,path:'qa/season/'+name+'.json'}))
 ]
 
 // Reuse one half of the existing timing sweep. Actual simulator latency
@@ -69,6 +71,8 @@ export async function sessions(root) {
 export async function evidenceKey(root) {
   const files = [...sources.map(s=>'game/'+s), 'qa/feed.json', 'tools/media.mjs', 'tools/plates.mjs',
     ...(await readdir(join(root,'design/season/plates'))).map(s=>'design/season/plates/'+s),
+    'design/season/lines.mjs',
+    ...(await readdir(join(root,'qa/season'))).map(s=>'qa/season/'+s),
     'design/words.png', ...sounds.map(s=>'foley/'+s+'.mp3'),
     ...(await readdir(join(root,'design/raw'))).filter(s=>s.endsWith('.png')).map(s=>'design/raw/'+s),
     ...(await readdir(join(root,'qa/markers'))).filter(s=>/\.(png|json)$/.test(s)).map(s=>'qa/markers/'+s)]

@@ -6,7 +6,8 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { readSequence, verifyOutcomes, verifyOpening, verifyInventory } from './outcomes.mjs'
-import { sessions, evidenceKey } from './plans.mjs'
+import { checkSeason } from './season-inspect.mjs'
+import { sessions, evidenceKey, seasonNames } from './plans.mjs'
 import { verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
@@ -70,9 +71,11 @@ async function start() {
   await verifyOpening(file('direct/'+names[0]),'detail')
   const routes=[feed]
   for (const {folder,name,path} of (await sessions(root)).slice(1)) routes.push(await inspect(file(folder),resolve(base,path),inputs,name))
-  verifyOutcomes(routes.map(r=>r.states))
+  const long=routes.filter(r=>seasonNames.includes(r.states[0].route))
+  checkSeason(long.map(r=>r.states),seasonNames)
+  verifyOutcomes(routes.filter(r=>!long.includes(r)).map(r=>r.states))
   const count=routes.flatMap(r=>r.checks.runs).reduce((n,run)=>n+run.taps,0)
-  console.log('两档像素密度各有五个结局、三条前情与六种组合，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
+  console.log('两档各自完成首集六种组合和整季十一组操作，六个季终、翻案、来信和详情独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
   if (verifyOnly) return
   const preview=spawnSync('douyin-interact-bridge-cli',['preview',zip,'--scene','feed'],{stdio:'inherit'})
   if (preview.error) throw preview.error
