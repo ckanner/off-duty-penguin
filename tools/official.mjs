@@ -8,7 +8,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promi
 import { plans, evidenceKey } from './plans.mjs'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
-import { verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
+import { retainInspection, verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const cli = 'douyin-interact-bridge-cli'
 const skill = process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
@@ -86,7 +86,8 @@ async function candidate() {
     const file = name => join(base,'evidence',name)
     const zipCheck = await json(file('check-zip.json'))
     const canvas = await json(file('static-zip.json'))
-    verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured})
+    const inspection=await retainInspection(root,base,zipCheck)
+    verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured,inspection})
     if (await sha(actionPlan)!==actionHash) throw Error('Action plan changed')
     return verifyPreview(await json(file('actions-1.json')),
       await readFile(file('actions-1.log'),'utf8'),identity,await json(actionPlan))

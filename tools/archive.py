@@ -10,12 +10,17 @@ def require(test, message):
         raise ValueError(message)
 
 
-def audit(root):
-    before = root / 'preflight'
-    info = json.loads((root / 'check.json').read_bytes())
+def audit(root, session=None):
+    # The CLI runs a separate build when checking an exported ZIP. In
+    # 1.3.1 it classifies the compiled output as a minigame rather than H5.
+    exported = session is not None
+    before = session / 'inspected' if exported else root / 'preflight'
+    report = session / 'evidence/check-zip.json' if exported else root / 'check.json'
+    info = json.loads(report.read_bytes())
     packed = json.loads((root / 'pack.json').read_bytes())
     prior, final = info['package'], packed['package']
     meta = 'dy-build-meta.json'
+    meta_delta = 0
     paths = list(before.rglob('*'))
     require(before.is_dir() and not before.is_symlink() and not any(p.is_symlink() for p in paths),
             'Invalid preflight directory')
@@ -36,7 +41,15 @@ def audit(root):
                 old = info['build_meta']['built_at'].encode()
                 new = packed['build_meta']['built_at'].encode()
                 require(content.count(old) == 1 and len(old) == len(new), 'Invalid build timestamp')
+                meta_delta = len(content) - len(expected)
                 content = content.replace(old, new, 1)
+                if exported:
+                    require(info['build_meta']['kind'] == 'minigame' and info['build_meta']['engine'] == 'h5',
+                            'Unexpected ZIP scanner output')
+                    require(packed['build_meta']['kind'] == 'h5' and packed['build_meta']['engine'] == 'h5-canvas',
+                            'Unexpected project type')
+                    content = content.replace(b'"kind": "minigame"', b'"kind": "h5"', 1)
+                    content = content.replace(b'"engine": "h5"', b'"engine": "h5-canvas"', 1)
             require(content == expected, 'Changed product file: ' + name)
             if name.startswith('assets/'):
                 require((root / 'project' / name).read_bytes() == expected, 'Changed input asset: ' + name)
@@ -55,8 +68,9 @@ def audit(root):
         # unpacked byte and all other budget fields must still match.
         delta = prior['main']['compressed_bytes'] - final['main']['compressed_bytes']
         require(prior['zip_bytes'] - final['zip_bytes'] == delta, 'Inconsistent preflight sizes')
-        require(delta == 0 or (old != new and 0 < meta_size + delta <= z.getinfo(meta).file_size),
+        require(delta == 0 or ((old != new or exported) and 0 < meta_size + delta <= z.getinfo(meta).file_size),
                 'Unexplained preflight difference')
+        prior['main']['unpacked_bytes'] -= meta_delta
         prior['main']['compressed_bytes'] -= delta
         prior['zip_bytes'] -= delta
         require(prior == final, 'Package structure or resource budget changed')
@@ -65,4 +79,4 @@ def audit(root):
 
 
 if __name__ == '__main__':
-    print(json.dumps(audit(Path(sys.argv[1]))))
+    print(json.dumps(audit(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) == 3 else None)))

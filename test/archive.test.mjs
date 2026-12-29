@@ -14,7 +14,7 @@ test('the preflight can differ only at built_at, never in code, art or the archi
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import json
-meta={'built_at':'2026-12-29T07:21:02Z','sdk':'test','padding':'p'*300}
+meta={'built_at':'2026-12-29T07:21:02Z','kind':'h5','engine':'h5-canvas','sdk':'test','padding':'p'*300}
 for i in range(2):
     if i: meta['built_at']='2026-12-29T07:21:05Z'
     files={'game.js':b'hello', 'assets/t.png':b'asset', 'detail/game.js':b'chunk',
@@ -41,6 +41,36 @@ Path('project/assets').mkdir(parents=True)
 Path('project/assets/t.png').write_bytes(b'asset')
 `],{cwd:dir})
   assert.equal(verifyArchive(dir).entries,4)
+  // A CLI ZIP check retains compiled H5 content with a minigame label.
+  execFileSync('python3',['-B','-c',`
+from pathlib import Path
+from shutil import copytree
+import json
+copytree('preflight','inspected')
+Path('evidence').mkdir()
+p=Path('inspected/dy-build-meta.json')
+m=json.loads(p.read_bytes())
+m.update(kind='minigame',engine='h5')
+p.write_text(json.dumps(m))
+check=json.loads(Path('check.json').read_text())
+check['build_meta']=m
+check['package']['main']['unpacked_bytes']-=1
+Path('evidence/check-zip.json').write_text(json.dumps(check))
+`],{cwd:dir})
+  assert.equal(verifyArchive(dir,dir).entries,4)
+  const observed=join(dir,'inspected/dy-build-meta.json')
+  const meta=await readFile(observed,'utf8')
+  const scan=join(dir,'evidence/check-zip.json')
+  const report=await readFile(scan,'utf8')
+  for(const [a,b] of [['minigame','changed'],['test','fake']]){
+    await writeFile(observed,meta.replace(a,b))
+    await writeFile(scan,report.replace(a,b))
+    assert.throws(()=>verifyArchive(dir,dir),a+' cannot be a free field')
+  }
+  await writeFile(observed,meta)
+  await writeFile(scan,report)
+  await writeFile(join(dir,'inspected/game.js'),'Hello')
+  assert.throws(()=>verifyArchive(dir,dir),/Changed product file/)
   for(const [target,replace] of [
     ['preflight/game.js',v=>v.replace('hello','Hello')],
     ['preflight/detail/game.js',v=>v.replace('chunk','Chunk')],

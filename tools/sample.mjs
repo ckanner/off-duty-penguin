@@ -1,10 +1,11 @@
 // Append only a missing path to a fully validated local set of CLI captures.
 // No re-packaging, reusing partial runs, replacing evidence or opening a window.
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdtemp, writeFile, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { retainInspection } from './acceptance.mjs'
 import { plans } from './plans.mjs'
 const base=fileURLToPath(new URL('../',import.meta.url))
 const skill=process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
@@ -38,6 +39,7 @@ async function main(){
   await writeFile(join(dest,'result.json'),capture.stdout,{flag:'wx'})
   await writeFile(join(dest,'result.log'),capture.stderr,{flag:'wx'})
   if(capture.status!==0 || JSON.parse(capture.stdout).ok!==true) throw Error('Capture failed. Review this sample.')
+  await retainInspection(root,dest,JSON.parse(await readFile(join(dest,'evidence/check-zip.json'),'utf8')))
   process.exitCode=check(root)
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})

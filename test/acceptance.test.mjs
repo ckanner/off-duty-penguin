@@ -79,7 +79,7 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
   const identity={...sample,bytes:158,archive:{entries:21,zipBytes:158,mainBytes:123,preflightDelta:0}}
   const captured={ok:true,sha256:identity.sha256,findings:[],
     checks:{'check-zip':0,'static-zip':0,'actions-1':0}}
-  const data={checked:ok,packed:{...ok,...identity},zipCheck:ok,identity,captured,
+  const data={checked:ok,packed:{...ok,...identity},zipCheck:ok,identity,captured,inspection:{...identity.archive},
     canvas:{...ok,targets:{'web-policy-v1':'v1'}},android:{...ok,targets:{'android-detail-41.5.0-sample':'sample'}}}
   verifyPackage(data)
   const preflight={...ok,package:{zip_bytes:159,main:{compressed_bytes:124}}}
@@ -87,6 +87,7 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
   verifyPackage({...data,checked:preflight,identity:separate})
   assert.throws(()=>verifyPackage({...data,checked:preflight}))
   assert.throws(()=>verifyPackage({...data,checked:preflight,identity:separate,zipCheck:preflight}))
+  verifyPackage({...data,zipCheck:preflight,inspection:{...identity.archive,preflightDelta:1}})
   for (const fault of [
     x=>{x.captured.sha256='b'.repeat(64)},
     x=>{x.packed.bytes++},

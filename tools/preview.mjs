@@ -28,7 +28,8 @@ async function inspect(root, plan, inputs, route='feed') {
   }
   const zipCheck=await json(join(bundle,'check-zip.json'))
   const canvas=await json(join(bundle,'static-zip.json'))
-  verifyPackage({...inputs,captured,zipCheck,canvas})
+  const inspection=verifyArchive(inputs.root,root)
+  verifyPackage({...inputs,captured,zipCheck,canvas,inspection})
   const report=await json(join(bundle,'actions-1.json'))
   const log=await readFile(join(bundle,'actions-1.log'),'utf8')
   const checks=verifyPreview(report,log,inputs.identity,await json(plan))
@@ -54,7 +55,7 @@ async function start() {
   const plan=join(base,'qa/feed.json')
   assert.equal(await sha(plan),identity.actions,'Feed plan changed')
   assert.equal(await evidenceKey(base),identity.profiles,'Candidate inputs or visual references changed')
-  const inputs={identity,checked:await json(file('check.json')),packed:await json(file('pack.json')),
+  const inputs={root,identity,checked:await json(file('check.json')),packed:await json(file('pack.json')),
     android:await json(file('android.json'))}
   const feed=await inspect(root,plan,inputs)
   assert.deepEqual(feed.checks,checks.feed)
