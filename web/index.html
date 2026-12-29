@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>接住我，别接活 · 本地试玩</title>
+<style>
+* { box-sizing: border-box; }
+html,body { margin: 0; height: 100%; overflow: hidden; background: #041922; }
+body { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center; background: radial-gradient(ellipse at center,#154653,#00121b); }
+canvas { min-height: 0; min-width: 0; height: 100%; width: min(100vw, 62.5vh); background: #062531; cursor: pointer;
+  box-shadow: 0 0 70px #0006; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-aspect-ratio: 3/4) { canvas { width: 100%; } }
+p { position: absolute; color: #fff7de; font: 16px system-ui; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="接住我，别接活。对准企鹅后点一下。"></canvas>
+<p id="unavailable" hidden>素材暂时无法读取，请重新打开试玩文件。</p>
+<script>/*LOCAL*/</script>
+</body>
+</html>

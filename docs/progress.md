@@ -7,8 +7,8 @@
 | M0 | [#1 立项](https://github.com/ckanner/off-duty-penguin/issues/1) | 起点 | 范围、文档、CI | [已合并](https://github.com/ckanner/off-duty-penguin/pull/10) |
 | M1 | [#2 设计](https://github.com/ckanner/off-duty-penguin/issues/2) | 1 | 真实比例的可点击稿与设计评审 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/11) |
 | M2 | [#3 规则](https://github.com/ckanner/off-duty-penguin/issues/3) | 2 后和 4 并行 | 两幕、边界、手势与生命周期 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/12) |
-| M2 | [#4 素材](https://github.com/ckanner/off-duty-penguin/issues/4) | 2 后和 3 并行 | 出图、音效、规格验证 | 图集与七种音效已导出 |
-| M3 | [#5 集成](https://github.com/ckanner/off-duty-penguin/issues/5) | 3、4 | 同一规则，浏览器与小站入口 | 待做 |
+| M2 | [#4 素材](https://github.com/ckanner/off-duty-penguin/issues/4) | 2 后和 3 并行 | 出图、音效、规格验证 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/13) |
+| M3 | [#5 集成](https://github.com/ckanner/off-duty-penguin/issues/5) | 3、4 | 同一规则，浏览器与小站入口 | 可玩版与小站入口已接线，官方环境待验 |
 | M3 | [#6 验收](https://github.com/ckanner/off-duty-penguin/issues/6) | 5 | 自动测试、校验、打包及预览状态 | 待做 |
 | M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | 待做 |
 | M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 6、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |

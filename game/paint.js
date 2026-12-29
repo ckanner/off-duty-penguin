@@ -1,0 +1,128 @@
+import { sheets, cuts, titles } from './art.js'
+
+const tau = Math.PI * 2
+
+export function painter(c, images) {
+  function part(sheet, l, t, w, h, x, y, width, height) {
+    const img = images[sheet]
+    const dx = img.width / sheets[sheet][0], dy = img.height / sheets[sheet][1]
+    c.drawImage(img, l*dx, t*dy, w*dx, h*dy, x - width/2, y - height/2, width, height)
+  }
+
+  function sprite(name, x, y, width, angle = 0, squash = 1) {
+    if (width <= .1) return
+    const [sheet, l, t, w, h] = cuts[name]
+    c.save()
+    c.translate(x, y)
+    if (angle) c.rotate(angle)
+    part(sheet, l, t, w, h, 0, 0, width, width*h/w*squash)
+    if (name === 'voice') {
+      part('words', 436, 1872, 436, 108, .175*width, -.085*width, .67*width, .17*width)
+      c.fillStyle = '#0c6049'
+      const bars = [.07,.15,.225,.12,.18,.08]
+      for (let i = 0; i < bars.length; i++) {
+        const bh = bars[i]*width
+        c.fillRect((-.34+.042*i)*width, -.076*width-bh/2, .024*width, bh)
+      }
+    }
+    c.restore()
+  }
+  function oval(x, y, w, h, color) {
+    c.save()
+    c.translate(x,y)
+    c.scale(w,h)
+    c.beginPath()
+    c.arc(0,0,1,0,tau)
+    c.fillStyle = color
+    c.fill()
+    c.restore()
+  }
+  function star(x, y, size, color = '#ffe598') {
+    if (size < .1) return
+    c.beginPath()
+    c.moveTo(x + .86*size, y)
+    for (let j = 1; j < 8; ++j) {
+      const a = j * Math.PI / 4, r = j%2 ? size*.23 : size
+      c.lineTo(x+Math.cos(a)*r*.86, y+Math.sin(a)*r)
+    }
+    c.closePath()
+    c.fillStyle = color
+    c.fill()
+  }
+  function rounded(x, y, w, h, r, color) {
+    c.beginPath()
+    c.moveTo(x+r, y)
+    c.lineTo(x+w-r, y)
+    c.quadraticCurveTo(x+w, y, x+w, y+r)
+    c.lineTo(x+w, y+h-r)
+    c.quadraticCurveTo(x+w, y+h, x+w-r, y+h)
+    c.lineTo(x+r, y+h)
+    c.quadraticCurveTo(x, y+h, x, y+h-r)
+    c.lineTo(x, y+r)
+    c.quadraticCurveTo(x, y, x+r, y)
+    c.closePath()
+    c.fillStyle = color
+    c.fill()
+  }
+  function couch(x, y, width, compression) {
+    const floor = y + width * .28
+    oval(x, floor, width*.51, width*.076, 'rgba(32,15,10,.27)')
+    oval(x, floor, width*.419, width*.045, 'rgba(39,16,6,.33)')
+    const w = width * (1 + compression*.21)
+    sprite('sofa', x, y + width * .28 * compression, w, 0, (1-compression)*width/w)
+  }
+  function heading(box, key, alpha, yOffset = 0) {
+    if (alpha <= 0) return
+    c.save()
+    c.globalAlpha = alpha
+    const w = box.width
+    part('words', 0, 252*titles.indexOf(key), 872, 252, box.x, box.y+yOffset, w, w*252/872)
+    c.restore()
+  }
+  function button(hit, pressed) {
+    const {left, right, top, label} = hit
+    const w = right - left, offset = pressed ? 4 : 0
+    rounded(left, top+5, w, 87, 44, label ? '#a9481d' : '#081d24')
+    rounded(left, top+offset, w, 86, 43, label ? '#ffe2ac' : '#97b8bc')
+    rounded(left, top+4+offset, w, 82, 41, label ? '#ffbc68' : '#174452')
+    const scale = Math.min(1, w / (label === 0 ? 122 : label === 1 ? 158 : 190))
+    part('words', (label % 2)*436, 1764 + (label > 1 ? 108 : 0), 436, 108,
+      (left+right)/2, top+46+offset, 218*scale, 54*scale)
+  }
+  function room(view, zoom) {
+    // Pin the wall/floor seam to the sofa as the camera pushes in.
+    const {w, h, cx, origin, scale} = view
+    const bh = Math.max(h, 1560*scale) * (1 + .487*zoom)
+    const bw = Math.max(w, bh*720/1560)
+    const seam = origin + scale*(1001 - 270*zoom)
+    const top = Math.max(h-bh, Math.min(0, seam - bh*1001/1560))
+    c.drawImage(images.room, cx-bw/2, top, bw, bh)
+    const shade = c.createLinearGradient(0, h*.545, 0, h*.95)
+    shade.addColorStop(0, 'rgba(6,30,38,0)')
+    shade.addColorStop(1, 'rgba(4,19,28,.78)')
+    c.fillStyle = shade
+    c.fillRect(0, h*.54, w, h*.46)
+  }
+  function prism(float, flash) {
+    rounded(171, 460+float, 379, 239, 64, 'rgba(111,206,255,.26)')
+    for (let i = 0; i < 24; i++) {
+      oval(205+(i*33)%316, 495+(i*23)%170+float, i%4+1, i%4+1, 'rgba(188,237,252,.27)')
+    }
+    sprite(flash ? 'shock' : 'tired', 304, 575+float, 190)
+    sprite('bag', 459, 620+float, 111)
+    const tint = c.createLinearGradient(270,462,500,677)
+    tint.addColorStop(0, 'rgba(173,233,255,.19)')
+    tint.addColorStop(.26, 'rgba(255,255,255,.02)')
+    tint.addColorStop(.27, 'rgba(188,249,255,.19)')
+    tint.addColorStop(.39, 'rgba(255,255,255,.05)')
+    tint.addColorStop(1, 'rgba(178,234,254,.27)')
+    rounded(170,454+float,380,243,57,tint)
+    sprite('ice',360,578+float,424)
+    if (flash) {
+      rounded(170,454+float,380,243,57,'rgba(221,252,255,.32)')
+      star(268, 472, 37, '#fffef0')
+      star(507, 666, 31, '#fffef0')
+    }
+  }
+  return { room, couch, heading, button, prism, sprite, star, oval }
+}
