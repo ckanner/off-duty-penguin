@@ -2,7 +2,7 @@
 
 适用范围是竖屏信息流里的本集。下文把可离线复现的结果、官方环境和真实玩家分开记录。具体代码随 [PR](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr) 追踪。每个候选以 ZIP 的 SHA-256 确认身份。
 
-**[2026-12-29 本机验收记录与玩法](accepted-build.md)**　已取得正式模板并核对创作权限，同一份 ZIP 两档各 22 步，逐档覆盖五种结局。另测详情直接启动。尚未真机测试、上传或发布。
+**[2026-12-29 本机验收记录与玩法](accepted-build.md)**　已取得正式模板并核对创作权限，首版同一份 ZIP 两档各 22 步，逐档覆盖五种结局。三条衔接版还要逐档覆盖六条路线。另测详情直接启动。尚未真机测试、上传或发布。
 
 ## 可复核的本地结果
 
@@ -63,9 +63,9 @@ douyin-interact-bridge-cli auth status --require-access --json
 
 1. 读取权限与版本，创建临时官方 Canvas 模板。通过白名单装配源码和媒体，SDK、类型、坐标助手取自该模板。模板副本留在私有目录。工具升级后重新核对入口、分场景、配置和坐标签名。
 2. 执行移动端检查与打包。记录提交、SDK、ZIP SHA-256、主包压缩字节与最大文件。相同代码也可能因为打包时间不同而得到不同的 ZIP。
-3. 对这份 ZIP 做两种 Canvas 检查。用官方 `verify-canvas2d-report.py capture` 分别执行[常规](../qa/feed.json)、[接错](../qa/markers/opposite.json)、[临界时机](../qa/markers/timing.json)三组 CLI 触摸计划。另测 `--scene detail` 独立启动。竖屏纯 Feed 没有详情按钮，往返状态是 `not_covered`。
-4. 逐份核对 CLI 的来源散列、错误、警告、显式 Ready 次数、启动图、日志和真实触摸来源。按实际截图检查画面标题与结算按钮。每档独立判定，不跨档补结果。代码见[报告读取器](../tools/acceptance.mjs)、[画面检查](../tools/outcomes.mjs)和[用例说明](../qa/README.md)。
-5. 如有失败，保留原始目录，按实际诊断处理。时机类玩法会受系统负载影响，未观测到的结局列为未覆盖。只改文档时核对候选输入不变。手动复核主体、背景、遮挡、位置与参考图的差异，把玩法清单、对照说明和同一 ZIP 交给官方脚本的 `verify` 子命令核验。
+3. 对这份 ZIP 做两种 Canvas 检查。用官方 `verify-canvas2d-report.py capture` 分别执行[常规](../qa/feed.json)、[接错](../qa/markers/opposite.json)、[临界时机](../qa/markers/timing.json)与[三组连续操作](../qa/README.md)，合计六组 CLI 触摸计划。另测 `--scene detail` 独立启动。竖屏纯 Feed 没有详情按钮，往返状态是 `not_covered`。
+4. 逐份核对 CLI 的来源散列、错误、警告、显式 Ready 次数、启动图、日志和真实触摸来源。按实际截图检查标题、结局短句、前情与结算按钮。每档独立判定，不跨档补结果。代码见[报告读取器](../tools/acceptance.mjs)、[画面检查](../tools/outcomes.mjs)和[用例说明](../qa/README.md)。
+5. 如有失败，保留原始目录，按实际诊断处理。时机类玩法会受系统负载影响，未观测到的结局列为未覆盖。所有采样有效且只缺路线时，可按[同包补测说明](../qa/README.md)补证。只改文档也核对候选输入不变。手动复核主体、背景、遮挡、位置与参考图的差异，把玩法清单、对照说明和同一 ZIP 交给官方脚本的 `verify` 子命令核验。
 6. 从命令输出获取 `out/official/<提交前缀>-<随机后缀>/` 的实际路径。通过后用 `npm run preview -- "$CANDIDATE"` 明确选择该目录。本机核验目录、官方 SDK、模拟器 URL、完整截图和账号日志均不进仓库。
 
 **验收边界**　模拟器和抖音真机的能力尚未完全对齐，预览结果仅供参考，实际效果以真机为准。真机、投稿、审核、玩家观察分别记录，详见[发行清单](launch.md)。

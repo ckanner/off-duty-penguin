@@ -2,7 +2,7 @@
 // works or place account-bearing output in version control.
 import { spawnSync, execFileSync } from 'node:child_process'
 import { homedir, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, resolve, basename } from 'node:path'
 import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { plans, evidenceKey } from './plans.mjs'
@@ -93,9 +93,12 @@ async function candidate() {
   const cold = await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
     '--scene','detail','--evidence',join(root,'direct'),'--json'],join(root,'direct-result'))
   const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),identity)
+  const coldFrames=cold.selftest.evidence.map(f=>basename(f))
+  if (coldFrames.length!==1 || !/^dpr-1-detail-init-\d+\.png$/.test(coldFrames[0])) throw Error('Unexpected Detail evidence')
+  const launchScreen=await sha(join(root,'direct',coldFrames[0]))
   for (const {folder,path,name} of plans.slice(1)) await exercise(folder,resolve(path),name)
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
-  await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct},null,2)+'\n')
+  await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct,launchScreen},null,2)+'\n')
   execFileSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})
   console.log('Review the actual screens, timing and device behavior.')
 }

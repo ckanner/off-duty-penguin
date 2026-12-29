@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { readSequence, verifyOutcomes, verifyOpening, verifyInventory } from './outcomes.mjs'
-import { plans, evidenceKey } from './plans.mjs'
+import { sessions, evidenceKey } from './plans.mjs'
 import { verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
@@ -64,9 +64,10 @@ async function start() {
   const names=rawCold.selftest.evidence.map(p=>basename(p))
   assert.equal(names.length,1)
   assert.match(names[0],/^dpr-1-detail-init-\d+\.png$/)
+  assert.equal(await sha(file('direct/'+names[0])),checks.launchScreen,'Detail capture changed')
   await verifyOpening(file('direct/'+names[0]),'detail')
   const routes=[feed]
-  for (const {folder,name,path} of plans.slice(1)) routes.push(await inspect(file(folder),join(base,path),inputs,name))
+  for (const {folder,name,path} of (await sessions(root)).slice(1)) routes.push(await inspect(file(folder),join(base,path),inputs,name))
   verifyOutcomes(routes.map(r=>r.states))
   const count=routes.flatMap(r=>r.checks.runs).reduce((n,run)=>n+run.taps,0)
   console.log('两档像素密度各有五个结局、三条前情与六种组合，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
@@ -76,6 +77,7 @@ async function start() {
   process.exitCode=preview.status ?? (preview.signal==='SIGINT'?0:1)
 }
 start().catch(e=>{
-  console.error('无法核对本机验收包，请检查目录和验收记录。',e.message)
-  process.exitCode=1
+  const gap=e.code==='MISSING_PAIR'
+  console.error(gap?'同包触摸记录有效，仍缺以下组合。':'无法核对本机验收包，请检查目录和验收记录。',e.message)
+  process.exitCode=gap?3:1
 })

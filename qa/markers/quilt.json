@@ -18,7 +18,7 @@
         },
         "appear": "bonus.png"
       },
-      "target": "edge1.png"
+      "target": "lead1536.png"
     },
     {
       "id": "bonus-1",
@@ -170,7 +170,7 @@
         },
         "appear": "bonus.png"
       },
-      "target": "near1.png"
+      "target": "lead1616.png"
     },
     {
       "id": "bonus-3",

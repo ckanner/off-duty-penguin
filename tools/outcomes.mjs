@@ -103,11 +103,12 @@ export async function readSequence(bundle, test, route){
 }
 
 export function verifyOutcomes(routes){
+  const missing=[]
   for(const dpr of [1,2]){
     const rows=routes.flat().filter(row=>row.dpr===dpr)
     const seen=new Set(rows.flatMap(row=>row.states))
     for(const key of ['first',...first,'second',...second]){
-      assert.ok(seen.has(key),'DPR '+dpr+' missing '+key+' in rendered evidence')
+      if (!seen.has(key)) missing.push('DPR '+dpr+' missing '+key+' in rendered evidence')
     }
     // A route must start and end inside one actual capture. A pair of
     // unrelated sessions cannot jointly demonstrate a previous response.
@@ -121,7 +122,8 @@ export function verifyOutcomes(routes){
       }
     }
     for (const a of first) for (const b of second) {
-      assert.ok(pairs.has(a+' -> '+b),'DPR '+dpr+' missing full path '+a+' -> '+b)
+      if (!pairs.has(a+' -> '+b)) missing.push('DPR '+dpr+' missing full path '+a+' -> '+b)
     }
   }
+  if (missing.length) throw Object.assign(new Error(missing.join('\n')), {code:'MISSING_PAIR'})
 }
