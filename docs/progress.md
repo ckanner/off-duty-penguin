@@ -9,9 +9,10 @@
 | M2 | [#3 规则](https://github.com/ckanner/off-duty-penguin/issues/3) | 2 后和 4 并行 | 两幕、边界、手势与生命周期 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/12) |
 | M2 | [#4 素材](https://github.com/ckanner/off-duty-penguin/issues/4) | 2 后和 3 并行 | 出图、音效、规格验证 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/13) |
 | M3 | [#5 集成](https://github.com/ckanner/off-duty-penguin/issues/5) | 3、4 | 同一规则，浏览器与小站入口 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/14) |
-| M3 | [#6 验收](https://github.com/ckanner/off-duty-penguin/issues/6) | 5 | 自动测试、校验、打包及预览状态 | [离线验收与官方流程](verification.md)，待授权 |
-| M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | 封面与操作手册并行准备中 |
-| M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 6、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
+| M3 | [#6 验收流程](https://github.com/ckanner/off-duty-penguin/issues/6) | 5 | 自动测试、校验、打包及预览脚本 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/15) |
+| M3 | [#16 官方验收](https://github.com/ckanner/off-duty-penguin/issues/16) | 6 与本人授权 | 同一候选包、CLI 双 DPR 和冷启动 | [待本人授权](verification.md) |
+| M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | [发行](launch.md) · [运营](operations.md) |
+| M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 16、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
 | M5 | [#9 玩家与运营](https://github.com/ckanner/off-duty-penguin/issues/9) | 5 后可排错，线上观察依赖 8 | 真实首玩、来源、D1 与 D7 | 待实际观察 |
 
 ## 评审顺序

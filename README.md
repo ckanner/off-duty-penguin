@@ -10,6 +10,7 @@
 - [美术与交互规格](docs/design.md) · [设计稿源文件](design/index.html)
 - [排期、验收与进度](docs/progress.md)
 - [离线验收与小站装配](docs/verification.md) · [GitHub CI 和试玩包](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)
+- [发行清单与封面](docs/launch.md) · [首玩观察和运营](docs/operations.md)
 - [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [任务](https://github.com/ckanner/off-duty-penguin/issues) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
 
 面向抖音小站竖屏推荐流。账号授权、同包真机、平台投稿和真实玩家观察单独记录。仓库内不保存账号、预览二维码或用户标识。
