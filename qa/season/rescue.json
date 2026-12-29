@@ -1,0 +1,236 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "drop",
+      "name": "冰面落座，等接被子",
+      "scene": "feed",
+      "target": "sofa-home.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "bonus.png"
+      }
+    },
+    {
+      "id": "bonus",
+      "name": "选接被子，看被子与语音换边",
+      "scene": "feed",
+      "target": "bonus.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "second.png"
+      }
+    },
+    {
+      "id": "cover",
+      "name": "接住被子或语音，等周五探头",
+      "scene": "feed",
+      "target": "sofa-sleep.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "chase.png"
+      }
+    },
+    {
+      "id": "chase",
+      "name": "追下集，奶茶与红点出现",
+      "scene": "feed",
+      "target": "chase.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "drink.png"
+      }
+    },
+    {
+      "id": "respond",
+      "name": "点下坐垫，等主持人揭晓",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.439,
+        "y": 0.416
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "night.png"
+      }
+    },
+    {
+      "id": "night",
+      "name": "继续查爪印，等猫和文件夹",
+      "scene": "feed",
+      "target": "night.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "hug.png"
+      }
+    },
+    {
+      "id": "hold",
+      "name": "先抱周五收好休假单",
+      "scene": "feed",
+      "target": "hug.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "go.png"
+      }
+    },
+    {
+      "id": "pace",
+      "name": "打开连播，红点故事先别跳过",
+      "scene": "feed",
+      "target": "off.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.699,
+          "y": 0.31,
+          "width": 0.047,
+          "height": 0.011,
+          "min_fraction": 0.51
+        },
+        "appear": "on.png"
+      }
+    },
+    {
+      "id": "follow",
+      "name": "收好文件，去藏闹钟",
+      "scene": "feed",
+      "target": "go.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "ring.png"
+      }
+    },
+    {
+      "id": "alarm",
+      "name": "收住闹钟，到早会等观众决定",
+      "scene": "feed",
+      "target": "quiet.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "tuck.png"
+      }
+    },
+    {
+      "id": "duvet",
+      "name": "给白总盖被子，认准右边宽的休假单",
+      "scene": "feed",
+      "target": "tuck.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "wait-wide.png"
+      }
+    },
+    {
+      "id": "stamp",
+      "name": "趁公章在加班单上落章，核对周五翻案",
+      "scene": "feed",
+      "target": "wide-stamp.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "top.png"
+      }
+    }
+  ]
+}

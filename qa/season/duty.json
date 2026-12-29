@@ -1,0 +1,239 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "drop",
+      "name": "公文包抢沙发，等接被子",
+      "scene": "feed",
+      "target": "right.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "bonus.png"
+      }
+    },
+    {
+      "id": "bonus",
+      "name": "选接被子，看被子与语音换边",
+      "scene": "feed",
+      "target": "bonus.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "second.png"
+      }
+    },
+    {
+      "id": "cover",
+      "name": "点左侧落点，语音进怀",
+      "scene": "feed",
+      "target": "left.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "chase.png"
+      }
+    },
+    {
+      "id": "chase",
+      "name": "追下集，奶茶与红点出现",
+      "scene": "feed",
+      "target": "chase.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "drink.png"
+      }
+    },
+    {
+      "id": "respond",
+      "name": "点下坐垫，等主持人揭晓",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.439,
+        "y": 0.416
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "night.png"
+      }
+    },
+    {
+      "id": "skip",
+      "name": "睡到早会，带着昨晚的主持人工牌",
+      "scene": "feed",
+      "target": "fast.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "tuck.png"
+      }
+    },
+    {
+      "id": "duvet",
+      "name": "给白总盖被子",
+      "scene": "feed",
+      "target": "tuck.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "apply.png"
+      }
+    },
+    {
+      "id": "apply",
+      "name": "桌上出现两张签字单，先辨认抬起的单子",
+      "scene": "feed",
+      "target": "apply.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "wait-work.png"
+      }
+    },
+    {
+      "id": "stamp",
+      "name": "趁公章在加班单上盖章",
+      "scene": "feed",
+      "target": "left-stamp.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.546,
+          "y": 0.679,
+          "width": 0.204,
+          "height": 0.041,
+          "min_fraction": 0.35
+        },
+        "appear": "top.png"
+      }
+    },
+    {
+      "id": "roof",
+      "name": "到天台决定最后一个镜头",
+      "scene": "feed",
+      "target": "top.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "pass.png"
+      }
+    },
+    {
+      "id": "accept",
+      "name": "照单值班，确认工牌仍在值班人身上",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.332,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.271,
+          "y": 0.409,
+          "width": 0.451,
+          "height": 0.204,
+          "min_fraction": 0.15
+        },
+        "appear": "end.png"
+      }
+    },
+    {
+      "id": "restart",
+      "name": "从头追，回到冻住企鹅的冰块",
+      "scene": "feed",
+      "target": "restart.png",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.265,
+          "y": 0.17,
+          "width": 0.47,
+          "height": 0.05,
+          "min_fraction": 0.085
+        },
+        "appear": "first.png"
+      }
+    }
+  ]
+}

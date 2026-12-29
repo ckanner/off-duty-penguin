@@ -119,6 +119,13 @@ async function screen(width,height,dpr){
     await b()
     await run(162)
     await expect('teaAim',seat===61?'teaAim':'teaOther')
+    if(seat===61 && bed===111) {
+      // Let the chair make exactly one extra pass. The two white marks
+      // under the drink precede its gold dot on the way back.
+      await run(1574)
+      await expect('teaAim','teaWait')
+      await run(2066)
+    }
   }
   async function action(f,ms,key,out=key){
     await f()
