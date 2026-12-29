@@ -19,7 +19,8 @@
 | S1.2 | [#51 正片](https://github.com/ckanner/off-duty-penguin/issues/51) | 48、49、50 | 同场表演、触摸重演、两条路线和季终 |
 | S1.2 | [#53 续看](https://github.com/ckanner/off-duty-penguin/issues/53) | 51 | 再开入口、读写异常与过期状态 |
 | S1.2 | [#60 连播](https://github.com/ckanner/off-duty-penguin/issues/60) | 53 | 明确开启、手动决定、停播与后台恢复 |
-| [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 60 后 | 官方 CLI 双档、长短路线、片尾、再演 |
+| [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#63 周一来信](https://github.com/ckanner/off-duty-penguin/issues/63) | 与 52 的用例设计并行 | [片尾信](letters.md)、提示重演、分镜台与正片对照 |
+| S1.3 | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 60 后 | 官方 CLI 双档、长短路线、片尾、再演 |
 | S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52 | 加载对照、审片、重新下载试玩、设备待测项 |
 
 任务链接显示即时进度。以下「短剧」记录只覆盖第一集。M5 仍单列手机、投稿和玩家回访。

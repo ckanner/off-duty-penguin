@@ -1,6 +1,6 @@
 # 谁回了「收到」 · 第一季导演稿
 
-《接住我，别接活》　[可选连播](playback.md)　[续看](bookmark.md)　[打开分镜台](../design/season/index.html)　[28 张镜头](season-boards.jpg)　[第一集表演稿](directing.md)　[原画和制作方式](../design/season/art.md)
+《接住我，别接活》　[周一来信](letters.md)　[可选连播](playback.md)　[续看](bookmark.md)　[打开分镜台](../design/season/index.html)　[28 张镜头](season-boards.jpg)　[第一集表演稿](directing.md)　[原画和制作方式](../design/season/art.md)
 
 **每周五晚上七点，小困准时下班。每周六早上七点，也准时开会。** 这回他把公文包锁在门外，还是有人在群里回了一句「收到」。谁回的，明早就由谁主讲。
 
