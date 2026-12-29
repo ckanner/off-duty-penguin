@@ -30,6 +30,12 @@ test('shipping sources are closed over local imports, outside materials stay out
   assert.deepEqual(all.sort(),[...sources,'pointer-coordinates.js'].sort())
   assert.deepEqual(sounds.map(asset).sort(),['bounce','click','crack','duvet','pop','swish','thud']
     .map(id=>'./assets/'+id+'.mp3'))
+  const episode = await read('game/episode.js')
+  const clips = [...episode.matchAll(/(\w+): \(\) => new Audio\('([^']+)'\)/g)]
+  assert.deepEqual(clips.map(m=>m[1]).sort(),[...sounds].sort())
+  for (const [,id,path] of clips) assert.equal(path,asset(id))
+  const entry = await read('game/main.js')
+  assert.doesNotMatch(entry,/\bconnect\(dy\b/)
 })
 
 test('the local release command cannot upload, publish or auto-confirm', async () => {

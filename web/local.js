@@ -1,10 +1,12 @@
 // Standalone local player. Has no platform SDK and makes no network requests.
 import { createEpisode } from '../game/episode.js'
+import { asset } from '../game/art.js'
 
 // Media metadata must not delay the load event of this self-contained file.
 window.addEventListener('load', () => {
   const canvas = document.getElementById('game')
-  const feed = createEpisode(canvas, () => canvas.setAttribute('data-ready', 'true'), path => media[path])
+  const feed = createEpisode(canvas, () => canvas.setAttribute('data-ready', 'true'),
+    path => media[path], id => new Audio(media[asset(id)]))
   function resize() {
     const {width, height} = canvas.getBoundingClientRect()
     // No overlaid social controls here. Entire surface accepts taps.
