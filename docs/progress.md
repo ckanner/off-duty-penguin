@@ -13,10 +13,14 @@
 | M3 | [#18 短屏和画面回归](https://github.com/ckanner/off-duty-penguin/issues/18) | 6 后追加 | 640 组避让与 30 处主体对照 | [修复与复验](https://github.com/ckanner/off-duty-penguin/pull/19) · [对照图](compact-comparison.png) |
 | M3 | [#20 模拟器兼容性](https://github.com/ckanner/off-duty-penguin/issues/20) | 18 后首次实测 | 安全区、渐变、音频路径、按钮出现后才触发下一步 | [复验](https://github.com/ckanner/off-duty-penguin/pull/21) |
 | M3 | [#22 报告与结局复核](https://github.com/ckanner/off-duty-penguin/issues/22) | 20 后扩展 | 校验包、触摸证据、标题和结算按钮，支持重开本机预览 | [复查](https://github.com/ckanner/off-duty-penguin/pull/23) |
-| M3 | [#16 官方验收](https://github.com/ckanner/off-duty-penguin/issues/16) | 6、18、20、22 | 同一候选包、CLI 双 DPR 和冷启动 | 授权已通过，最终候选复核中 |
+| M3 | [#16 官方验收](https://github.com/ckanner/off-duty-penguin/issues/16) | 6、18、20、22 | 同一候选包、CLI 双 DPR 和冷启动 | [本机通过](accepted-build.md) · [结果记录](https://github.com/ckanner/off-duty-penguin/pull/24) |
 | M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/17) · [发行](launch.md) · [运营](operations.md) |
 | M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 16、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
 | M5 | [#9 玩家与运营](https://github.com/ckanner/off-duty-penguin/issues/9) | 5 后可排错，线上观察依赖 8 | 真实首玩、来源、D1 与 D7 | 待实际观察 |
+
+## 2026-12-29 验收更新
+
+已确认 CLI 创作权限。相同 ZIP 上的三组 Feed 操作共 44 步，两档均实际达到五个结局。独立详情冷启动另测。可重开本机模拟器，尚未上传、真机测试或投稿。实际获客与留存仍待首玩观察和线上数据。
 
 ## 评审顺序
 
