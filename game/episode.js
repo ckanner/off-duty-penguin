@@ -157,11 +157,12 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
         clock.reset()
         refresh()
       }
-    } else if (before !== tap.pressed() && canChoose(round)) repaint()
+    } else if (before !== tap.pressed()) repaint()
   }
   function cancel() {
+    const pressed = tap.pressed()
     tap.reset()
-    if (drawn && canChoose(round)) repaint()
+    if (drawn && pressed) repaint()
   }
   const events = ['pointerdown','pointermove','pointerup','pointercancel']
   for (const type of events) canvas.addEventListener(type, pointer)

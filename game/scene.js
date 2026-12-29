@@ -1,10 +1,7 @@
 import { painter } from './paint.js'
 import { DROP, LAND, POSE, CHOICE } from './rules.js'
 
-const unit = x => Math.min(1, Math.max(0, x))
-const smooth = t => t*t*(3 - 2*t)
-const mix = (a,b,t) => a+(b-a)*t
-const beat = (ms,start,duration) => Math.sin(Math.PI*unit((ms-start)/duration)) ** 2
+import { unit, mix, smooth, beat, approach, firstPose, secondPose, titleOpacity } from './acting.js'
 
 export function makeScene(ctx, images) {
   const pen = painter(ctx, images)
@@ -77,20 +74,23 @@ export function makeScene(ctx, images) {
     pen.reply(origin)
   }
 
-  function suspended(s, x) {
+  function suspended(s, x, pressing) {
     const age = s.aiming ? s.age : s.releaseAge
     const release = s.aiming ? 0 : smooth(unit(s.age/DROP))
     const float = Math.sin(age/470)*4*(1-release)
     const shine = s.aiming ? Math.sin(s.age/177)*4 : 5
     if (s.act === 1) {
-      const glance = beat(s.age%3800,315,580)
-      pen.prism(float, !s.aiming, mix((x-322)/86,1,glance))
+      const loop = age % 3800
+      const glance = approach(loop, 274, 135) * (1-approach(loop, 644, 154))
+      const pressure = pressing ? 1 : 0
+      pen.prism(float, !s.aiming, mix((x-322)/86,1,glance), pressure, glance)
       star(181,509+float,17+shine,'#d6f9ff')
       star(541,623+float,14-shine,'#fff9d7')
     } else {
       sprite('tired', x, 950, 141, 0, 1, mix(-1,.87,smooth(unit(age/520))))
       message(s, float, age, release)
-      sprite('quilt', 458, 577+float, 176, -.08)
+      sprite('quilt', 458, 577+float+(pressing ? 4 : 0), 176, -.08)
+      if (pressing) star(448, 529, 13, '#fff5c3')
       star(392,470+float,15+shine)
       star(524,655+float,10-shine)
     }
@@ -99,35 +99,39 @@ export function makeScene(ctx, images) {
 
   function first(s, x, fall, zoom, recoil, after) {
     const {work, result} = s.caught
-    const bagOnly = result === 'bag', both = result === 'both'
+    const both = result === 'both'
+    const act = firstPose(result, after)
     const scoop = smooth(unit((fall - .67)/.33))
-    const clear = smooth(unit(after/332))
-    if (!bagOnly) {
-      // The frame of contact stays at the locked sofa. Only then do we reframe.
-      const seated = both ? x - 52 : x
-      const px = mix(mix(304, seated, scoop), both ? 288 : 360, zoom)
-      const py = mix(mix(575, 928, fall), both ? 751 : 707, zoom) + recoil
-      const posture = after < 34 ? 'shock' : both ? 'tired' : 'happy'
-      sprite(posture, px, py, mix(190, both ? 215 : 299, zoom),
-        mix(-.12*fall, both ? -.13 : 0, zoom))
-      if (!both) {
-        star(200,612,23*zoom)
-        star(530,651,15*zoom)
-        star(480,556,11*zoom)
-      }
+    const clear = approach(after, 0, 332)
+    if (result === 'bag') {
+      const px = mix(304, 264, act.roll)
+      const py = mix(575, 967, fall) - 99*zoom - act.lift + 4*act.settle
+      oval(px, 1054-116*zoom, 113*fall+1, (19-6*act.lift/70)*fall+1, 'rgba(60,21,21,.32)')
+      sprite(act.face, px, py, 190+5*zoom, -.17*fall+act.lean,
+        1-.035*act.settle, act.eyes)
     } else {
-      const roll = smooth(unit(after/300))
-      const px = mix(304, 264, roll)
-      const py = mix(575, 967, fall) - 99*zoom - 67*Math.sin(roll*Math.PI)
-      oval(px, 1054-116*zoom, 113*fall+1, 19*fall+1, 'rgba(60,21,21,.32)')
-      sprite('shock', px, py, 190+5*zoom, -.17*fall-1.12*roll)
+      // Maintain the actual locked contact point until the camera starts.
+      const seated = both ? x - 52 : x
+      const px = mix(mix(304, seated, scoop), both ? 288 : 360, zoom) - 10*act.crowded
+      const py = mix(mix(575, 928, fall), both ? 751 : 707, zoom) + recoil - 18*act.hop
+      const width = mix(190, both ? 215 : 299, zoom)
+      // Different wing spans, similar head size across drawings.
+      const span = !both && act.face === 'tired' ? .88 : 1
+      sprite(act.face, px, py, width*span, mix(-.12*fall, both ? -.13 : 0, zoom)+act.lean,
+        1, act.face === 'tired' ? act.eyes : undefined)
+      if (!both) {
+        star(200,612,(23+4*act.hop)*act.cheer)
+        star(530,651,15*act.cheer)
+        star(480,556,11*act.cheer)
+      }
     }
     if (work) {
       const bx = mix(mix(459, x+(both ? 57 : 0), scoop), both ? 454 : 433, zoom)
       const by = mix(mix(620, 963, fall), both ? 791 : 756, zoom) + recoil
-      const click = beat(after,225,360)
-      sprite('bag', bx, by-8*click, mix(111, both ? 139 : 157, zoom),
-        mix(.13*fall, both ? .1 : -.025, zoom) - .12*click, 1, click)
+      const click = act.clasp
+      sprite('bag', bx-(both ? 20*act.crowded : 0), by-(both ? 16 : 10)*click,
+        mix(111, both ? 139 : 157, zoom),
+        mix(.13*fall, both ? .1 : -.025, zoom) - (both ? .20 : .12)*click, 1, click)
     } else if (clear < 1) {
       ctx.save()
       ctx.globalAlpha = 1 - smooth(unit((clear-.64)/.36))
@@ -141,11 +145,9 @@ export function makeScene(ctx, images) {
   function second(s, x, fall, zoom, recoil, after) {
     const good = s.caught.result === 'sleep'
     const px = mix(x, 360, zoom)
-    const tug = good ? beat(after,176,594) : 0
-    const startle = good ? 0 : beat(after,204,345)
-    const face = after < 20 ? 'tired' : good || after < 214 ? 'sleep' : 'shock'
-    sprite(face, px, mix(950, good ? 726 : 730, zoom)+recoil+7*tug-25*startle,
-      mix(141, good ? 264 : 263, zoom)+12*startle,(good ? .04 : -.04)*zoom-.08*startle,
+    const {tug, startle, face, pulse, exhale} = secondPose(good, after)
+    sprite(face, px, mix(950, good ? 726 : 730, zoom)+recoil+7*tug-31*startle+3*exhale,
+      mix(141, good ? 264 : 263, zoom)+12*startle,(good ? .04 : -.04)*zoom-.08*startle+.058*tug,
       1, mix(-1,.87,smooth(unit(s.releaseAge/520))))
     const clear = smooth(unit(good ? (after-52)/352 : after/314))
     if (clear < 1) {
@@ -158,16 +160,16 @@ export function makeScene(ctx, images) {
     }
     const catchX = mix(good ? 458 : 269, x, smooth(unit((fall-.68)/.32)))
     sprite(good ? 'quilt' : 'voice', mix(catchX, good ? 360 : 366, zoom)+7*tug,
-      mix(mix(578,1001,fall),good ? 841 : 849,zoom)+recoil-41*tug-14*startle,
+      mix(mix(578,1001,fall),good ? 841 : 849,zoom)+recoil-41*tug-14*startle+4*exhale,
       mix(good ? 176 : 170,good ? 289 : 292,zoom)+12*tug,
-      (good ? -.08 : .01)*(1-zoom)-.055*tug+.08*startle)
+      (good ? -.08 : .01)*(1-zoom)-.055*tug+.08*startle, 1, pulse)
     if (startle > 0) {
       star(496,618,18*startle,'#ffdc85')
       star(519,653,10*startle,'#ffedbd')
     }
     if (good) {
-      star(222,574,21*zoom)
-      star(493,521,13*zoom)
+      star(222,574,21*zoom+6*exhale)
+      star(493,521,13*zoom+4*exhale)
       star(466,546,8*zoom)
     }
   }
@@ -189,14 +191,14 @@ export function makeScene(ctx, images) {
     ctx.scale(scale,scale)
     pen.couch(mix(x, bag ? 440 : 360, zoom), mix(1001,824,zoom),
       mix(219, bag ? 259 : 372, zoom), .17*spring)
-    if (s.aiming || s.age < DROP) suspended(s,x)
+    if (s.aiming || s.age < DROP) suspended(s,x,s.aiming && pressed === 'drop')
     else if (s.act === 1) first(s,x,fall,zoom,30*spring,after)
     else second(s,x,fall,zoom,30*spring,after)
     ctx.restore()
 
     const outgoing = 1 - unit(t/.32)
     if (outgoing > 0) pen.heading(view.heading, s.act === 1 ? 'first' : 'second', outgoing)
-    if (result) pen.heading(view.ending, result, smooth(unit((t-.31)/.49)))
+    if (result) pen.heading(view.ending, result, titleOpacity(result, after))
     if (!s.aiming && s.age >= CHOICE) {
       if (s.act === 1) for (const b of view.first) pen.button(b, b.action === pressed)
       else pen.button(view.solo, pressed === 'again')
