@@ -28,10 +28,10 @@ let selected=0
 player.controls=false
 // The rehearsal should fall silent when the visitor opens the playable file.
 for(const link of document.querySelectorAll('a[target="_blank"]')){
-  link.addEventListener('click',()=>player.pause())
+  link.addEventListener('click',stopFilm)
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&!document.pictureInPictureElement)player.pause()
+  if(document.hidden&&!document.pictureInPictureElement)stopFilm()
 })
 const current=()=>movies[selected]
 function position(){
@@ -42,45 +42,119 @@ function position(){
   el('beat').textContent=time(t)+'　'+(shot?.[1]??clip.title)
   Array.from(el('chapters').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===chapter)))
 }
-function failed(e){
-  if(e?.name==='AbortError')return
+// Metadata isn't proof of playback. Some decoders report neither an
+// error nor a first frame. Keep the original file reachable in that case.
+let ticket=0,watchdog=null,retryAt=0
+function stopWaiting(){
+  clearTimeout(watchdog)
+  watchdog=null
+}
+function clearNotice(){
+  stopWaiting()
+  el('issue').hidden=true
+  el('waitingPoster').hidden=true
+}
+function showNotice(failed){
+  stopWaiting()
+  if(document.hidden)return
+  el('notice').textContent=failed?'浏览器没能播放':'还没播出来？'
+  el('play').hidden=true
+  el('waitingPoster').hidden=false
   el('issue').hidden=false
-  el('play').hidden=false
+}
+function awaitFrame(){
+  if(watchdog!==null||!el('issue').hidden||document.hidden)return
+  if(player.readyState<2)el('waitingPoster').hidden=false
+  watchdog=setTimeout(()=>showNotice(false),4000)
+}
+function stopFilm(reset=false){
+  const unload=reset===true||player.readyState<2||!el('issue').hidden
+  ++ticket
+  clearNotice()
+  player.pause()
+  if(unload){
+    if(player.hasAttribute('src')){
+      player.removeAttribute('src')
+      player.load()
+    }
+    player.controls=false
+    el('play').hidden=false
+  }
+}
+function prepare(){
+  if(!player.hasAttribute('src'))player.src=el('save').href
 }
 function play(from){
-  el('issue').hidden=true
+  const id=++ticket
+  clearNotice()
+  retryAt=from??(player.ended?0:player.currentTime)
+  function failed(error){
+    if(ticket!==id||error?.name==='AbortError')return
+    showNotice(true)
+  }
   try{
+    prepare()
     if(typeof from==='number')player.currentTime=from
     player.controls=true
     el('play').hidden=true
-    player.play().catch(failed)
+    awaitFrame()
+    player.play().then(()=>{
+      if(id===ticket&&!player.paused&&!player.seeking&&player.readyState>=3)clearNotice()
+    },failed)
   }catch(e){failed(e)}
+}
+el('retry').onclick=()=>{
+  const at=retryAt
+  stopFilm(true)
+  play(at)
 }
 el('play').onclick=()=>play(0)
 player.onclick=()=>{if(!player.controls)play(0)}
-player.onplay=()=>{el('play').hidden=true}
+player.onplay=()=>{
+  if(player.paused)return
+  el('play').hidden=true
+  if(player.readyState<3)awaitFrame()
+}
+player.onwaiting=()=>{
+  if(player.paused||player.ended||player.error)return
+  if(watchdog===null&&el('issue').hidden)retryAt=player.currentTime
+  awaitFrame()
+}
+player.onplaying=()=>{if(!player.paused&&!player.seeking&&player.readyState>=3)clearNotice()}
+player.onpause=()=>{
+  if(player.paused&&!player.error&&player.hasAttribute('src'))stopFilm()
+}
 player.ontimeupdate=position
-player.onended=()=>{el('play').hidden=false;player.controls=false}
-player.onerror=()=>failed()
+player.onended=()=>{
+  if(!player.ended)return
+  ++ticket
+  clearNotice()
+  el('play').hidden=false
+  player.controls=false
+}
+player.onerror=()=>{if(player.error&&player.hasAttribute('src'))showNotice(true)}
 el('full').onclick=async()=>{
+  prepare()
+  const id=ticket
   try{
     if(player.requestFullscreen)await player.requestFullscreen()
     else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen()
     else window.open(player.src,'_blank','noopener')
-    if(player.paused)play()
-  }catch{window.open(player.src,'_blank','noopener')}
+    if(ticket===id&&player.paused)play()
+  }catch{if(ticket===id)window.open(player.src,'_blank','noopener')}
 }
 function select(i,move=false){
   const clip=movies[i]
   selected=i
-  player.pause()
-  player.controls=false
+  stopFilm(true)
+  retryAt=0
   player.poster='images/'+clip.key+'.jpg'
-  player.src='../reels/'+clip.key+'.mp4'
-  player.load()
-  el('play').hidden=false
-  el('issue').hidden=true
-  el('save').href=player.src
+  el('waitingPoster').src=player.poster
+  const file=clip.key+'.mp4'
+  el('save').href='../reels/'+file
+  el('original').href=el('save').href
+  el('original').download=file
+  el('filename').textContent='out/reels/'+file
   el('save').title='打开《'+clip.title+'》原片，可在新标签页另存'
   player.setAttribute('aria-label','离线版实录 · '+clip.title)
   Array.from(el('choices').children).forEach((b,n)=>active(b,n===i))
