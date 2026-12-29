@@ -16,11 +16,11 @@ test('all cuts, title rows and button labels fit the source atlases', () => {
   assert.deepEqual(replies,['home','both','bag'])
 })
 
-test('twelve shipping assets fit the episode budget and are decodable images or mono MP3s', async t => {
+test('sixteen shipping assets fit the episode budget and are decodable images or mono MP3s', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'media-test-'))
   t.after(() => rm(dir, {recursive: true, force: true}))
   const { files, total } = await exportMedia(dir)
-  assert.equal(new Set(files).size, 12)
+  assert.equal(new Set(files).size, 16)
   assert.ok(total < 1_020_000, 'Revisit the artwork budget: ' + total)
   let pixels=0
   for (const [id, [w, h]] of Object.entries(sheets)) {
@@ -59,5 +59,5 @@ test('twelve shipping assets fit the episode budget and are decodable images or 
     assert.equal(bytes[skip + 2] & 0xfc, 0x60) // 80 kbps, 44.1 kHz
     assert.equal(bytes[skip + 3] >>> 6, 3) // mono
   }
-  assert.equal(unique.size, 7)
+  assert.equal(unique.size, 11)
 })

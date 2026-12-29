@@ -25,7 +25,7 @@ test('layout cache never queries non-SDK members and detects every geometry chan
   }
 })
 
-function fixture(initial) {
+function fixture(initial,watchAudio) {
   const history = []
   let change, receive, enter
   const pending = new Promise(resolve => { enter = resolve })
@@ -37,6 +37,7 @@ function fixture(initial) {
   }
   const snapshot = {safeArea:{left:1,top:2,right:387,bottom:701},avoidAreas:[]}
   const ports = {
+    watchAudio,
     watchSafeArea(fn) {
       receive = fn
       fn(snapshot)
@@ -49,6 +50,7 @@ function fixture(initial) {
   const episode = {
     resize: (...args) => history.push(args),
     show: state => history.push(state),
+    interrupt: value => history.push(value?'mute':'unmute'),
     destroy: () => history.push('end')
   }
   const exit = connect(ports, episode, host, () => pending)
@@ -70,6 +72,36 @@ test('initial null scene stays in Feed, subsequent snapshots and teardown are sy
   f.exit()
   assert.deepEqual(f.history.slice(-3),['end','unsubscribe','off'])
   assert.equal(f.events.size,0)
+})
+
+test('audio interruption subscriptions follow the scene lifetime, not each change of visibility',()=>{
+  let handler,removed=0
+  const f=fixture({visible:true,scene:'feed'},fn=>{handler=fn;return ()=>{removed++}})
+  handler(true)
+  assert.equal(f.history.at(-1),'mute')
+  f.change({scene:'feed',visible:false})
+  f.change({scene:'feed',visible:true})
+  handler(false)
+  assert.equal(f.history.at(-1),'unmute')
+  assert.equal(removed,0)
+  f.exit()
+  f.exit()
+  assert.equal(removed,1)
+  handler(true)
+  assert.equal(f.history.at(-1),'off')
+})
+
+test('throwing optional audio hooks cannot prevent layout or cleanup',t=>{
+  const warnings=t.mock.method(console,'warn',()=>{})
+  const unavailable=()=>{throw Error('unavailable')}
+  for(const watch of [unavailable,()=>unavailable]){
+    const f=fixture({visible:true,scene:'feed'},watch)
+    assert.equal(f.history[1],true)
+    f.exit()
+    assert.deepEqual(f.history.slice(-3),['end','unsubscribe','off'])
+    assert.equal(f.events.size,0)
+  }
+  assert.equal(warnings.mock.callCount(),2)
 })
 
 test('direct detail mount protects right edge, keeps the original insets and can return', async () => {
