@@ -4,6 +4,7 @@ import { DROP, LAND, POSE, CHOICE } from './rules.js'
 const unit = x => Math.min(1, Math.max(0, x))
 const smooth = t => t*t*(3 - 2*t)
 const mix = (a,b,t) => a+(b-a)*t
+const beat = (ms,start,duration) => Math.sin(Math.PI*unit((ms-start)/duration)) ** 2
 
 export function makeScene(ctx, images) {
   const pen = painter(ctx, images)
@@ -33,34 +34,67 @@ export function makeScene(ctx, images) {
     }
     ctx.restore()
   }
-  function guide(x, age) {
+  function guide(x, age, seat) {
+    const aligned = 1 - smooth(unit(Math.abs(x-seat)/52))
     const drift = 5*Math.sin(age/203)
-    for (let j = 0; j < 3; ++j) oval(x,744+j*22+drift,3,3,'rgba(255,241,202,.65)')
+    for (let j = 0; j < 3; ++j) oval(x,744+j*22+drift,3+aligned,3+aligned,'rgba(255,241,202,.76)')
     ctx.beginPath()
     ctx.moveTo(x-12,803+drift)
     ctx.lineTo(x,814+drift)
     ctx.lineTo(x+12,803+drift)
-    ctx.strokeStyle = '#ffce75'
-    ctx.lineWidth = 6
+    ctx.strokeStyle = aligned > .55 ? '#fff2bb' : '#ffce75'
+    ctx.lineWidth = 6 + 2*aligned
     ctx.lineJoin = 'round'
     ctx.stroke()
   }
 
+  // Keep both targets and their tap zones live from the first frame. Only
+  // the short approach of the voice and its illustrated origin change.
+  function message(s, float, age, release) {
+    const origin = s.previous
+    const enter = mix(smooth(unit(age/390)),1,release)
+    const pop = beat(age,120,270)*(1-release)
+    const knock = beat(age%3100,0,200) + beat(age%3100,233,206)
+    const fromDoor = origin === 'home', fallen = origin === 'bag'
+    if (fromDoor) {
+      for (const x of [179,191]) {
+        ctx.beginPath()
+        ctx.moveTo(x-7*knock,525-11*knock)
+        ctx.lineTo(x+8,542)
+        ctx.strokeStyle = '#ffcf8e'
+        ctx.lineWidth = 5
+        ctx.stroke()
+      }
+    } else if (origin) {
+      const bx = fallen ? mix(266,215,enter) : 269
+      const angle = fallen ? -.68*enter-.28*pop : -.03+.09*knock
+      sprite('bag', bx, 636-(fallen ? 18*pop : 3*knock), 74, angle, 1, knock)
+    }
+    const startX = fromDoor ? 211 : fallen ? 229 : 269
+    const startY = fromDoor ? 552 : 619
+    sprite('voice',mix(startX,269,enter),mix(startY,579,enter)-float-14*pop,
+      128+42*enter+8*pop,(fromDoor ? -.14 : .1)*(1-enter))
+    pen.reply(origin)
+  }
+
   function suspended(s, x) {
-    const float = s.aiming ? Math.sin(s.age/470)*4 : 0
+    const age = s.aiming ? s.age : s.releaseAge
+    const release = s.aiming ? 0 : smooth(unit(s.age/DROP))
+    const float = Math.sin(age/470)*4*(1-release)
     const shine = s.aiming ? Math.sin(s.age/177)*4 : 5
     if (s.act === 1) {
-      pen.prism(float, !s.aiming)
+      const glance = beat(s.age%3800,315,580)
+      pen.prism(float, !s.aiming, mix((x-322)/86,1,glance))
       star(181,509+float,17+shine,'#d6f9ff')
       star(541,623+float,14-shine,'#fff9d7')
     } else {
-      sprite('tired', x, 950, 141)
-      sprite('voice', 269, 579-float, 170)
+      sprite('tired', x, 950, 141, 0, 1, mix(-1,.87,smooth(unit(age/520))))
+      message(s, float, age, release)
       sprite('quilt', 458, 577+float, 176, -.08)
       star(392,470+float,15+shine)
       star(524,655+float,10-shine)
     }
-    if (s.aiming) guide(s.act === 1 ? 304 : 458, s.age)
+    if (s.aiming) guide(s.act === 1 ? 304 : 458, s.age, x)
   }
 
   function first(s, x, fall, zoom, recoil, after) {
@@ -91,7 +125,9 @@ export function makeScene(ctx, images) {
     if (work) {
       const bx = mix(mix(459, x+(both ? 57 : 0), scoop), both ? 454 : 433, zoom)
       const by = mix(mix(620, 963, fall), both ? 791 : 756, zoom) + recoil
-      sprite('bag', bx, by, mix(111, both ? 139 : 157, zoom), mix(.13*fall, both ? .1 : -.025, zoom))
+      const click = beat(after,225,360)
+      sprite('bag', bx, by-8*click, mix(111, both ? 139 : 157, zoom),
+        mix(.13*fall, both ? .1 : -.025, zoom) - .12*click, 1, click)
     } else if (clear < 1) {
       ctx.save()
       ctx.globalAlpha = 1 - smooth(unit((clear-.64)/.36))
@@ -105,11 +141,13 @@ export function makeScene(ctx, images) {
   function second(s, x, fall, zoom, recoil, after) {
     const good = s.caught.result === 'sleep'
     const px = mix(x, 360, zoom)
-    const settled = after >= 20
-    sprite(settled ? good ? 'sleep' : 'shock' : 'tired', px,
-      mix(950, good ? 726 : 730, zoom)+recoil, mix(141, good ? 264 : 263, zoom),
-      (good ? .04 : -.04)*zoom)
-    const clear = smooth(unit(after/314))
+    const tug = good ? beat(after,176,594) : 0
+    const startle = good ? 0 : beat(after,204,345)
+    const face = after < 20 ? 'tired' : good || after < 214 ? 'sleep' : 'shock'
+    sprite(face, px, mix(950, good ? 726 : 730, zoom)+recoil+7*tug-25*startle,
+      mix(141, good ? 264 : 263, zoom)+12*startle,(good ? .04 : -.04)*zoom-.08*startle,
+      1, mix(-1,.87,smooth(unit(s.releaseAge/520))))
+    const clear = smooth(unit(good ? (after-52)/352 : after/314))
     if (clear < 1) {
       ctx.save()
       ctx.globalAlpha = 1 - smooth(unit((clear-.62)/.38))
@@ -119,9 +157,14 @@ export function makeScene(ctx, images) {
       ctx.restore()
     }
     const catchX = mix(good ? 458 : 269, x, smooth(unit((fall-.68)/.32)))
-    sprite(good ? 'quilt' : 'voice', mix(catchX, good ? 360 : 366, zoom),
-      mix(mix(578,1001,fall),good ? 841 : 849,zoom)+recoil,
-      mix(good ? 176 : 170,good ? 289 : 292,zoom), (good ? -.08 : .01)*(1-zoom))
+    sprite(good ? 'quilt' : 'voice', mix(catchX, good ? 360 : 366, zoom)+7*tug,
+      mix(mix(578,1001,fall),good ? 841 : 849,zoom)+recoil-41*tug-14*startle,
+      mix(good ? 176 : 170,good ? 289 : 292,zoom)+12*tug,
+      (good ? -.08 : .01)*(1-zoom)-.055*tug+.08*startle)
+    if (startle > 0) {
+      star(496,618,18*startle,'#ffdc85')
+      star(519,653,10*startle,'#ffedbd')
+    }
     if (good) {
       star(222,574,21*zoom)
       star(493,521,13*zoom)

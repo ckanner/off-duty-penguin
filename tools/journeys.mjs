@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { strict as assert } from 'node:assert'
 import { sounds } from '../game/art.js'
-import { verifyArt } from './art-regression.mjs'
+import { verifyArt, verifyReactions } from './art-regression.mjs'
 
 const player = pathToFileURL(resolve('out/play.html')).href
 const dir = 'out/paths'
@@ -15,6 +15,7 @@ const sheet = await readFile('out/web/assets/words.png', 'base64')
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM})
 const issues = []
 await mkdir(dir,{recursive:true})
+await mkdir('out/routes',{recursive:true})
 
 async function play(width, dpr) {
   const height = width * 13 / 6
@@ -31,9 +32,9 @@ async function play(width, dpr) {
   assert.deepEqual(await p.locator('canvas').evaluate(c=>[c.width,c.height]),[width*dpr,height*dpr])
   const step = ms => p.clock.runFor(ms)
   const tap = (x=.47,y=.38) => p.touchscreen.tap(Math.round(x*width),Math.round(y*height))
-  const capture = async name => {
+  const capture = async (name,folder=dir) => {
     const base64 = await p.locator('canvas').evaluate(c=>c.toDataURL('image/png').split(',')[1])
-    await writeFile(dir+'/dpr'+dpr+'-'+name+'.png',Buffer.from(base64,'base64'))
+    await writeFile(folder+'/dpr'+dpr+'-'+name+'.png',Buffer.from(base64,'base64'))
   }
   const sheetHandle = await p.evaluateHandle(async base64 => {
     const image = new Image()
@@ -43,9 +44,10 @@ async function play(width, dpr) {
   }, sheet)
   // Project the independent source lettering over the expected location.
   // Only score opaque glyph samples, so light, camera and background can move.
-  async function expectTitle(name, buttons=0) {
-    const row = titles.indexOf(name)
-    const sample = await p.evaluate(({row,img}) => {
+  async function expectTitle(name, buttons=0, reply=false) {
+    const row = (reply ? ['home','both','bag'] : titles).indexOf(name)
+    assert.ok(row>=0)
+    const sample = await p.evaluate(({row,img,reply}) => {
       const c = document.querySelector('canvas')
       const w = c.width, h = c.height
       const ref = document.createElement('canvas')
@@ -57,7 +59,11 @@ async function play(width, dpr) {
       g.clearRect(0,0,w,h)
       const center = row === 0 || row === 4 ? 324 : 365
       const line = w*.6*252/872
-      g.drawImage(img,0,row*252,872,252,.2*w,center*w/720-line/2,.6*w,line)
+      if (reply) {
+        // The 720 x 1560 test stage is offset one design pixel upwards.
+        const k=w/720
+        g.drawImage(img,0,1980+row*96,576,96,151*k,694*k,236*k,39*k)
+      } else g.drawImage(img,0,row*252,872,252,.2*w,center*w/720-line/2,.6*w,line)
       const expected = g.getImageData(0,0,w,h).data
       let total=0, match=0
       for (let i=0;i<expected.length;i+=4) {
@@ -75,10 +81,11 @@ async function play(width, dpr) {
       const pair = fill(.245,[23,68,82]) && fill(.737,gold)
       const solo = fill(.345,gold) && fill(.657,gold)
       return {total, ratio:match/total, count:pair?2:solo?1:0}
-    }, {row,img:sheetHandle})
-    assert.ok(sample.total>400 && sample.ratio>.92, name+' '+JSON.stringify(sample))
+    }, {row,img:sheetHandle,reply})
+    assert.ok(sample.total>(reply?45:400) && sample.ratio>.92, (reply?'reply ':'')+name+' '+JSON.stringify(sample))
     assert.equal(sample.count,buttons,name+' controls')
   }
+  const expectReply = name => expectTitle(name,0,true)
   const gesture = (type, id=40, x=.49, y=.42) => p.dispatchEvent('canvas','pointer'+type,{
     pointerId:id, pointerType:'touch',isPrimary:id===40,clientX:x*width,clientY:y*height,button:0
   })
@@ -109,6 +116,7 @@ async function play(width, dpr) {
   await capture('home')
   await tap(.65,.70)
   await expectTitle('second')
+  await expectReply('home')
   await step(565)
   await capture('second')
   await tap(.61,.36)
@@ -132,12 +140,50 @@ async function play(width, dpr) {
   await capture('bag')
   await tap(.65,.70)
   await expectTitle('second')
+  await expectReply('bag')
   await tap(.41,.35)
   await step(1550)
   await expectTitle('voice',1)
   await capture('voice')
   await tap(.5,.70)
   await expectTitle('first')
+  // Run all six routes on a single page. Restarting must clear the old reply.
+  for(const [origin,wait] of [['both',1913],['home',860],['bag',2410]]) {
+    for(const ending of ['voice','sleep']) {
+      await step(wait)
+      await tap()
+      await step(920)
+      if(ending==='voice') await capture(origin+'-landing','out/routes')
+      await step(640)
+      await expectTitle(origin,2)
+      await tap(.65,.70)
+      await expectTitle('second')
+      await expectReply(origin)
+      await step(185)
+      if (ending==='sleep') {
+        await capture(origin+'-in','out/routes')
+        await step(485)
+        await expectReply(origin)
+        await capture(origin+'-reply','out/routes')
+      }
+      if (origin==='both' && ending==='voice') {
+        await p.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})))
+        await step(650)
+        await tap()
+        await p.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
+        await expectReply(origin)
+      }
+      await tap(.53,.43)
+      await step(689)
+      if (origin==='both') await capture(ending+'-before','out/routes')
+      await step(273)
+      if (origin==='both') await capture(ending+'-reaction','out/routes')
+      await step(580)
+      await expectTitle(ending,1)
+      await tap(.5,.70)
+      await expectTitle('first')
+    }
+  }
   await sheetHandle.dispose()
   if (dpr === 1) {
     const encoded = await Promise.all(sounds.map(s => readFile('out/web/assets/'+s+'.mp3','base64')))
@@ -158,7 +204,7 @@ async function play(width, dpr) {
       assert.ok(duration>.06 && duration<.55 && peak>.04 && peak<.98)
     }
   }
-  console.log('Local file',width+'x'+height,'DPR',dpr,'five visible endings, retry, bonus, replay, ignored contacts')
+  console.log('Local file',width+'x'+height,'DPR',dpr,'five visible endings, six combinations, three readable replies, resume, retry, bonus, replay, ignored contacts')
   await p.close()
 }
 try {
@@ -167,3 +213,4 @@ try {
   assert.deepEqual(issues,[])
 } finally { await browser.close() }
 await verifyArt(dir)
+await verifyReactions(dir,'out/routes')

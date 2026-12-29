@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { cuts, sheets, sounds, titles, asset } from '../game/art.js'
+import { cuts, sheets, sounds, titles, replies, asset } from '../game/art.js'
 import { exportMedia } from '../tools/media.mjs'
 
 test('all cuts, title rows and button labels fit the source atlases', () => {
@@ -12,7 +12,8 @@ test('all cuts, title rows and button labels fit the source atlases', () => {
     assert.ok(Math.min(l, t) >= 0 && Math.min(w, h) > 0)
     assert.ok(l + w <= sheets[key][0] && t + h <= sheets[key][1], key)
   }
-  assert.deepEqual(sheets.words, [436 * 2, 252 * titles.length + 108 * 2])
+  assert.deepEqual(sheets.words, [436 * 2, 252 * titles.length + 108 * 2 + 96 * replies.length])
+  assert.deepEqual(replies,['home','both','bag'])
 })
 
 test('twelve shipping assets fit the episode budget and are decodable images or mono MP3s', async t => {
@@ -27,7 +28,19 @@ test('twelve shipping assets fit the episode budget and are decodable images or 
     assert.equal(format, id === 'room' ? 'jpeg' : 'png')
     assert.equal(hasAlpha, id !== 'room')
     assert.ok(Math.abs(height - width * h / w) < .6)
-    if (id === 'words') assert.equal(width, w)
+    if (id === 'words') {
+      assert.equal(width,w)
+      const glyphs = new Set()
+      for (const [row,name] of replies.entries()) {
+        const mask=await file.clone().extract({left:0,top:1980+row*96,width:576,height:96})
+          .extractChannel('alpha').raw().toBuffer()
+        assert.ok(mask.filter(v=>v>240).length>2100,name+' visible ink')
+        assert.equal(mask.subarray(0,576*3).some(Boolean),false)
+        assert.equal(mask.subarray(-576*3).some(Boolean),false)
+        glyphs.add(mask.toString('base64'))
+      }
+      assert.equal(glyphs.size,3)
+    }
     const {channels} = await file.stats()
     assert.ok(channels[0].stdev > 10)
   }

@@ -40,6 +40,30 @@ export async function compare(dir) {
   return result
 }
 
+// Use fixed parts of the screen, away from the lettering. The quilt must
+// rise into the chin and the startled penguin must jump, then settle.
+export async function verifyReactions(dir, routes) {
+  for (const dpr of [1,2]) {
+    for (const outcome of ['sleep','voice']) {
+      const path='dpr'+dpr+'-'+outcome
+      const counts=[]
+      for (const file of [join(routes,path+'-reaction.png'),join(dir,path+'.png')]) {
+        const rgb = await pixels(sharp(file).resize(720,1560))
+        let quilt=0, face=0
+        for(let y=609;y<738;y++) for(let x=295;x<422;x++) {
+          const i=3*(720*y+x)
+          const r=rgb[i], g=rgb[i+1], b=rgb[i+2]
+          if(x>=300 && x<420 && y>=635 && r>208 && r-g>25 && r-b>73 && g>114) quilt++
+          if(y<=645 && r>205 && g>172 && b>130) face++
+        }
+        counts.push(outcome==='sleep'?quilt:face)
+      }
+      const margin = outcome==='sleep'?950:70
+      assert.ok(counts[0]>counts[1]+margin,path+' missing reaction '+counts)
+    }
+  }
+}
+
 export async function verifyArt(dir) {
   const results = await compare(dir)
   for (const {dpr,key,idx,delta} of results) {

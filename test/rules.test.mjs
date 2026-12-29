@@ -54,11 +54,52 @@ test('lock the last displayed position, single landing, no premature replay or b
     assert.equal(canChoose(s), true)
     assert.equal(s.x, x)
     assert.equal(commit(s, 'bonus'), act === 1 ? 'click' : null)
-    if (act === 1) assert.deepEqual(s, newRound(2))
+    if (act === 1) assert.deepEqual(s, newRound(2, result))
     else {
       assert.equal(commit(s, 'again'), 'click')
       assert.deepEqual(s, newRound())
     }
+  }
+})
+
+test('three first catches change only the reply, both next outcomes remain attainable', () => {
+  for (const [start,origin] of [[900,'home'],[1900,'both'],[2450,'bag']]) {
+    for (const [wait,ending] of [[0,'voice'],[900,'sleep']]) {
+      const s = newRound()
+      advance(s, start)
+      commit(s, 'drop')
+      assert.equal(s.caught.result, origin)
+      advance(s, 1450)
+      assert.equal(commit(s, 'bonus'), 'click')
+      assert.equal(commit(s, 'bonus'), null)
+      assert.deepEqual(s, {...newRound(2), previous:origin})
+      advance(s, wait)
+      assert.equal(s.x, offsetAt(2, wait))
+      assert.equal(commit(s, 'drop'), 'swish')
+      assert.equal(commit(s, 'drop'), null)
+      assert.equal(s.caught.result, ending)
+      assert.equal(s.releaseAge, wait)
+      assert.equal(s.previous, origin)
+      advance(s, 1450)
+      assert.equal(commit(s, 'bonus'), null)
+      assert.equal(commit(s, 'again'), 'click')
+      assert.deepEqual(s, newRound())
+      advance(s, start)
+      commit(s, 'drop')
+      advance(s, 1450)
+      assert.equal(commit(s, 'again'), 'click')
+      assert.deepEqual(s, newRound())
+    }
+  }
+})
+
+test('a full sweep keeps the original release windows including the narrow double catch', () => {
+  for (let i=0; i<3800; i++) {
+    const expected = i<1850 || i>=3551 ? 'home' : i<1952 || i>=3449 ? 'both' : 'bag'
+    assert.equal(catchAt(1,offsetAt(1,i)).result, expected, 'first at '+i)
+  }
+  for (let i=0; i<3100; i++) {
+    assert.equal(catchAt(2,offsetAt(2,i)).result, i<240 || i>=1761 ? 'voice' : 'sleep', 'second at '+i)
   }
 })
 

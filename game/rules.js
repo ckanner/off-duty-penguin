@@ -23,8 +23,9 @@ export function catchAt(act, x) {
 
 // The renderer consumes the same instance each frame. A tap locks *that* x,
 // even on a congested device with a gap between draw and pointerup.
-export function newRound(act = 1) {
-  return { act, aiming: true, age: 0, x: offsetAt(act, 0), caught: null }
+export function newRound(act = 1, previous = null) {
+  // Only the story beat carries over. Both targets and the release clock reset.
+  return { act, previous: act === 2 ? previous : null, aiming: true, age: 0, releaseAge: 0, x: offsetAt(act, 0), caught: null }
 }
 
 export function canChoose(s) {
@@ -35,12 +36,13 @@ export function commit(s, action) {
   if (s.aiming && action === 'drop') {
     s.caught = catchAt(s.act, s.x)
     s.aiming = false
+    s.releaseAge = s.age
     s.age = 0
     return s.act === 1 ? 'crack' : 'swish'
   }
   if (!canChoose(s)) return null
   if (action === 'again' || (action === 'bonus' && s.act === 1)) {
-    Object.assign(s, newRound(action === 'bonus' ? 2 : 1))
+    Object.assign(s, action === 'bonus' ? newRound(2, s.caught.result) : newRound())
     return 'click'
   }
   return null
