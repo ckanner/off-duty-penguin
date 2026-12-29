@@ -1,0 +1,257 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "time-1",
+      "name": "第1轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near1.png"
+    },
+    {
+      "id": "again-1",
+      "name": "第1轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    },
+    {
+      "id": "time-2",
+      "name": "第2轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near2.png"
+    },
+    {
+      "id": "again-2",
+      "name": "第2轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    },
+    {
+      "id": "time-3",
+      "name": "第3轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near3.png"
+    },
+    {
+      "id": "again-3",
+      "name": "第3轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    },
+    {
+      "id": "time-4",
+      "name": "第4轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near4.png"
+    },
+    {
+      "id": "again-4",
+      "name": "第4轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    },
+    {
+      "id": "time-5",
+      "name": "第5轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near5.png"
+    },
+    {
+      "id": "again-5",
+      "name": "第5轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    },
+    {
+      "id": "time-6",
+      "name": "第6轮，沙发经过交界处时点下并检查结算",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "near6.png"
+    },
+    {
+      "id": "again-6",
+      "name": "第6轮，点重来并确认回到冰块",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "retry.png"
+    }
+  ]
+}

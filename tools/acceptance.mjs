@@ -12,6 +12,10 @@ export function verifyPackage({checked, packed, zipCheck, canvas, android, ident
     }
     assert.ok(report.package.main.compressed_bytes>0)
     assert.equal(report.package.main.compressed_bytes,packed.package.main.compressed_bytes)
+    assert.equal(report.build_meta.sdk_version,identity.sdk)
+    assert.equal(report.build_meta.cli_version,identity.cli)
+    assert.match(identity.projectSDK,/^[a-f0-9]{64}$/)
+    assert.equal(report.build_meta.sdk_sha256,identity.projectSDK.slice(0,12))
   }
   assert.ok(Object.hasOwn(canvas.targets,'web-policy-v1'))
   assert.ok(Object.hasOwn(android.targets,'android-detail-41.5.0-sample'))
@@ -35,11 +39,18 @@ function checkVisual(run, scene, dpr) {
   assert.equal(visual.effective_pixel_ratio,dpr)
 }
 
-export function verifyPreview(result, log, version, plan = null) {
+export function verifyPreview(result, log, identity, plan = null) {
   const {report:r, selftest:t}=result
   assert.equal(result.ok,true)
   assert.ok(!result.selftest_blocked && !t.error)
-  assert.equal(t.cli_version,version)
+  assert.equal(t.cli_version,identity.cli)
+  assert.match(identity.sha256,/^[a-f0-9]{64}$/)
+  assert.equal(r.build.source_hash,identity.sha256,'Wrong simulator ZIP')
+  assert.deepEqual(result.warnings??[],[])
+  for (const note of r.build.warnings) {
+    assert.ok(['未声明 webPreview.assetRoots；保留包内全部资源和相对路径，不假设资源目录名为 assets。',
+      'Web 预览禁止互动内容发起网络请求，请使用包内资源。'].includes(note),'Review Web preview note')
+  }
   assert.equal(t.startup,'passed')
   assert.equal(t.stability,'passed')
   assert.equal(r.started,true)
@@ -86,7 +97,17 @@ export function verifyPreview(result, log, version, plan = null) {
       assert.equal(s.stage,'complete')
       assert.equal(s.dispatch,'sent')
       assert.equal(s.sent_events,2)
-      assert.equal(s.locator,required.target?'png':'canvas_point')
+      // The CLI can choose the declared canvas coordinate when its primary
+      // image is ambiguous. Require the exact CSS point in the recorded
+      // 390 × 761 Feed viewport. Image-only timing cues have no fallback.
+      if (s.locator==='canvas_point') {
+        assert.ok(required.canvas_point)
+        assert.ok(Math.abs(s.point.x-(405+390*required.canvas_point.x))<.01)
+        assert.ok(Math.abs(s.point.y-(54+761*required.canvas_point.y))<.01)
+      } else {
+        assert.equal(s.locator,'png')
+        assert.ok(required.target)
+      }
       assert.ok(!s.error_code && !s.error)
       assert.ok(Number.isFinite(s.point.x) && Number.isFinite(s.point.y))
       assert.ok(required.expect.appear && s.observed.region_change_fraction>=required.expect.region_change.min_fraction)

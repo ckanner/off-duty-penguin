@@ -69,25 +69,34 @@ async function candidate() {
   await writeFile(join(root,'candidate.json'),JSON.stringify(identity,null,2)+'\n')
   console.log('ZIP SHA-256',digest,'bytes',size,'main compressed bytes',
     packed.package?.main?.compressed_bytes ?? checked.package?.main?.compressed_bytes ?? 'see report')
-  // The official collector executes CLI touch self-tests on this exact ZIP.
-  // All-Feed plans skip page navigation; test the direct host fallback separately.
-  const captured = await run('capture','python3',['-B',wrapper,'capture',zip,'--actions',plan,
-    '--out',join(root,'evidence')],join(root,'capture-result'))
   const android = await run('Android scan','python3',['-B',join(skill,'scripts','check-canvas2d.py'),
     zip,'--target','android-detail-41.5.0-sample'],join(root,'android'))
   const json = async path => JSON.parse(await readFile(path,'utf8'))
-  const evidence = name => join(root,'evidence',name)
-  const zipCheck = await json(evidence('check-zip.json'))
-  const canvas = await json(evidence('static-zip.json'))
-  verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured})
-  const feed = verifyPreview(await json(evidence('actions-1.json')),
-    await readFile(evidence('actions-1.log'),'utf8'),version.version,await json(plan))
+  // All sessions point at this exact ZIP. Exercise discrete taps only in Feed.
+  async function exercise(dir, actionPlan, label) {
+    const base = join(root,dir)
+    if (dir) await mkdir(base)
+    const actionHash = await sha(actionPlan)
+    const captured = await run(label,'python3',['-B',wrapper,'capture',zip,'--actions',actionPlan,
+      '--out',join(base,'evidence')],join(base,dir?'result':'capture-result'))
+    const file = name => join(base,'evidence',name)
+    const zipCheck = await json(file('check-zip.json'))
+    const canvas = await json(file('static-zip.json'))
+    verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured})
+    if (await sha(actionPlan)!==actionHash) throw Error('Action plan changed')
+    return verifyPreview(await json(file('actions-1.json')),
+      await readFile(file('actions-1.log'),'utf8'),identity,await json(actionPlan))
+  }
+  const feed = await exercise('',plan,'Feed')
   const cold = await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
     '--scene','detail','--evidence',join(root,'direct'),'--json'],join(root,'direct-result'))
-  const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),version.version)
+  const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),identity)
+  await exercise('miss',resolve('qa/markers/opposite.json'),'opposite')
+  await exercise('near',resolve('qa/markers/timing.json'),'timing')
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
   await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct},null,2)+'\n')
-  console.log('Feed taps and direct startup verified. Review actual screenshots, timing and device behavior.')
+  execFileSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})
+  console.log('Review the actual screens, timing and device behavior.')
 }
 
 candidate().catch(error => {

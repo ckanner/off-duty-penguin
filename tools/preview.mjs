@@ -1,0 +1,74 @@
+// Reopen the exact CLI artifact that passed local acceptance, without rebuilding it.
+import { createHash } from 'node:crypto'
+import { readFile, stat } from 'node:fs/promises'
+import { join, resolve, relative, isAbsolute } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+import { readSequence, verifyOutcomes } from './outcomes.mjs'
+import { verifyPackage, verifyPreview } from './acceptance.mjs'
+
+const base=fileURLToPath(new URL('../',import.meta.url))
+const json=async file=>JSON.parse(await readFile(file,'utf8'))
+const sha=async file=>createHash('sha256').update(await readFile(file)).digest('hex')
+
+async function inspect(root, plan, inputs, route='feed') {
+  const bundle=join(root,'evidence')
+  const manifest=await json(join(bundle,'capture.json'))
+  assert.equal(manifest.sha256,inputs.identity.sha256)
+  const captured=await json(join(root,route==='feed'?'capture-result.json':'result.json'))
+  assert.deepEqual(manifest.checks,captured.checks)
+  const required=['actions-1.json','actions-1.log','static-zip.json','check-zip.json']
+  for (const name of required) assert.ok(Object.hasOwn(manifest.files,name),name+' missing')
+  for (const [name,expected] of Object.entries(manifest.files)) {
+    const file=resolve(bundle,name), rel=relative(bundle,file)
+    assert.ok(!isAbsolute(rel) && !rel.startsWith('..'))
+    assert.equal(await sha(file),expected,name+' changed')
+  }
+  const zipCheck=await json(join(bundle,'check-zip.json'))
+  const canvas=await json(join(bundle,'static-zip.json'))
+  verifyPackage({...inputs,captured,zipCheck,canvas})
+  const report=await json(join(bundle,'actions-1.json'))
+  const log=await readFile(join(bundle,'actions-1.log'),'utf8')
+  const checks=verifyPreview(report,log,inputs.identity,await json(plan))
+  const states=await readSequence(bundle,report.selftest,route)
+  return {checks,states}
+}
+
+async function start() {
+  const args=process.argv.slice(2)
+  const verifyOnly=args.includes('--check')
+  const dirs=args.filter(arg=>arg!=='--check')
+  if (dirs.length>1 || dirs.some(d=>d.startsWith('-'))) throw Error('Usage: npm run preview -- [--check] [candidate-directory]')
+  const root=dirs.length?resolve(dirs[0]):join(base,'out/reviewed')
+  const file=name=>join(root,name)
+  const zip=file('episode.zip')
+  const identity=await json(file('candidate.json'))
+  assert.equal(await sha(zip),identity.sha256,'ZIP changed')
+  assert.equal((await stat(zip)).size,identity.bytes)
+  const checks=await json(file('local-checks.json'))
+  assert.deepEqual(identity,checks.identity)
+  const plan=join(base,'qa/feed.json')
+  assert.equal(await sha(plan),identity.actions,'Feed plan changed')
+  const inputs={identity,checked:await json(file('check.json')),packed:await json(file('pack.json')),
+    android:await json(file('android.json'))}
+  const feed=await inspect(root,plan,inputs)
+  assert.deepEqual(feed.checks,checks.feed)
+  const direct=verifyPreview(await json(file('direct-result.json')),
+    await readFile(file('direct-result.log'),'utf8'),identity)
+  assert.deepEqual(direct,checks.direct)
+  const miss=await inspect(file('miss'),join(base,'qa/markers/opposite.json'),inputs,'opposite')
+  const timing=await inspect(file('near'),join(base,'qa/markers/timing.json'),inputs,'timing')
+  const routes=[feed,miss,timing]
+  verifyOutcomes(routes.map(r=>r.states))
+  const count=routes.flatMap(r=>r.checks.runs).reduce((n,run)=>n+run.taps,0)
+  console.log('两档像素密度各有五个结局，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)
+  if (verifyOnly) return
+  const preview=spawnSync('douyin-interact-bridge-cli',['preview',zip,'--scene','feed'],{stdio:'inherit'})
+  if (preview.error) throw preview.error
+  process.exitCode=preview.status ?? (preview.signal==='SIGINT'?0:1)
+}
+start().catch(e=>{
+  console.error('无法核对本机验收包，请检查目录和验收记录。',e.message)
+  process.exitCode=1
+})
