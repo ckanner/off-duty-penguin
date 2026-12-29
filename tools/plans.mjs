@@ -1,7 +1,9 @@
 // All groups are required. Each official Feed plan has at most 12 taps
 // and a separate, complete DPR 1 and 2 session against the same package.
 import { createHash } from 'node:crypto'
-import { readFile, readdir, lstat } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { readFile, readdir, lstat, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sources } from './sources.mjs'
 import { sounds } from '../game/art.js'
@@ -13,14 +15,49 @@ export const plans = [
   ...['sides','quilt','message'].map(name=>({folder:name,name,path:'qa/markers/'+name+'.json'}))
 ]
 
+// If a faster simulator released every tap too early, use the last
+// three cues from the existing timing sweep. Keep the same constraints,
+// tap counts and scoring. Bind the new labels to the CLI step records.
+export async function latePlan(name,dir,create=false) {
+  assert.ok(name==='quilt'||name==='message','Late sampling requires a second-act plan')
+  const root=fileURLToPath(new URL('../qa/markers/',import.meta.url))
+  const read=async k=>JSON.parse(await readFile(join(root,k+'.json'),'utf8'))
+  const plan=await read(name)
+  const timing=await read('timing')
+  for (const i of [0,1,2]) {
+    const cue=timing.steps[(3+i)*2], step=plan.steps[i*4]
+    assert.equal(cue.id,'time-'+(4+i))
+    assert.equal(step.id,'drop-'+(1+i))
+    step.target=cue.target
+    step.name+='（时机 '+(4+i)+'）'
+  }
+  const input=join(dir,'input')
+  if(create) await mkdir(input)
+  assert.ok((await lstat(input)).isDirectory(),'Invalid input directory')
+  const files=new Map([['plan.json',Buffer.from(JSON.stringify(plan,null,2)+'\n')]])
+  for(const step of plan.steps) for(const key of [step.target,step.expect.appear]){
+    assert.match(key,/^[a-z0-9-]+\.png$/)
+    if(!files.has(key))files.set(key,await readFile(join(root,key)))
+  }
+  for(const [key,bytes] of files){
+    const path=join(input,key)
+    if(create) await writeFile(path,bytes,{flag:'wx'})
+    assert.ok((await lstat(path)).isFile() && bytes.equals(await readFile(path)),'Late sample input changed: '+key)
+  }
+  assert.equal((await readdir(input)).length,files.size,'Extra sample inputs')
+  return join(input,'plan.json')
+}
+
 // Keep every additional capture. One bad run must stop verification,
 // even if a different session happened to cover that ending.
 export async function sessions(root) {
   const extra = []
   for (const folder of (await readdir(root)).filter(n=>n.startsWith('sample-')).sort()) {
-    const m = /^sample-(sides|quilt|message)-([A-Za-z0-9]{6})$/.exec(folder)
+    const m = /^sample-(sides|quilt|message)(-late)?-([A-Za-z0-9]{6})$/.exec(folder)
     if (!m || !(await lstat(join(root,folder))).isDirectory()) throw Error('Invalid sample directory')
-    extra.push({...plans.find(p=>p.name===m[1]),folder})
+    const plan=plans.find(p=>p.name===m[1])
+    const path=m[2]?await latePlan(plan.name,join(root,folder)):plan.path
+    extra.push({...plan,folder,path})
   }
   return [...plans,...extra]
 }

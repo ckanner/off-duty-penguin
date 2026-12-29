@@ -69,7 +69,7 @@ async function start() {
   assert.equal(await sha(file('direct/'+names[0])),checks.launchScreen,'Detail capture changed')
   await verifyOpening(file('direct/'+names[0]),'detail')
   const routes=[feed]
-  for (const {folder,name,path} of (await sessions(root)).slice(1)) routes.push(await inspect(file(folder),join(base,path),inputs,name))
+  for (const {folder,name,path} of (await sessions(root)).slice(1)) routes.push(await inspect(file(folder),resolve(base,path),inputs,name))
   verifyOutcomes(routes.map(r=>r.states))
   const count=routes.flatMap(r=>r.checks.runs).reduce((n,run)=>n+run.taps,0)
   console.log('两档像素密度各有五个结局、三条前情与六种组合，详情页独立启动通过，共 '+count+' 次触摸。ZIP SHA-256 '+identity.sha256)

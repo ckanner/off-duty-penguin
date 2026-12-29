@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { cp, mkdir, mkdtemp, readFile, rm, appendFile, writeFile, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import { plans, sessions, evidenceKey } from '../tools/plans.mjs'
+import { plans, sessions, evidenceKey, latePlan } from '../tools/plans.mjs'
 import { verifyOutcomes } from '../tools/outcomes.mjs'
 import { spawnSync } from 'node:child_process'
 
@@ -63,6 +63,33 @@ test('changing game inputs, challenge plans or a visual oracle invalidates the r
     const previous=await evidenceKey(root)
     await appendFile(join(root,file),'changed')
     assert.notEqual(await evidenceKey(root),previous)
+  }
+})
+
+test('later drops reuse checked timing cues and reject modified labels, plans or image files', async t=>{
+  for (const name of ['message','quilt']) {
+    const root=await scratch(t)
+    const dir=join(root,'sample-'+name+'-late-abc123')
+    await mkdir(dir)
+    const path=await latePlan(name,dir,true)
+    const original=await readFile(path)
+    const sample=JSON.parse(original)
+    const initial=JSON.parse(await readFile('qa/markers/'+name+'.json'))
+    assert.equal((await sessions(root)).at(-1).path,path)
+    for (const [index,step] of sample.steps.entries()) {
+      const expected=initial.steps[index]
+      if (index%4===0) {
+        expected.name+='（时机 '+(4+index/4)+'）'
+        expected.target='near'+(4+index/4)+'.png'
+      }
+      assert.deepEqual(step,expected)
+    }
+    await assert.rejects(latePlan('sides',dir),/second-act/)
+    await appendFile(path,' ')
+    await assert.rejects(sessions(root),/input changed/)
+    await writeFile(path,original)
+    await appendFile(join(dirname(path),'near5.png'),'x')
+    await assert.rejects(sessions(root),/input changed/)
   }
 })
 

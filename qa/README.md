@@ -29,6 +29,8 @@ npm run sample -- "$CANDIDATE" message
 npm run sample -- "$CANDIDATE" sides
 ```
 
+如果临界三次都偏早，先看同包 timing 组的位置。后半段出现双接时，可用 `npm run sample -- "$CANDIDATE" quilt --late` 或 `npm run sample -- "$CANDIDATE" message --late`。只把首落参照换成 timing 用过的第 4、5、6 张位置图，保持原本的按钮、第二幕、图像断言和每档 12 步。补测目录含 `-late-`，留存这次的步骤与原始参照。复核逐字节比较输入与仓库规则，并核对 CLI 实际给出的步骤名。
+
 按缺项选一条。结果会再核对，如仍有缺项，先看实际落点。开始前已完整的候选不会新增会话。补证目录名为 `sample-计划名-随机后缀`。每一份都纳入复核，失败不能跳过。临界窗口约 0.10 秒，模拟器截图定位到抬手有延迟。某一次点到包、某一次双接均是有效玩法结果。若调整参考图或游戏输入，需要重新固定整套候选。常规六组共 116 次触摸，每份补充另计 24 次。
 
 **复查已有包**　`npm run preview -- --check <候选目录>` 只读验证。一条已验收的本机路径可用 `npm run preview -- <候选目录>` 打开。省略路径时使用本机的 `out/reviewed`。工作站的 ZIP、完整截图、会话和日志不得提交到公共仓库。
