@@ -24,9 +24,9 @@
 
 | 工作 | 顺序与验收 | 进展 |
 |---|---|---|
-| [#25 分镜复审](https://github.com/ckanner/off-duty-penguin/issues/25) | 起点。三条衔接、两种按钮、八张主画面 | 已出图，随分支评审 |
+| [#25 分镜复审](https://github.com/ckanner/off-duty-penguin/issues/25) | 起点。三条衔接、两种按钮、八张主画面 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/30) |
 | [#26 两幕演出](https://github.com/ckanner/off-duty-penguin/issues/26) | 25 后。六种组合、表演和重开 | 待集成 |
-| [#27 发行准备](https://github.com/ckanner/off-duty-penguin/issues/27) | 可与 26 并行。首玩对照、封面、话题、申请和归因 | 待核对 |
+| [#27 发行准备](https://github.com/ckanner/off-duty-penguin/issues/27) | 可与 26 并行。首玩对照、封面、话题、申请和归因 | [清单](launch.md)和[观察表](operations.md)已就绪，未投稿 |
 | [#28 同包复验](https://github.com/ckanner/off-duty-penguin/issues/28) | 26 后。双密度实图、触摸与反例 | 待取证 |
 | [#29 交付](https://github.com/ckanner/off-duty-penguin/issues/29) | 27、28 后。核对源码、候选与交付件 | 待复审 |
 
