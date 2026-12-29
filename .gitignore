@@ -1,0 +1,24 @@
+# Machine and account state
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.har
+.local/
+.douyin*/
+.doubridge*/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+# Generated packages, diagnostic reports and handoff bundles
+out/
+dist/
+*.zip
+*.tgz
+*.tar.gz
+*.map
+*.tsbuildinfo
+**/__pycache__/

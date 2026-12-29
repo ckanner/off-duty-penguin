@@ -1,0 +1,19 @@
+# 交付进度
+
+表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
+
+| 里程碑 | 任务 | 依赖与并行 | 验收 | 进度 |
+|---|---|---|---|---|
+| M0 | [#1 立项](https://github.com/ckanner/off-duty-penguin/issues/1) | 起点 | 范围、文档、CI | 本轮交付 |
+| M1 | [#2 设计](https://github.com/ckanner/off-duty-penguin/issues/2) | 1 | 真实比例的可点击稿与设计评审 | 待做 |
+| M2 | [#3 规则](https://github.com/ckanner/off-duty-penguin/issues/3) | 2 后和 4 并行 | 两幕、边界、手势与生命周期 | 待做 |
+| M2 | [#4 素材](https://github.com/ckanner/off-duty-penguin/issues/4) | 2 后和 3 并行 | 出图、音效、规格验证 | 待做 |
+| M3 | [#5 集成](https://github.com/ckanner/off-duty-penguin/issues/5) | 3、4 | 同一规则，浏览器与小站入口 | 待做 |
+| M3 | [#6 验收](https://github.com/ckanner/off-duty-penguin/issues/6) | 5 | 自动测试、校验、打包及预览状态 | 待做 |
+| M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | 待做 |
+| M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 6、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
+| M5 | [#9 玩家与运营](https://github.com/ckanner/off-duty-penguin/issues/9) | 5 后可排错，线上观察依赖 8 | 真实首玩、来源、D1 与 D7 | 待实际观察 |
+
+## 评审顺序
+
+逐个分支发 PR。第一轮核对设计与反例，第二轮检验实现、测试能否发现错误和当前提交的 CI。发现问题即修复并重验，合并前再次核对分支头。并行分支合入前刷新基线，防止交叉回归。手动验收不得由 CI 代签。
