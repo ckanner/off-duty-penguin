@@ -187,18 +187,33 @@ async function play(width, dpr) {
   await sheetHandle.dispose()
   if (dpr === 1) {
     const encoded = await Promise.all(sounds.map(s => readFile('out/web/assets/'+s+'.mp3','base64')))
-    const decoded = await p.evaluate(async files => {
+    const playerSource = await readFile('out/play.html','utf8')
+    for (const clip of encoded) assert.ok(playerSource.includes('data:audio/mpeg;base64,'+clip))
+    const {decoded,match} = await p.evaluate(async ({files,names}) => {
       const ctx = new AudioContext()
-      const results = []
-      for (const base64 of files) {
+      const results = [], clips = new Map()
+      for (const [index,base64] of files.entries()) {
         const data = Uint8Array.from(atob(base64),v=>v.charCodeAt(0))
         const buffer = await ctx.decodeAudioData(data.buffer)
         const peak = buffer.getChannelData(0).reduce((v,x)=>Math.max(v,Math.abs(x)),0)
         results.push([buffer.numberOfChannels, buffer.duration, peak])
+        clips.set(names[index],buffer.getChannelData(0))
+      }
+      // Match the decoded gasp waveform inside the actual MP3. Keep
+      // the expected 80 ms independent of the authoring code.
+      const a=clips.get('crack'), b=clips.get('gasp')
+      const k=Math.round(ctx.sampleRate*.080)
+      let dot=0, aa=0, bb=0
+      for(let n=0;n<b.length;n++){
+        dot+=a[n+k]*b[n]
+        aa+=a[n+k]**2
+        bb+=b[n]**2
       }
       await ctx.close()
-      return results
-    },encoded)
+      return {decoded:results,match:dot/Math.sqrt(aa*bb)}
+    },{files:encoded,names:sounds})
+    assert.ok(match>.65,'Missing or mistimed intake of breath in the first clip: '+match)
+    console.log('Opening breath match at 80 ms',match.toFixed(3))
     for (const [channels,duration,peak] of decoded) {
       assert.equal(channels,1)
       assert.ok(duration>.06 && duration<.55 && peak>.04 && peak<.98)

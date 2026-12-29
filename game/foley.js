@@ -71,7 +71,7 @@ export function soundBank(create) {
     const result = round.caught.result
     const cue = replies[result]
     if (before < DROP && round.age >= DROP) {
-      if (round.act === 1) play('gasp')
+      // The first gasp is already inside crack.mp3 at DROP.
       prime(landingSound(result))
       prime(cue.id)
     }

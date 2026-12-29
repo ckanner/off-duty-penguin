@@ -141,6 +141,9 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   canvas.addEventListener('pointerleave', cancel)
   window.addEventListener('blur', cancel)
 
+  // Warm one non-playing clip in parallel with image loading. Nothing
+  // ever awaits audio. A failed or blocked device still gets a full scene.
+  audio.prime('crack')
   const images = {}
   const loaded = Promise.all(Object.keys(sheets).map(async name => {
     images[name] = await loadImage(resolve(asset(name)))
@@ -148,9 +151,6 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (disposed) return
     render = makeScene(ctx, images)
     refresh()
-    // The opening has one possible gesture. Other clips can wait until
-    // their branch is known. A tap during Ready can still get its clip.
-    if (!disposed) audio.prime('crack')
   })
 
   function destroy() {

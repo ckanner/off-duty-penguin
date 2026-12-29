@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { sounds } from '../game/art.js'
+import { DROP } from '../game/rules.js'
 
 const rate = 44100
 const tau = Math.PI * 2
@@ -130,9 +131,24 @@ function render(name) {
   return buf.map((sample, i) => sample * peak / max * Math.min(1, (buf.length - i) / 441))
 }
 
+// The opening crack and breath always play together. Bake in their relative
+// timing before encoding so a cold media service cannot collapse the gap.
+// Keep the breath on its own as well for the second-act wake-up.
+const pcm = new Map(sounds.map(id => [id, render(id)]))
+const onset = Math.round(rate * DROP / 1000)
+const ice = pcm.get('crack'), breath = pcm.get('gasp')
+if (onset + breath.length > ice.length) throw Error('Breath outlasts the opening')
+for (let i=0; i<breath.length; i++) ice[onset+i] += breath[i]
+if (ice.some(v => !Number.isFinite(v) || Math.abs(v) >= 1)) throw Error('Opening mix clips')
+// Keep the complete breath, then fade the quiet ice tail over 15 ms.
+const tail = onset + breath.length, fade = Math.round(.015 * rate)
+if (ice.subarray(tail + fade).some(v => Math.abs(v) > .002)) throw Error('Unexpected ice tail')
+for (let i=0; i<fade && tail+i<ice.length; i++) ice[tail+i] *= 1 - (i+1)/fade
+pcm.set('crack',ice.slice(0,tail+fade))
+
 mkdirSync('foley', {recursive: true})
 for (const name of sounds) {
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', '44100', '-ac', '1', '-i', 'pipe:0', '-map_metadata', '-1', '-c:a',
-    'libmp3lame', '-b:a', '80k', 'foley/' + name + '.mp3'], { input: Buffer.from(render(name).buffer) })
+    'libmp3lame', '-b:a', '80k', 'foley/' + name + '.mp3'], { input: Buffer.from(pcm.get(name).buffer) })
 }
