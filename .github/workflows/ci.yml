@@ -28,6 +28,7 @@ jobs:
         run: |
           npm run play
           CHROMIUM="$(command -v google-chrome)" node tools/smoke.mjs
+          CHROMIUM="$(command -v google-chrome)" SAMPLES=2 node tools/load.mjs > out/local-sample.json
           CHROMIUM="$(command -v google-chrome)" node tools/journeys.mjs
           CHROMIUM="$(command -v google-chrome)" node tools/study.mjs
       - name: Attach just the offline player and its visible outcomes

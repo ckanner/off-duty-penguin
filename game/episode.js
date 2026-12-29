@@ -1,4 +1,4 @@
-import { newRound, frameClock, advance, commit, canChoose } from './rules.js'
+import { newRound, frameClock, advance, commit, canChoose, landingSound, DROP, POSE } from './rules.js'
 import { layout, target } from './layout.js'
 import { makeScene } from './scene.js'
 import { singleTap } from './tap.js'
@@ -26,13 +26,17 @@ const packagedClips = {
 }
 function soundBank(create) {
   const bank = {}
-  for (const id of sounds) {
-    try { bank[id] = create(id) }
-    catch (error) { console.warn('Cannot load sound', id, error) }
+  function get(id) {
+    if (!(id in bank)) {
+      try { bank[id] = create(id) }
+      catch (error) { bank[id] = null; console.warn('Cannot load sound', id, error) }
+    }
+    return bank[id]
   }
   return {
+    prime: get,
     play(id) {
-      const sound = bank[id]
+      const sound = get(id)
       if (!sound) return
       try {
         sound.currentTime = 0
@@ -86,10 +90,18 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   function frame(now) {
     frameId = null
     if (!visible || !drawn || disposed) return
+    const before = round.age
     const sound = advance(round, clock.sample(now))
     if (sound) audio.play(sound)
     repaint()
     schedule()
+    // The outcome is already locked. Only prepare sounds that can be used.
+    if (round.aiming || disposed || !visible) return
+    if (before < DROP && round.age >= DROP) audio.prime(landingSound(round.caught.result))
+    if (before < POSE && round.age >= POSE) {
+      audio.prime('click')
+      if (round.act === 1) audio.prime('swish')
+    }
   }
   function suspend() {
     tap.reset()
@@ -164,6 +176,9 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     render = makeScene(ctx, images)
     audio = soundBank(clip)
     refresh()
+    // The opening has one possible gesture. Other clips can wait until
+    // their branch is known. A tap during Ready can still get its clip.
+    if (!disposed) audio.prime('crack')
   })
 
   function destroy() {

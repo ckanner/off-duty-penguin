@@ -48,16 +48,19 @@ export function commit(s, action) {
   return null
 }
 
+export function landingSound(outcome) {
+  if (outcome === 'sleep') return 'duvet'
+  if (outcome === 'voice') return 'pop'
+  return outcome === 'home' ? 'bounce' : 'thud'
+}
+
 export function advance(s, elapsed) {
   if (!(elapsed > 0 && Number.isFinite(elapsed))) return null
   const previous = s.age
   s.age += elapsed
   if (s.aiming) s.x = offsetAt(s.act, s.age)
   else if (previous < LAND && s.age >= LAND) {
-    const outcome = s.caught.result
-    if (outcome === 'sleep') return 'duvet'
-    if (outcome === 'voice') return 'pop'
-    return outcome === 'home' ? 'bounce' : 'thud'
+    return landingSound(s.caught.result)
   }
   return null
 }

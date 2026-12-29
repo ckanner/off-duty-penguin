@@ -21,10 +21,13 @@ test('twelve shipping assets fit the episode budget and are decodable images or 
   t.after(() => rm(dir, {recursive: true, force: true}))
   const { files, total } = await exportMedia(dir)
   assert.equal(new Set(files).size, 12)
-  assert.ok(total < 1_600_000, 'Revisit the artwork budget: ' + total)
+  assert.ok(total < 1_020_000, 'Revisit the artwork budget: ' + total)
+  let pixels=0
   for (const [id, [w, h]] of Object.entries(sheets)) {
     const file = sharp(join(dir, asset(id)))
     const {width, height, format, hasAlpha} = await file.metadata()
+    pixels+=width*height
+    assert.equal(width,{room:941,characters:940,ice:668,props:872,words:872}[id])
     assert.equal(format, id === 'room' ? 'jpeg' : 'png')
     assert.equal(hasAlpha, id !== 'room')
     assert.ok(Math.abs(height - width * h / w) < .6)
@@ -44,6 +47,7 @@ test('twelve shipping assets fit the episode budget and are decodable images or 
     const {channels} = await file.stats()
     assert.ok(channels[0].stdev > 10)
   }
+  assert.ok(4*pixels<=22*1024*1024,'Decoded texture estimate')
   const unique = new Set()
   for (const id of sounds) {
     const bytes = await readFile(join(dir, asset(id)))
