@@ -25,7 +25,10 @@
 | S1.2 | [#60 连播](https://github.com/ckanner/off-duty-penguin/issues/60) | 53 | 明确开启、手动决定、停播与后台恢复 |
 | [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#63 周一来信](https://github.com/ckanner/off-duty-penguin/issues/63) | 与 52 的用例设计并行 | [片尾信](letters.md)、提示重演、分镜台与正片对照 |
 | S1.3 | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 60、63 后 | 官方 CLI 双档、长短路线、片尾、再演 |
-| S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52 | 加载对照、审片、重新下载试玩、设备待测项 |
+| S1.3 | [#66 字图](https://github.com/ckanner/off-duty-penguin/issues/66) | 52 后追加 | [保留原尺寸并压缩调色表](../design/season/lettering.md)，重验整包 |
+| S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52、66 | 加载对照、审片、重新下载试玩、设备待测项 |
+
+**取证与优化**　[同包验收 #65](https://github.com/ckanner/off-duty-penguin/pull/65) 走通 428 次触摸。17 组首轮缺 3 个首集交叉组合，在同一 ZIP 上另补 2 组。19 份双密度记录、466 张对照、独立详情启动通过。在初次验收后测了两个版本的加载。针对文件体积继续做字图优化，正式取证须对新包重跑。
 
 任务链接显示即时进度。以下「短剧」记录只覆盖第一集。M5 仍单列手机、投稿和玩家回访。
 
