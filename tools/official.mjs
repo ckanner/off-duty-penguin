@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
+import { verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const cli = 'douyin-interact-bridge-cli'
 const skill = process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
@@ -72,13 +73,21 @@ async function candidate() {
   // All-Feed plans skip page navigation; test the direct host fallback separately.
   const captured = await run('capture','python3',['-B',wrapper,'capture',zip,'--actions',plan,
     '--out',join(root,'evidence')],join(root,'capture-result'))
-  if (captured.sha256 !== digest || Object.values(captured.checks).some(status=>status!==0)) {
-    throw Error('Capture does not match this ZIP or has failed commands')
-  }
-  await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
+  const android = await run('Android scan','python3',['-B',join(skill,'scripts','check-canvas2d.py'),
+    zip,'--target','android-detail-41.5.0-sample'],join(root,'android'))
+  const json = async path => JSON.parse(await readFile(path,'utf8'))
+  const evidence = name => join(root,'evidence',name)
+  const zipCheck = await json(evidence('check-zip.json'))
+  const canvas = await json(evidence('static-zip.json'))
+  verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured})
+  const feed = verifyPreview(await json(evidence('actions-1.json')),
+    await readFile(evidence('actions-1.log'),'utf8'),version.version,await json(plan))
+  const cold = await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
     '--scene','detail','--evidence',join(root,'direct'),'--json'],join(root,'direct-result'))
+  const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),version.version)
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
-  console.log('CLI commands completed. Review the reports, actual touch paths, Ready, screenshots and both devices.')
+  await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct},null,2)+'\n')
+  console.log('Feed taps and direct startup verified. Review actual screenshots, timing and device behavior.')
 }
 
 candidate().catch(error => {
