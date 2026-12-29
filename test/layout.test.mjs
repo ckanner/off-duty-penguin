@@ -48,6 +48,30 @@ test('snapshot beats fallback, obstruction is local to its row and never mirrors
   assert.equal(button(2, v.first[1].right), null)
 })
 
+test('640 combinations of notch, author area and controls keep the pose above its CTA', () => {
+  let checked = 0
+  for (const [w,h] of [[320,568],[360,640],[375,667],[390,844],[393,852],[430,932],[412,915],[414,760]]) {
+    for (const top of [28,65,90,110]) for (const right of [44,56,72,84]) {
+      for (const bottom of [98,140,160,190,210]) {
+        const id = [w,h,top,right,bottom].join('/')
+        const v = layout(w,h,{
+          safeArea:{top,left:14,bottom:h-bottom,right:w-8},
+          avoidAreas:[{left:w-right,top:h*.29,right:w,bottom:h-98}]
+        })
+        const pose = v.pose
+        assert.ok(!v.collided,id)
+        assert.ok(pose.origin+994*pose.scale <= v.line.y-46-9.9,id+' pose overlaps button')
+        assert.ok(pose.origin+504*pose.scale >= v.ending.y+63+8.9,id+' overlaps heading')
+        assert.ok(v.origin+1068*v.scale <= v.safe.bottom,id+' feet')
+        assert.ok(v.origin+443*v.scale >= v.heading.y+63,id+' ice')
+        assert.ok(v.line.y+46 <= v.safe.bottom,id+' button')
+        checked++
+      }
+    }
+  }
+  assert.equal(checked,640)
+})
+
 test('a blocked axis moves vertically first and never shrinks below the minimum', () => {
   const v = layout(720,1560,null)
   v.blocks = [{left:345,top:1060,right:375,bottom:1140}]

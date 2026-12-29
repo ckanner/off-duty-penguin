@@ -91,8 +91,18 @@ export function layout(width, height, snapshot) {
     Math.max(.01, (line.y - 54 - top)/510))
   const origin = stage.y - 757 * scale
   const ending = band(view, heading.y+41*scale, 126, 432, 328, .08*h, origin+505*scale-63)
-  const collided = heading.collided || ending.collided || line.collided || stage.collided || scale < .59
-  return { ...view, heading, ending, line, first, solo, stage, scale, origin, collided }
+  // The wider pose includes the rotated penguin on the floor. Keep its
+  // entire vertical extent between the result text and the first hot pixel.
+  const upper = Math.max(ending.y+63+9, stage.y-stageHeight/2)
+  const lower = Math.min(line.y-46-10, stage.y+stageHeight/2)
+  const poseScale = Math.max(0, Math.min(scale, (lower-upper)/(994-504)))
+  const pose = {
+    scale: poseScale,
+    origin: clamp(stage.y-757*poseScale, upper-504*poseScale, lower-994*poseScale)
+  }
+  const collided = heading.collided || ending.collided || line.collided || stage.collided ||
+    scale < .59 || poseScale < .5
+  return { ...view, heading, ending, line, first, solo, stage, scale, origin, pose, collided }
 }
 
 export function target(view, round, available, p) {

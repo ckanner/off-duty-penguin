@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { strict as assert } from 'node:assert'
 import { sounds } from '../game/art.js'
+import { verifyArt } from './art-regression.mjs'
 
 const player = pathToFileURL(resolve('out/play.html')).href
 const dir = 'out/paths'
@@ -165,3 +166,4 @@ try {
   await play(390,2)
   assert.deepEqual(issues,[])
 } finally { await browser.close() }
+await verifyArt(dir)
