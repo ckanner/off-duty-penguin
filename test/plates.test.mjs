@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtemp,rm} from 'node:fs/promises'
+import {mkdtemp,rm,stat} from 'node:fs/promises'
 import {join,basename} from 'node:path'
 import {tmpdir} from 'node:os'
 import sharp from 'sharp'
@@ -16,7 +16,11 @@ test('the five cold assets stay separate from the seven screened plates',async()
   try {
     const {files,total}=await exportPlates(root)
     assert.equal(files.length,7)
-    assert.ok(total<1120000,String(total))
+    assert.ok(total<1000000,String(total))
+    const lettering=files.filter(f=>['premiere.png','tickets.png'].includes(basename(f)))
+    assert.equal(lettering.length,2)
+    const sizes=await Promise.all(lettering.map(file=>stat(file)))
+    assert.ok(sizes[0].size+sizes[1].size<400000,'Check the palette and antialiasing of the type')
     for (const [key,[w,h]] of Object.entries(seriesSheets)){
       assert.ok(!sheets[key])
       const file=join(root,scenery(key))
