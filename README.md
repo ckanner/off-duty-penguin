@@ -5,7 +5,10 @@
 **一局有结局，第二幕自己选。** 看完第一幕可以重来，也可以接被子。工作调了个方向，这次是老板的 59 秒语音。
 
 - [首集方案与四轮稿取舍](docs/episode.md)
+- [美术与交互规格](docs/design.md) · [设计稿源文件](design/index.html)
 - [排期、验收与进度](docs/progress.md)
 - [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [任务](https://github.com/ckanner/off-duty-penguin/issues) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
 
 面向抖音小站竖屏推荐流。账号授权、同包真机、平台投稿和真实玩家观察单独记录。仓库内不保存账号、预览二维码或用户标识。
+
+![两幕的首屏、开冰和五个结果](docs/artboards.png)

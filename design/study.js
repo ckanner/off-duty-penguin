@@ -1,0 +1,156 @@
+// Design-only artboards. These are fixed compositions, no game rule or SDK dependency.
+const ids = ['first','home','both','bag','second','sleep','voice']
+const boards = ['first','crack','home','both','bag','second','sleep','voice']
+const art = {}
+const cuts={
+ tired:['characters',73,15,502,562], happy:['characters',642,18,576,557],
+ shock:['characters',53,627,543,580], sleep:['characters',695,641,500,577],
+ sofa:['props',22,164,601,370], bag:['props',720,67,437,475],
+ quilt:['props',4,712,615,472], voice:['props',634,770,602,351],
+ ice:['ice',16,54,1478,936]
+}
+function board(el,key,mask=false,offset=0){
+ const c=el.getContext('2d')
+ const aim=key==='first'||key==='second'||key==='crack'
+ const second=key==='second',end2=key==='sleep'||key==='voice'
+ const sprite=(what,x,y,w,r=0)=>{
+   const [src,l,t,a,b]=cuts[what],h=w*b/a
+   c.save();c.translate(x,y);c.rotate(r)
+   c.drawImage(art[src],l,t,a,b,-w/2,-h/2,w,h);c.restore()
+ }
+ const oval=(x,y,w,h,color)=>{
+  c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ const star=(x,y,s,color='#ffe598')=>{
+  c.beginPath()
+  for(let j=0;j<8;j++){
+    const z=j*Math.PI/4,l=j%2?s*.23:s
+    c.lineTo(x+Math.cos(z)*l*.86,y+Math.sin(z)*l)
+  }
+  c.closePath();c.fillStyle=color;c.fill()
+ }
+ const bubble=(x,y,w)=>{
+  sprite('voice',x,y,w)
+  c.drawImage(art.words,436,1872,436,108,x-.16*w,y-w*.17,w*.67,w*.17)
+  ;[.07,.15,.225,.12,.18,.08].forEach((h,i)=>{
+    c.fillStyle='#0c6049';c.fillRect(x+(-.34+.042*i)*w,y-w*.076-h*w/2,w*.024,w*h)
+  })
+ }
+ const fill=(x,y,w,h,r,color)=>{
+  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill()
+ }
+ const couch=(x,y,w)=>{
+   oval(x,y+w*.277,w*.51,w*.076,'#200f0a44');oval(x,y+w*.28,w*.419,w*.045,'#27100655')
+   sprite('sofa',x,y,w)
+ }
+ function button(x,y,w,k){
+   fill(x-w/2,y-41,w,88,44,k?'#a9481d':'#081d24')
+   fill(x-w/2,y-46,w,86,43,k?'#ffe2ac':'#97b8bc')
+   fill(x-w/2,y-42,w,82,41,k?'#ffbc68':'#174452')
+   c.drawImage(art.words,k%2*436,1764+(k>1?108:0),436,108,x-109,y-27,218,54)
+ }
+ c.save();c.scale(el.width/720,el.height/1560)
+ if(aim)c.drawImage(art.room,0,0,720,1560)
+ else c.drawImage(art.room,-177,-758,1074,2320)
+ const shade=c.createLinearGradient(0,850,0,1480)
+ shade.addColorStop(0,'#061e2600');shade.addColorStop(1,'#04131cc7')
+ c.fillStyle=shade;c.fillRect(0,850,720,710)
+ const title=ids.indexOf(key==='crack'?'first':key)
+ c.drawImage(art.words,0,252*title,872,252,144,aim?262:303,432,125)
+ if(aim){
+   const sx=360+(second?44:-40)+offset
+   couch(sx,1001,219)
+   if(second){
+    sprite('tired',sx,950,141)
+    bubble(269,579,170);sprite('quilt',458,577,176,-.08)
+    star(392,470,15);star(524,655,10)
+   }else{
+    const split=key==='crack'?1:0
+    if(!split){
+      fill(171,460,379,239,51,'#6fceff42')
+      for(let b=0;b<32;b++)oval(205+(b*33)%316,495+(b*23)%170,b%4+1,b%4+1,'#bcedfc44')
+    }
+    sprite(split?'shock':'tired',304,575+split*136,190,split?-.09:0)
+    sprite('bag',459,620+split*136,111,split?.13:0)
+    if(!split){
+     const tint=c.createLinearGradient(270,462,500,677)
+     for(const [stop,tone] of [[0,'#ade9ff30'],[.26,'#ffffff06'],[.27,'#bcf9ff30'],[.39,'#ffffff0d'],[.68,'#defeff00'],[1,'#b2eafe44']])tint.addColorStop(stop,tone)
+     fill(170,454,380,243,56,tint)
+     sprite('ice',360,578,424)
+    }else for(let j=0;j<35;j++){
+     const u=j*2.4
+     c.save();c.translate(360+Math.sin(u)*(90+j%7*22),573+Math.cos(u)*(55+j%9*17));c.rotate(j)
+     c.beginPath();c.moveTo(0,-10);c.lineTo(7,-3);c.lineTo(-3,14+j%7);c.lineTo(-6,1)
+     c.closePath();c.fillStyle=j%2?'#95dffcaa':'#d9fbffcf';c.fill();c.restore()
+    }
+    star(181,509,17,'#d6f9ff');star(541,623,14,'#fff9d7')
+   }
+   if(key!=='crack'){
+    const guide=second?458:304
+    for(let j=0;j<3;j++)oval(guide,744+j*22,3,3,'#fff1caa0')
+    c.beginPath();c.moveTo(guide-12,803);c.lineTo(guide,814);c.lineTo(guide+12,803);c.strokeStyle='#ffce75';c.lineWidth=6;c.lineJoin='round';c.stroke()
+   }
+ }else{
+   const x=key==='bag'?440:360
+   couch(x,824,key==='bag'?259:372)
+   if(key==='bag'){
+    sprite('bag',433,756,157,-.025);oval(260,938,113,19,'#3c15155e')
+    sprite('shock',264,868,195,-1.29)
+   }else if(key==='both'){
+    sprite('tired',288,751,215,-.13);sprite('bag',454,791,139,.1)
+   }else if(key==='home'){
+    sprite('happy',360,707,299)
+    star(200,612,23);star(530,651,15);star(480,556,11)
+   }else if(key==='sleep'){
+    sprite('sleep',360,726,264,.04);sprite('quilt',360,841,289)
+    star(222,574,21);star(493,521,13);star(466,546,8)
+   }else{
+    sprite('shock',360,730,263,-.04);bubble(366,849,292)
+   }
+   if(end2)button(360,1092,288,2)
+   else{button(242,1092,176,0);button(466,1092,210,1)}
+ }
+ if(mask){
+  c.fillStyle='#000a13a1'
+  for(const p of [[0,0,720,234],[0,1170,720,390],[0,234,144,936],[576,234,144,936]])c.fillRect(...p)
+  c.strokeStyle='#ffe999';c.lineWidth=2;c.setLineDash([12,8]);c.strokeRect(144,234,432,936)
+ }
+ c.restore()
+}
+const stage=document.querySelector('#stage')
+let screen='first'
+const info={
+ first:'第一幕　·　沙发滑到左侧，才会只接到企鹅。点画面演示开冰，或直接选其他结局。',
+ crack:'松手后　·　锁住刚才看见的落点。这里只展示拆开的中间帧，点击再往下看。',
+ home:'接对了　·　保留完整结果。点重来，或自愿挑战被子。',
+ both:'刚好压线　·　公文包挤上来。第一幕失手也能选下一幕。',
+ bag:'过早或过晚　·　工作上座，企鹅滚到地毯。让用户一眼看懂失误。',
+ second:'第二幕　·　企鹅坐好，换边接被子。点画面演示结局。',
+ sleep:'接对了　·　被子有重量，落下时遮住领带，露出表情。点按钮回到第一幕。',
+ voice:'失手了　·　把语音当被子，静音也看得出笑点。点按钮重新开局。'
+}
+function show(key){
+ screen=key
+ board(stage,key,document.querySelector('#mask').checked)
+ document.querySelector('#note').textContent=info[key]
+ document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
+ document.querySelector('#num').textContent='0'+(boards.indexOf(key)+1)+' / 08'
+ document.querySelector('#walk').hidden=!(key==='first'||key==='second'||key==='crack')
+ document.querySelector('#repeat').hidden=!['home','both','bag'].includes(key)
+ document.querySelector('#bonus').hidden=document.querySelector('#repeat').hidden
+ document.querySelector('#finish').hidden=!['sleep','voice'].includes(key)
+}
+window.ready=Promise.all(['characters','props','room','ice','words'].map(async k=>{
+ const image=new Image()
+ image.src=(k==='words'?'':'raw/')+k+'.png'
+ await image.decode()
+ art[k]=image
+})).then(()=>{
+ document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>show(b.dataset.key))
+ document.querySelector('#mask').oninput=()=>show(screen)
+ document.querySelector('#walk').onclick=()=>show(screen==='first'?'crack':screen==='second'?'sleep':'home')
+ document.querySelector('#repeat').onclick=document.querySelector('#finish').onclick=()=>show('first')
+ document.querySelector('#bonus').onclick=()=>show('second')
+ show(boards.includes(location.hash.slice(1))?location.hash.slice(1):'first')
+ return true
+})

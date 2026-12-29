@@ -1,0 +1,49 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { createHash } from 'node:crypto'
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined})
+const url=pathToFileURL(resolve('design/index.html')).href
+try {
+  for (const [width,height] of [[1280,900],[390,844],[320,640]]) {
+    const p=await browser.newPage({viewport:{width,height},hasTouch:true,deviceScaleFactor:width===390?2:1})
+    const issues=[]
+    p.on('request',r=>{if(!r.url().startsWith('file:'))issues.push(r.url())})
+    p.on('pageerror',e=>issues.push(String(e)))
+    p.setDefaultTimeout(5000)
+    await p.goto(url)
+    assert.equal(await p.evaluate(()=>window.ready),true)
+    const current=async(k)=>{
+      assert.equal(await p.locator('nav [aria-pressed=true]').getAttribute('data-key'),k)
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    }
+    const seen = new Set()
+    for(const key of ['first','crack','home','both','bag','second','sleep','voice']){
+      await p.locator('[data-key='+key+']').tap()
+      await current(key)
+      const shot=await p.locator('#stage').screenshot()
+      assert.ok(shot.length>12000)
+      seen.add(createHash('sha256').update(shot).digest('hex'))
+    }
+    assert.equal(seen.size,8)
+    for(const key of ['home','both','bag']){
+      await p.locator('[data-key='+key+']').tap()
+      await p.locator('#repeat').tap()
+      await current('first')
+      await p.locator('[data-key='+key+']').tap()
+      await p.locator('#bonus').tap()
+      await current('second')
+    }
+    await p.locator('#walk').tap();await current('sleep')
+    await p.locator('#finish').tap();await current('first')
+    await p.locator('#mask').check()
+    await p.locator('#walk').tap();await current('crack')
+    await p.locator('#walk').tap();await current('home')
+    await p.locator('[data-key=voice]').tap()
+    await p.locator('#finish').tap();await current('first')
+    assert.deepEqual(issues,[])
+    console.log(width,height,'eight frames, all follow-up paths and reference overlay OK')
+    await p.close()
+  }
+}finally{await browser.close()}
