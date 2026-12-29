@@ -26,9 +26,18 @@
 | [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#63 周一来信](https://github.com/ckanner/off-duty-penguin/issues/63) | 与 52 的用例设计并行 | [片尾信](letters.md)、提示重演、分镜台与正片对照 |
 | S1.3 | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 60、63 后 | 官方 CLI 双档、长短路线、片尾、再演 |
 | S1.3 | [#66 字图](https://github.com/ckanner/off-duty-penguin/issues/66) | 52 后追加 | [保留原尺寸并压缩调色表](../design/season/lettering.md)，重验整包 |
-| S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52、66 | 加载对照、审片、重新下载试玩、设备待测项 |
+| S1.3 | [#68 短屏来信](https://github.com/ckanner/off-duty-penguin/issues/68) | 66 后走读追加 | 署名可读性、四档竖屏实玩、同包复测 |
+| S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52、66、68 | 加载对照、审片、重新下载试玩、设备待测项 |
 
-**取证与优化**　[同包验收 #65](https://github.com/ckanner/off-duty-penguin/pull/65) 走通 428 次触摸。17 组首轮缺 3 个首集交叉组合，在同一 ZIP 上另补 2 组。19 份双密度记录、466 张对照、独立详情启动通过。在初次验收后测了两个版本的加载。针对文件体积继续做字图优化，正式取证须对新包重跑。
+**取证与优化**　[同包验收 #65](https://github.com/ckanner/off-duty-penguin/pull/65) 走通 428 次触摸。17 组首轮缺 3 个首集交叉组合，在同一 ZIP 上另补 2 组。19 份双密度记录、466 张对照、独立详情启动通过。在初次验收后测了两个版本的加载。这份记录和样本保留作首剪基线。
+
+**首轮压缩**　[字图 #67](https://github.com/ckanner/off-duty-penguin/pull/67) 在原像素尺寸下去掉 133,892 字节。整包重验，首轮两档都缺「一起落座再接被子」，同包补一组后共 404 次触摸、440 张画面对照、18 组官方校验和一次独立详情启动。给猫让座前有两种主持人，给对照工具补了小困主持的参考图。另在隔离副本改动七处文件，验收脚本逐一拒绝，恢复后重过。
+
+**片尾署名**　[短屏来信 #69](https://github.com/ckanner/off-duty-penguin/pull/69) 修复窄屏下署名过小。旧稿在 320 × 568 上「公文包」三个字只剩 17 个较深的像素。保留[三版对照](letters.md)，在 4 种竖屏逐封实测。以修订后的文件重新打包，不挪用上一份包的触摸记录。
+
+**定稿结果**　首轮两档各缺首集两种组合。同包分四组补齐，保留前面各组。单独核对两位主持人和两次不同的翻案，21 组共 476 次触摸、518 张对照。详情只测独立启动。在隔离副本破坏七个文件逐次复核，恢复后通过。
+
+**交付复核**　[整季记录](season-build.md)给出离线试玩和官方包的唯一指纹，列出加载批次、分支、失败与复验。保留首集参照。七集实玩、三段有声剪辑、六张合影和七封来信可以分开看。点击任务 [#54](https://github.com/ckanner/off-duty-penguin/issues/54) 查看下载件复查和最终合并结果。
 
 任务链接显示即时进度。以下「短剧」记录只覆盖第一集。M5 仍单列手机、投稿和玩家回访。
 

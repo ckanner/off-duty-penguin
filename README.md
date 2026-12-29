@@ -1,37 +1,39 @@
 # 接住我，别接活
 
-**第一季《谁回了「收到」》**　[互动分镜台](design/season/index.html) · [七集导演稿](docs/season.md) · [28 个镜头](docs/season-boards.jpg) · [进度](docs/progress.md)
+**第一季《谁回了「收到」》**　[看分镜](docs/season-boards.jpg) · [七集导演稿](docs/season.md) · [制作进度](docs/progress.md) · [本机验收](docs/season-build.md)
 
-**目前可玩的第一集《沙发只有一张》**
+每周五晚上七点，小困准时下班。周六早上七点，他也准时开会。
 
-一只刚下班的企鹅和公文包冻在一起。沙发滑到企鹅下面时点一下。接偏了，包睡沙发，自己睡地毯。
+这周，白总发来一条 59 秒的语音。今晚谁回「收到」，明早谁主讲。小困管住了自己的翅膀，没管住猫。
 
-**先玩一局**　已有离线版就双击 `out/play.html`。从源码开始，用 Node.js 24 运行 `npm ci --ignore-scripts` 和 `npm run play`。桌面用鼠标左键，手机用一根手指。
+## 先演一遍
 
-1. 看沙发滑到左边企鹅正下方，在冰块上轻点一下，马上松手。沙发停在哪儿，决定它能接住谁。
-2. 约一秒半后，点「重来」再试。想看下一幕就点右边的「接被子」。
-3. 这一回等沙发移到右边被子下再点，避开左侧的语音。「再玩一局」会回到第一幕。
+有试玩文件，直接用浏览器打开 `play.html`。从 GitHub 获取时，在 [Verify](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml) 里选主分支最近一次成功运行，下载 `off-duty-local` 开头的附件，解压后打开。已登录 GitHub 的账号在附件保留期内可以下载。
 
-**找齐五个结局**　第一幕试试让沙发偏左、刚过中线一点、明显偏右。第二幕分别试左和右。不用拖动沙发，点不同位置也不会改变方向。
+从源码试玩，装好 Node.js 24 后，在仓库根目录运行以下两条命令，再双击 `out/play.html`。普通离线试玩不需要抖音账号。
 
-**三条衔接**　第一幕的三个结果分别带出一条语音前情。第二幕都能接住被子或语音。`npm run study` 生成仅第二幕入口文案不同的两份离线对照。发行版显示「接被子」。
+```sh
+npm ci --ignore-scripts
+npm run play
+```
 
-**本机验收**　[短剧版](docs/comedy-build.md)已完成本机同包复核。官方模拟器 284 次点按，两档各走完六条路线。另用鼠标和触屏在独立版实时操作。见[交付进度](docs/progress.md)。首次从公开仓库检出请先看[本地验收与打包](docs/verification.md)，仓库不包含官方 SDK、登录状态或已核 ZIP。新版尚未上传、在手机端验收或投稿。
+1. 等沙发滑到左边企鹅下方，轻点冰块，马上松手。接歪了也能继续。点右边的「接被子」，这次等沙发到右边再点。点「追下集」。
+2. 看清奶茶在哪边，等坐垫对齐点一下。留意谁戴上了主持牌。第一次建议选「查爪印」，夜里还有两场戏。「睡到早会」可以从第二集直达第五集。
+3. 两个按钮就选一个。碰到闹钟或印章，等它挪到目标上方再点。想省掉翻页，从第二集起可以打开「连播」。关键选择始终由你操作。
+4. 天台合影里点「拆信」。只想换个片尾，选「改结局」从第六集重盖。想改更早的事，按信里的提示回到对应一集。点「从头追」从冰面开始。
+5. 走到第二集后中途关掉，下次打开时可在冰面点「续看」。继续之前也能从头玩。离线存档只在同一浏览器能读到原文件存储时可用，详见[续看规则](docs/bookmark.md)。
 
-可点击的八张分镜稿可直接打开 `design/index.html`。小站项目入口位于 [game](game)。
+鼠标左键或一根手指都行。时机决定落点，不用拖沙发。每集有自己的结果。七集合在一条竖屏里，最后有六种收尾、七封[周一来信](docs/letters.md)。声音用 19 条短拟音做动作反馈，静音时看表情和字幕就能玩。
 
-**一局有结局，第二幕自己选。** 看完第一幕可以重来，也可以接被子。工作调了个方向，这次是老板的 59 秒语音。
+想先看片，打开本机的 `out/acceptance/index.html`。从源码生成需要 Chromium 和 FFmpeg，运行 `npm run theater`。再执行 `npm run kit` 可导出整季离线审片包。完整解压后打开最外层的 `index.html`，三段样片、试玩和两套分镜都可以离线看。首次试玩建议直接从冰面开始。
 
-- [首集导演稿与拟音](docs/directing.md) · [五组表演稿](docs/beats.jpg) · [35 张动作定帧](docs/acting-contact.jpg)
-- [短剧版加载、动作和声音实测](docs/comedy-build.md) · [测量方法](docs/measurement.md)
-- [上一版的本机验收](docs/accepted-build.md) · [三条前情对照图](docs/storyboards.jpg)
-- [首集方案与四轮稿取舍](docs/episode.md)
-- [美术与交互规格](docs/design.md) · [设计稿源文件](design/index.html)
-- [排期、验收与进度](docs/progress.md)
-- [离线验收与小站装配](docs/verification.md) · [GitHub CI 和试玩包](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml)
-- [发行清单与封面](docs/launch.md) · [首玩观察和运营](docs/operations.md)
-- [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [任务](https://github.com/ckanner/off-duty-penguin/issues) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
+![第一季分镜](docs/season-boards.jpg)
 
-面向抖音小站竖屏推荐流。账号授权、同包真机、平台投稿和真实玩家观察单独记录。仓库内不保存账号、预览二维码或用户标识。
+## 看设计与验收
 
-![两幕的首屏、开冰和五个结果](docs/artboards.png)
+- 本地直接打开 [互动分镜台](design/season/index.html)。另有[原画记录](design/season/art.md)、[中文排版](design/season/lettering.md)和[连播设计](docs/playback.md)。
+- [全季验收与实机边界](docs/season-build.md) · [离线回归和小站打包](docs/verification.md) · [测量方法](docs/measurement.md)
+- [发行清单与封面](docs/launch.md) · [首玩观察与追剧意愿](docs/operations.md) · [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
+- [首集取舍](docs/episode.md) · [首集分镜](design/index.html) · [首集导演稿](docs/directing.md) · [首集验收存档](docs/comedy-build.md)
+
+面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。**第一季尚未上传、真机验收或投稿。**
