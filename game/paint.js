@@ -31,6 +31,19 @@ export function painter(c, images) {
     }
   }
 
+  // Track the latch with both pupils as the penguin rolls onto its side.
+  // Use a light patch and the original painted pupils from the shocked face.
+  function track(width, squash, look) {
+    c.scale(width/543,width/543*squash)
+    c.translate(-271.5,-290)
+    for (const left of [true,false]) {
+      const old = left ? 228 : 341
+      const blank = left ? 198 : 371
+      part('characters',53+blank-12,627+204,24,24,old,216,24,24)
+      part('characters',53+old-12,627+204,24,24,old+(left ? 8 : 41)*look,216+7*look,24,24)
+    }
+  }
+
   function sprite(name, x, y, width, angle = 0, squash = 1, detail) {
     if (width <= .1) return
     const [sheet, l, t, w, h] = cuts[name]
@@ -39,6 +52,7 @@ export function painter(c, images) {
     if (angle) c.rotate(angle)
     part(sheet, l, t, w, h, 0, 0, width, width*h/w*squash)
     if (name === 'tired' && detail !== undefined) glance(width,squash,detail)
+    if (name === 'shock' && detail > 0) track(width,squash,detail)
     if (name === 'bag' && detail > 0) {
       const lift = width*.046*detail
       const latch = width*.01
@@ -53,7 +67,7 @@ export function painter(c, images) {
       c.fillStyle = '#0c6049'
       const bars = [.07,.15,.225,.12,.18,.08]
       for (let i = 0; i < bars.length; i++) {
-        const bh = bars[i]*width
+        const bh = (bars[i]+(detail || 0)*(i%2 ? .098 : -.041))*width
         c.fillRect((-.34+.042*i)*width, -.076*width-bh/2, .024*width, bh)
       }
     }
@@ -157,7 +171,39 @@ export function painter(c, images) {
     const row = replies.indexOf(origin)
     if (row >= 0) part('words',0,1980+row*96,576,96,269,714.5,236,39)
   }
-  function prism(float, flash, look) {
+  // Highlights radiate from the rim so the face and clasp stay legible.
+  function fissures(float) {
+    c.save()
+    c.translate(0,float)
+    c.beginPath()
+    c.moveTo(344,465)
+    c.lineTo(352,490)
+    c.lineTo(340,498)
+    c.lineTo(351,520)
+    c.moveTo(351,490)
+    c.lineTo(372,505)
+    c.lineTo(392,498)
+    c.moveTo(176,587)
+    c.lineTo(207,597)
+    c.lineTo(195,614)
+    c.lineTo(218,626)
+    c.moveTo(546,545)
+    c.lineTo(509,562)
+    c.lineTo(507,539)
+    c.lineTo(486,547)
+    c.moveTo(413,692)
+    c.lineTo(411,675)
+    c.lineTo(385,683)
+    c.lineTo(374,661)
+    c.lineWidth=5
+    c.strokeStyle='rgba(31,126,175,.45)'
+    c.stroke()
+    c.lineWidth=2.6
+    c.strokeStyle='#efffff'
+    c.stroke()
+    c.restore()
+  }
+  function prism(float, flash, look, pressure, glanceAtBag) {
     rounded(171, 460+float, 379, 239, 64, 'rgba(111,206,255,.26)')
     // One path for the suspended air bubbles. No per-bubble context saves.
     c.beginPath()
@@ -168,12 +214,18 @@ export function painter(c, images) {
     }
     c.fillStyle = 'rgba(188,237,252,.27)'
     c.fill()
-    sprite(flash ? 'shock' : 'tired', 304, 575+float, 190, 0, 1, look)
+    sprite(flash ? 'shock' : 'tired', 304, 575+float+2*pressure, 190,
+      flash ? 0 : .048*glanceAtBag, 1, flash ? undefined : look)
     sprite('bag', 459, 620+float, 111)
     c.drawImage(iceTint,170,454+float,380,243)
     sprite('ice',360,578+float,424)
+    if (pressure) {
+      star(198, 522+float, 21, '#f4ffff')
+      star(519, 622+float, 16, '#f4ffff')
+    }
     if (flash) {
       rounded(170,454+float,380,243,57,'rgba(221,252,255,.32)')
+      fissures(float)
       star(268, 472, 37, '#fffef0')
       star(507, 666, 31, '#fffef0')
     }
