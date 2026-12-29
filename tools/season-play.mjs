@@ -60,11 +60,11 @@ async function screen(width,height,dpr){
   const touch=(x,y)=>p.touchscreen.tap(Math.round(x*width),Math.round(y*height))
   const drop=()=>touch(.454,.41), a=()=>touch(.33,.70), b=()=>touch(.645,.70)
   const still=async()=>Buffer.from(await p.locator('canvas').evaluate(c=>c.toDataURL().split(',')[1]),'base64')
-  async function expect(key,exportAs=key,papers=[],labels=captions[key]||[],extra=[]){
+  async function expect(key,exportAs=key,papers=[],labels=captions[key]||[],extra=[],pressed=-1){
     const rows=[[key,360,324*view.h/1560,432,126]]
     for(const [i,label] of labels.entries()){
       const {left,right}=view.first[i]
-      rows.push([label,(left+right)/2,.7*view.h,right-left-20,54])
+      rows.push([label,(left+right)/2,.7*view.h+(pressed===i?4:0),right-left-20,54])
     }
     for(const [name,x,y,w,h] of papers){
       const {origin,scale}=view.pose
@@ -305,7 +305,17 @@ async function screen(width,height,dpr){
   await b()
   await run(2270)
   await expect('paw','countdown')
-  await run(2730)
+  // Hold "retry" across the original deadline. A long contact isn't a
+  // short tap. Leave the same complete reading interval after release.
+  await run(1860)
+  await p.mouse.move(Math.round(.33*width),Math.round(.7*height))
+  await p.mouse.down()
+  await run(3420)
+  await expect('paw',null,[],captions.paw,[],0)
+  await p.mouse.up()
+  await run(2630)
+  await expect('paw',null)
+  await run(640)
   await expect('clockAim','autoAlarm')
   await drop()
   await run(4880)

@@ -220,7 +220,77 @@ function actions(){
 }
 function store(){historyStack.push({i,result,path:path.slice(),envelope})}
 let auto=false,elapsed=0,frame=0,start=null
-function playing(){return auto&&i>=3&&i<=6&&result&&!still&&!document.hidden}
+// A and B are reused across scenes. A release belongs to its original
+// button and shot, even if a separate input navigates before the click.
+let shotId=0,pending=null,space=null,away=false
+const contacts=new Map()
+function playing(){
+ return auto&&i>=3&&i<=6&&result&&!still&&!document.hidden&&!away&&!contacts.size&&!space
+}
+function same(press,target){
+ return press&&press.shotId===shotId&&press.button===target.closest('button')
+}
+function over(button,e){
+ const r=button.getBoundingClientRect()
+ return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return
+ const button=e.target.closest('button')
+ pending=null
+ contacts.delete(e.pointerId)
+ if(button?.hasPointerCapture && button.setPointerCapture && e.isTrusted){
+  button.setPointerCapture(e.pointerId)
+ }
+ if(contacts.size)for(const id of contacts.keys())contacts.set(id,null)
+ contacts.set(e.pointerId,button&&e.isPrimary&&!contacts.size?{button,shotId}:null)
+ resetTimer()
+},true)
+document.addEventListener('pointermove',e=>{
+ const held=contacts.get(e.pointerId)
+ if(held&&!over(held.button,e))contacts.set(e.pointerId,null)
+},true)
+function release(e){
+ if(!contacts.has(e.pointerId))return
+ const held=contacts.get(e.pointerId)
+ contacts.delete(e.pointerId)
+ pending=e.type==='pointerup'&&same(held,e.target)&&over(held.button,e)?held:null
+ resetTimer()
+}
+document.addEventListener('pointerup',release,true)
+document.addEventListener('pointercancel',release,true)
+document.addEventListener('lostpointercapture',release,true)
+document.addEventListener('click',e=>{
+ // Keep native keyboard and assistive activations. A pointer activation
+ // also needs an uninterrupted press on this specific rendering.
+ if(!e.target.closest('button')||(!e.detail&&!e.pointerType))return
+ const allowed=same(pending,e.target)
+ pending=null
+ if(!allowed){e.preventDefault();e.stopImmediatePropagation()}
+},true)
+document.addEventListener('keydown',e=>{
+ const button=e.target.closest('button')
+ if(!button||![' ','Enter'].includes(e.key))return
+ if(e.repeat){e.preventDefault();return}
+ if(e.key===' '){
+  space={button,shotId}
+  resetTimer()
+ }
+},true)
+document.addEventListener('keyup',e=>{
+ if(e.key!==' ')return
+ if(!same(space,e.target)&&e.target.closest('button'))e.preventDefault()
+ space=null
+ resetTimer()
+},true)
+function interrupt(){
+ contacts.clear()
+ space=pending=null
+ resetTimer()
+}
+window.addEventListener('blur',()=>{away=true;interrupt()})
+window.addEventListener('focus',()=>{away=false;resetTimer()})
+document.addEventListener('visibilitychange',interrupt)
 function advance(time){
  frame=0
  if(!playing())return
@@ -236,8 +306,8 @@ function resetTimer(){
  if(playing())frame=requestAnimationFrame(advance)
 }
 $('run').onclick=()=>{auto=!auto;resetTimer();render(result,path)}
-document.addEventListener('visibilitychange',resetTimer)
 function open(n,h=[],k=null,letter=false){
+ shotId++
  envelope=letter
  if(n<2||n===7)auto=false
  i=n;path=h.slice(0,n);result=k
@@ -324,6 +394,7 @@ $('prev').onclick=()=>{const step=historyStack.pop();if(step)open(step.i,step.pa
 $('still').onclick=()=>{setStill(!still)}
 let still=false
 function setStill(v){
+ shotId++
  still=v
  resetTimer()
  $('a').hidden=$('b').hidden=still
