@@ -1,3 +1,5 @@
+> **历史记录**　下文的目录和状态对应三条前情版。当前工作站默认入口已转到[短剧版](comedy-build.md)。旧证据按旧 ZIP 指纹保留。
+
 # 接住我，别接活 · 三条前情版的本机验收
 
 2026 年 12 月 29 日。**可以在本机从推荐流直接玩到重开。** 同一份小站 ZIP 在两种屏幕密度下分别走完六条路线，另测详情入口冷启动。本文只记录本机验收。手机手势、双端表现和投稿见 [#8](https://github.com/ckanner/off-duty-penguin/issues/8)，玩家反应与回访见 [#9](https://github.com/ckanner/off-duty-penguin/issues/9)。首版的 44 步保留在[历史记录](first-build.md)，未合入本次统计。

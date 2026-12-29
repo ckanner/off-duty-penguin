@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
-import { describe, schedule, startup } from './sampling.mjs'
+import { describe, schedule, startup, localStages } from './sampling.mjs'
 
 process.umask(0o077)
 const paths=process.argv.slice(2).map(name=>resolve(name))
@@ -35,8 +35,9 @@ for(const {round,index} of order){
   const {env,times}=startup(JSON.parse(child.stdout),ids[index].sha256)
   if(!environment)environment=env
   assert.deepEqual(env,environment,'Do not combine different simulator environments')
-  rows.push({index,round,mode:'feed',times})
-  console.log(index,round,times.ready,times.card)
+  const stages=localStages(child.stderr,times)
+  rows.push({index,round,mode:'feed',times:{...times,...stages}})
+  console.log(index,round,times.ready,times.card,stages.localToCard)
 }
 assert.deepEqual(await Promise.all(paths.map(digest)),ids)
 const summary=describe(rows)
