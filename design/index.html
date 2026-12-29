@@ -3,6 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接住我，别接活 · 互动设计稿</title>
 <style>
+@font-face{font-family:Headline;src:url(fonts/heading.ttf)}
+@font-face{font-family:Body;src:url(fonts/body.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#06232b;color:#fff7e6;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
 main{display:grid;max-width:1030px;grid-template-columns: 1fr 1fr;gap:7%;margin:0 auto;align-items:center;padding:32px;min-height:100svh}
 aside{width:min(100%,calc(90svh * .46154));position:relative;overflow:hidden;justify-self:center;border-radius:22px;box-shadow:0 18px 80px #0005,0 0 0 1px #6aa7a33a}
@@ -18,20 +20,30 @@ nav button{background:#143840;border-radius:9px;min-height:48px;border:1px solid
 nav [aria-pressed=true]{color:#41210b;background:#ffc17b;font-weight:bold}
 label{display:block;color:#d6e2dd;cursor:pointer;font-size:15px}
 input{accent-color:#ffbe74}
+fieldset{border:0;padding:0;margin:12px 0}legend{font-size:13px;color:#9fe0d5}fieldset label{display:inline-block;background:#11323b;padding:4px 11px;border-radius:20px;margin:3px 3px 3px 0}
+fieldset label:has(input:checked){box-shadow:inset 0 0 0 1px #ffbf6c;color:#ffcc89}
 #note{margin-top:18px;padding-top:16px;border-top:1px solid #83b1b540;min-height:116px;color:#cbebe5}
 p:last-child{color:#9fbaba;font-size:14px}
 @media(max-width:710px){main{display:flex;flex-direction:column;padding:12px 18px 24px;gap:18px}aside{width:min(86vw,31svh);min-width:174px}section{width:100%}h1{margin:6px 0;font-size:30px}nav{grid-template-columns:repeat(4,1fr);margin:12px 0;gap:6px}nav button{font-size:14px;padding:0}#note{margin:10px 0;min-height:52px}}
+.larger{display:none}@media(max-width:710px){.larger{display:block;margin-bottom:6px}main:has(#large:checked) aside{width:100%;max-width:420px}}
 </style>
 <main>
 <aside><canvas id="stage" width="720" height="1560"></canvas>
 <button id="walk" aria-label="继续看分镜"></button><button id="repeat" aria-label="重来" hidden></button><button id="bonus" aria-label="接被子" hidden></button><button id="finish" aria-label="再玩一局" hidden></button>
 </aside>
 <section>
-<small>第一集　/　下班了　　 <b id="num">01 / 08</b></small>
+<small>下班以后　/　第一集　　 <b id="num">01 / 08</b></small>
 <h1>接住我，<b>别接活</b></h1>
 <nav aria-label="选择分镜"><button data-key="first">首屏</button><button data-key="crack">开冰</button><button data-key="home">独占</button><button data-key="both">挤一起</button><button data-key="bag">睡地毯</button><button data-key="second">接被子</button><button data-key="sleep">睡着了</button><button data-key="voice">接语音</button></nav>
+<fieldset id="origins" hidden><legend>上一幕谁坐上了沙发？</legend>
+<label><input name="origin" type="radio" value="home" checked>企鹅</label>
+<label><input name="origin" type="radio" value="both">挤一起</label>
+<label><input name="origin" type="radio" value="bag">包</label></fieldset>
+<label class="larger"><input id="large" type="checkbox"> 放大看分镜</label>
+<label><input id="alt" type="checkbox"> 对照稿　换成「躲开语音」</label>
 <label><input id="mask" type="checkbox"> 查看竖屏参考安全区</label>
 <p id="note" aria-live="polite"></p>
 <p>交互设计稿　·　点击画面、结果按钮或选择分镜看路径。定格稿用预设结果展示流程，实际游戏由松手时机决定。</p>
 </section></main>
+<script src="copy.js"></script><script src="typeset.js"></script>
 <script src="study.js"></script></html>

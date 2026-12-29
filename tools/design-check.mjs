@@ -27,6 +27,7 @@ try {
       seen.add(createHash('sha256').update(shot).digest('hex'))
     }
     assert.equal(seen.size,8)
+    const replies=new Set()
     for(const key of ['home','both','bag']){
       await p.locator('[data-key='+key+']').tap()
       await p.locator('#repeat').tap()
@@ -34,9 +35,31 @@ try {
       await p.locator('[data-key='+key+']').tap()
       await p.locator('#bonus').tap()
       await current('second')
+      assert.equal(await p.locator('[name=origin]:checked').getAttribute('value'),key)
+      replies.add(createHash('sha256').update(await p.locator('#stage').screenshot()).digest('hex'))
+    }
+    assert.equal(replies.size,3,'the three prior results must look different')
+    for (const value of ['home','both','bag']) {
+      await p.locator('[name=origin][value='+value+']').check()
+      const caption=await p.locator('#note').textContent()
+      assert.match(caption,new RegExp({home:'门锁了，群没退',both:'它说就两句',bag:'它还要开个会'}[value]))
     }
     await p.locator('#walk').tap();await current('sleep')
     await p.locator('#finish').tap();await current('first')
+    await p.locator('[data-key=home]').tap()
+    const original=await p.locator('#stage').screenshot()
+    await p.locator('#alt').check()
+    assert.equal(await p.locator('#bonus').getAttribute('aria-label'),'躲开语音')
+    assert.ok(!original.equals(await p.locator('#stage').screenshot()))
+    await p.locator('#alt').uncheck()
+    assert.ok(original.equals(await p.locator('#stage').screenshot()))
+    await p.locator('#repeat').tap()
+    if(width<710){
+      await p.locator('#large').check()
+      const box=await p.locator('#stage').boundingBox()
+      assert.ok(box.width>=width-36 && box.x>=0 && box.x+box.width<=width)
+      await p.locator('#large').uncheck()
+    }
     await p.locator('#mask').check()
     await p.locator('#walk').tap();await current('crack')
     await p.locator('#walk').tap();await current('home')
