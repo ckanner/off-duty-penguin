@@ -36,6 +36,8 @@ jobs:
           CHROMIUM="$(command -v google-chrome)" node tools/study.mjs
       - name: Check the choices, forms and six endings at two densities
         run: CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
+      - name: Verify letter signatures and all routes on short and tall screens
+        run: PORTRAIT_EDGES=1 CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
       - name: Reload the six chapter bookmarks
         run: CHROMIUM="$(command -v google-chrome)" node tools/season-resume.mjs
       - name: Attach just the offline player and its visible outcomes

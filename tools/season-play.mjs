@@ -20,7 +20,12 @@ for(const [keys,row] of [
   ['leave work rescue',['重盖','上天台']],['lost all carpet guest duty hired',['从头追','改结局']]
 ]) for(const k of keys.split(' ')) captions[k]=row
 const hash=b=>createHash('sha256').update(b).digest('hex')
-const dir='out/season', source=resolve('out/play.html'),player=pathToFileURL(source).href
+// An optional second pair stresses the short canvas and a tall phone. Keep
+// their photos out of the regular inspection gallery and CI artifact.
+const extra=process.env.PORTRAIT_EDGES==='1'
+const sizes=extra?[[320,568,1],[430,932,2]]:[[390,761,1],[360,780,2]]
+const dir=extra?'out/season-edges':'out/season'
+const source=resolve('out/play.html'),player=pathToFileURL(source).href
 const digest=hash(await readFile(source))
 await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
@@ -151,7 +156,8 @@ async function screen(width,height,dpr){
     await run(333)
     const cy=(Math.max(view.heading.y+68,view.stage.y-315*view.scale)+
       Math.min(view.line.y-56,view.stage.y+315*view.scale))/2
-    const lines=[['周一来信',372,cy-171,169,72],[who,322,cy-121,98,45],
+    const lines=[['周一来信',372,cy-171,169,72],[who,321,cy-121,112,who.length===3?66:55],
+      ['08:59',455,cy-121,113,62],
       [line1,360,cy-48,387,75],[line2,360,cy+25,387,75],[hint,360,cy+159,366,68]]
     await expect(key,'mail-'+as,[],['回片尾','重演第 '+n+' 集'],lines)
     const before=hash(await still())
@@ -337,7 +343,7 @@ async function screen(width,height,dpr){
 }
 try {
   const reports=[]
-  for(const size of [[390,761,1],[360,780,2]])reports.push(await screen(...size))
+  for(const size of sizes)reports.push(await screen(...size))
   assert.equal(hash(await readFile(source)),digest)
   assert.deepEqual(allIssues,[])
   await writeFile(join(dir,'paths.json'),JSON.stringify({sha256:digest,browser:browser.version(),reports},null,2)+'\n')
