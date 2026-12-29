@@ -14,10 +14,21 @@ function loadImage(url) {
   })
 }
 
-function soundBank(resolve) {
+// Explicit file names also let the platform inspect every sound before launch.
+const packagedClips = {
+  crack: () => new Audio('./assets/crack.mp3'),
+  swish: () => new Audio('./assets/swish.mp3'),
+  click: () => new Audio('./assets/click.mp3'),
+  duvet: () => new Audio('./assets/duvet.mp3'),
+  pop: () => new Audio('./assets/pop.mp3'),
+  bounce: () => new Audio('./assets/bounce.mp3'),
+  thud: () => new Audio('./assets/thud.mp3')
+}
+function soundBank(create) {
   const bank = {}
   for (const id of sounds) {
-    try { bank[id] = new Audio(resolve(asset(id))) } catch { /* audio is optional */ }
+    try { bank[id] = create(id) }
+    catch (error) { console.warn('Cannot load sound', id, error) }
   }
   return {
     play(id) {
@@ -26,8 +37,10 @@ function soundBank(resolve) {
       try {
         sound.currentTime = 0
         const result = sound.play()
-        if (result && result.catch) result.catch(() => {})
-      } catch { /* host may be muted or interrupting playback */ }
+        if (result && result.catch) result.catch(error => {
+          if (!['NotAllowedError','AbortError'].includes(error.name)) console.warn('Playback failed', id, error)
+        })
+      } catch (error) { console.warn('Cannot start sound', id, error) }
     },
     pause() {
       for (const id of sounds) bank[id]?.pause()
@@ -35,7 +48,20 @@ function soundBank(resolve) {
   }
 }
 
-export function createEpisode(canvas, ready, resolve = path => path) {
+// JSON serialization of SDK rectangles probes a non-contract toJSON property.
+// Compare only the geometry; include every exclusion and the backing ratio.
+export function layoutKey(width, height, ratio, snapshot) {
+  const fields = [width, height, ratio]
+  const add = r => {
+    if (r) fields.push(r.left, r.top, r.right, r.bottom)
+    else fields.push('absent')
+  }
+  add(snapshot?.safeArea)
+  for (const block of snapshot?.avoidAreas || []) add(block)
+  return fields.join('|')
+}
+
+export function createEpisode(canvas, ready, resolve = path => path, clip = id => packagedClips[id]()) {
   const ctx = canvas.getContext('2d')
   const round = newRound()
   const tap = singleTap()
@@ -79,7 +105,7 @@ export function createEpisode(canvas, ready, resolve = path => path) {
   function resize(width, height, dpr, snapshot) {
     if (disposed) return
     const ratio = Math.min(2, Math.max(1, dpr || 1))
-    const key = JSON.stringify([width, height, ratio, snapshot?.safeArea, snapshot?.avoidAreas])
+    const key = layoutKey(width, height, ratio, snapshot)
     if (key === dimensions) return
     dimensions = key
     suspend()
@@ -136,7 +162,7 @@ export function createEpisode(canvas, ready, resolve = path => path) {
   })).then(() => {
     if (disposed) return
     render = makeScene(ctx, images)
-    audio = soundBank(resolve)
+    audio = soundBank(clip)
     refresh()
   })
 

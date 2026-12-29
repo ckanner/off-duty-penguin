@@ -2,6 +2,13 @@ import { sheets, cuts, titles } from './art.js'
 
 const tau = Math.PI * 2
 
+function layer(width, height) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  return canvas
+}
+
 export function painter(c, images) {
   function part(sheet, l, t, w, h, x, y, width, height) {
     const img = images[sheet]
@@ -49,20 +56,42 @@ export function painter(c, images) {
     c.fillStyle = color
     c.fill()
   }
-  function rounded(x, y, w, h, r, color) {
-    c.beginPath()
-    c.moveTo(x+r, y)
-    c.lineTo(x+w-r, y)
-    c.quadraticCurveTo(x+w, y, x+w, y+r)
-    c.lineTo(x+w, y+h-r)
-    c.quadraticCurveTo(x+w, y+h, x+w-r, y+h)
-    c.lineTo(x+r, y+h)
-    c.quadraticCurveTo(x, y+h, x, y+h-r)
-    c.lineTo(x, y+r)
-    c.quadraticCurveTo(x, y, x+r, y)
-    c.closePath()
-    c.fillStyle = color
-    c.fill()
+  function rounded(x, y, w, h, r, color, ctx = c) {
+    ctx.beginPath()
+    ctx.moveTo(x+r, y)
+    ctx.lineTo(x+w-r, y)
+    ctx.quadraticCurveTo(x+w, y, x+w, y+r)
+    ctx.lineTo(x+w, y+h-r)
+    ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h)
+    ctx.lineTo(x+r, y+h)
+    ctx.quadraticCurveTo(x, y+h, x, y+h-r)
+    ctx.lineTo(x, y+r)
+    ctx.quadraticCurveTo(x, y, x+r, y)
+    ctx.closePath()
+    ctx.fillStyle = color
+    ctx.fill()
+  }
+  // Each translucent gradient starts on a fresh transparent surface. Reuse
+  // pixels rather than gradient state across native context resets.
+  const floorShade = layer(4, 720)
+  {
+    const ctx = floorShade.getContext('2d')
+    const shade = ctx.createLinearGradient(0, 720*.005/.46, 0, 720*.41/.46)
+    shade.addColorStop(0, 'rgba(6,30,38,0)')
+    shade.addColorStop(1, 'rgba(4,19,28,.78)')
+    ctx.fillStyle = shade
+    ctx.fillRect(0,0,4,720)
+  }
+  const iceTint = layer(760,486)
+  {
+    const ctx = iceTint.getContext('2d')
+    const tint = ctx.createLinearGradient(200,16,660,446)
+    tint.addColorStop(0, 'rgba(173,233,255,.19)')
+    tint.addColorStop(.26, 'rgba(255,255,255,.02)')
+    tint.addColorStop(.27, 'rgba(188,249,255,.19)')
+    tint.addColorStop(.39, 'rgba(255,255,255,.05)')
+    tint.addColorStop(1, 'rgba(178,234,254,.27)')
+    rounded(0,0,760,486,114,tint,ctx)
   }
   function couch(x, y, width, compression) {
     const floor = y + width * .28
@@ -97,11 +126,7 @@ export function painter(c, images) {
     const seam = origin + scale*(1001 - 270*zoom)
     const top = Math.max(h-bh, Math.min(0, seam - bh*1001/1560))
     c.drawImage(images.room, cx-bw/2, top, bw, bh)
-    const shade = c.createLinearGradient(0, h*.545, 0, h*.95)
-    shade.addColorStop(0, 'rgba(6,30,38,0)')
-    shade.addColorStop(1, 'rgba(4,19,28,.78)')
-    c.fillStyle = shade
-    c.fillRect(0, h*.54, w, h*.46)
+    c.drawImage(floorShade,0,h*.54,w,h*.46)
   }
   function prism(float, flash) {
     rounded(171, 460+float, 379, 239, 64, 'rgba(111,206,255,.26)')
@@ -110,13 +135,7 @@ export function painter(c, images) {
     }
     sprite(flash ? 'shock' : 'tired', 304, 575+float, 190)
     sprite('bag', 459, 620+float, 111)
-    const tint = c.createLinearGradient(270,462,500,677)
-    tint.addColorStop(0, 'rgba(173,233,255,.19)')
-    tint.addColorStop(.26, 'rgba(255,255,255,.02)')
-    tint.addColorStop(.27, 'rgba(188,249,255,.19)')
-    tint.addColorStop(.39, 'rgba(255,255,255,.05)')
-    tint.addColorStop(1, 'rgba(178,234,254,.27)')
-    rounded(170,454+float,380,243,57,tint)
+    c.drawImage(iceTint,170,454+float,380,243)
     sprite('ice',360,578+float,424)
     if (flash) {
       rounded(170,454+float,380,243,57,'rgba(221,252,255,.32)')

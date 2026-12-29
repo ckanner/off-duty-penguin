@@ -2,8 +2,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { connect } from '../game/bridge.js'
+import { layoutKey } from '../game/episode.js'
 import { detailArea } from '../game/scenes/detail.js'
 import { pointerToCanvasUV } from '../game/pointer-coordinates.js'
+
+test('layout cache never queries non-SDK members and detects every geometry change', () => {
+  const rect = changes => new Proxy({left:1,top:2,right:387,bottom:701,...changes},{
+    get(target, key) {
+      assert.ok(Object.hasOwn(target,key), 'unexpected SDK property ' + String(key))
+      return target[key]
+    }
+  })
+  const key = (safe = {}, avoid = {}, ratio = 2) =>
+    layoutKey(390,844,ratio,{safeArea:rect(safe),avoidAreas:[rect(),rect(avoid)]})
+  assert.equal(key(),key())
+  assert.notEqual(key(),key({}, {}, 1))
+  assert.notEqual(key(),layoutKey(390,844,2,null))
+  assert.notEqual(key(),layoutKey(390,844,2,{safeArea:rect(),avoidAreas:[rect()]}))
+  for (const side of ['left','top','right','bottom']) {
+    assert.notEqual(key(),key({[side]:25}))
+    assert.notEqual(key(),key({}, {[side]:25}))
+  }
+})
 
 function fixture(initial) {
   const history = []

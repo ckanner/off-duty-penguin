@@ -1,7 +1,7 @@
 import { feedArea } from './scenes/feed.js'
 
 // Keep one active state and one event binding, even while a cold scene loads.
-export function connect(dy, episode, host, loadDetail) {
+export function connect(ports, episode, host, loadDetail) {
   let snapshot = null, current = null, visible = false, disposed = false
   let detail = null, loading = false
   function layout() {
@@ -11,12 +11,12 @@ export function connect(dy, episode, host, loadDetail) {
     episode.resize(width, height, host.devicePixelRatio, area(width, height, snapshot))
     episode.show(true)
   }
-  const areas = dy.watchSafeArea(next => {
+  const areas = ports.watchSafeArea(next => {
     snapshot = next
     layout()
   })
   function resize() {
-    if (!areas.supportsChanges) snapshot = dy.refreshSafeArea()
+    if (!areas.supportsChanges) snapshot = ports.refreshSafeArea()
     layout()
   }
   function lifecycle(state) {
@@ -26,7 +26,7 @@ export function connect(dy, episode, host, loadDetail) {
     visible = false
     if (changed || !state.visible) episode.show(false)
     current = scene
-    if (changed) snapshot = dy.refreshSafeArea()
+    if (changed) snapshot = ports.refreshSafeArea()
     visible = state.visible
     if (!visible) return
     if (current === 'detail' && !detail && !loading) {
@@ -47,12 +47,12 @@ export function connect(dy, episode, host, loadDetail) {
     disposed = true
     episode.destroy()
     areas.unsubscribe()
-    dy.offLifecycleChange(lifecycle)
+    ports.offLifecycleChange(lifecycle)
     host.removeEventListener('resize', resize)
     host.removeEventListener('pagehide', exit)
   }
   host.addEventListener('resize', resize)
   host.addEventListener('pagehide', exit)
-  dy.onLifecycleChange(lifecycle)
+  ports.onLifecycleChange(lifecycle)
   return exit
 }
