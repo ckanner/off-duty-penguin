@@ -72,7 +72,7 @@ export function makeScene(ctx, pen) {
     pen.reply(origin)
   }
 
-  function suspended(s, x, pressing) {
+  function suspended(s, x, pressing, continuing) {
     const age = s.aiming ? s.age : s.releaseAge
     const release = s.aiming ? 0 : smooth(unit(s.age/DROP))
     const float = Math.sin(age/470)*4*(1-release)
@@ -92,7 +92,7 @@ export function makeScene(ctx, pen) {
       star(392,470+float,15+shine)
       star(524,655+float,10-shine)
     }
-    if (s.aiming) guide(s.act === 1 ? 304 : 458, s.age, x)
+    if (s.aiming && !continuing) guide(s.act === 1 ? 304 : 458, s.age, x)
   }
 
   function first(s, x, fall, zoom, recoil, after) {
@@ -172,7 +172,7 @@ export function makeScene(ctx, pen) {
     }
   }
 
-  return function draw(view, s, pressed, chase = false) {
+  return function draw(view, s, pressed, chase = false, continuing) {
     const x = 360+s.x
     const after = s.aiming ? -LAND : s.age - LAND
     const fall = unit((s.age - DROP)/(LAND - DROP)) ** 2
@@ -189,7 +189,7 @@ export function makeScene(ctx, pen) {
     ctx.scale(scale,scale)
     pen.couch(mix(x, bag ? 440 : 360, zoom), mix(1001,824,zoom),
       mix(219, bag ? 259 : 372, zoom), .17*spring)
-    if (s.aiming || s.age < DROP) suspended(s,x,s.aiming && pressed === 'drop')
+    if (s.aiming || s.age < DROP) suspended(s,x,s.aiming && pressed === 'drop',continuing)
     else if (s.act === 1) first(s,x,fall,zoom,30*spring,after)
     else {
       if (chase && s.age>1010) {
@@ -208,6 +208,7 @@ export function makeScene(ctx, pen) {
     }
     ctx.restore()
 
+    if (continuing) pen.button(view.resume,pressed==='resume','续看第 '+continuing+' 集')
     const outgoing = 1 - unit(t/.32)
     if (outgoing > 0) pen.heading(view.heading, s.act === 1 ? 'first' : 'second', outgoing)
     if (result) pen.heading(view.ending, result, titleOpacity(result, after))

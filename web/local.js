@@ -2,11 +2,25 @@
 import { createEpisode } from '../game/episode.js'
 import { asset } from '../game/art.js'
 
+// Private to the offline edition. An unavailable file: store leaves play intact.
+const key='off-duty-penguin:season-1'
+const progress={
+  offline:true,
+  load(){
+    const archive=localStorage.getItem(key)
+    return {ok:true,code:0,exist:archive!==null,archive}
+  },
+  save(value){
+    localStorage.setItem(key,value)
+    return {ok:true,code:0}
+  }
+}
+
 // Media metadata must not delay the load event of this self-contained file.
 window.addEventListener('load', () => {
   const canvas = document.getElementById('game')
   const feed = createEpisode(canvas, () => canvas.setAttribute('data-ready', 'true'),
-    path => media[path], id => new Audio(media[asset(id)]))
+    path => media[path], id => new Audio(media[asset(id)]), progress)
   function resize() {
     const {width, height} = canvas.getBoundingClientRect()
     // No overlaid social controls here. Entire surface accepts taps.

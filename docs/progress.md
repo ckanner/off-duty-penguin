@@ -8,6 +8,8 @@
 
 **制作记录**　[分镜 #55](https://github.com/ckanner/off-duty-penguin/pull/55) 后并行完成[剧情 #56](https://github.com/ckanner/off-duty-penguin/pull/56)、[拟音 #57](https://github.com/ckanner/off-duty-penguin/pull/57) 和[图版 #58](https://github.com/ckanner/off-duty-penguin/pull/58)。正片在桌面点过长线与捷径、重盖、改结局和六个片尾。首次审片发现单据用了缩小的标题图，猫脸被棉被遮住。改为独立字图，抬高周五的头，加入画面回归。用 `npm run season` 生成离线试玩和两档记录。真机与发版单列。
 
+**体验复核**　[正片 #59](https://github.com/ckanner/off-duty-penguin/pull/59) 的第一轮 CI 发现旧审片脚本仍点中间重玩，已复现并改为左侧，另外核对两次重开后的首屏标题。续看覆盖 2 至 7 集、两种重演、损坏与慢返回，见[存档约定](bookmark.md)。走读中发现有四次操作只为翻页，追加可选连播，默认关闭。
+
 | 里程碑 | 任务 | 依赖 | 交付检查 |
 | --- | --- | --- | --- |
 | [S1.1](https://github.com/ckanner/off-duty-penguin/milestone/9) | [#47 设计](https://github.com/ckanner/off-duty-penguin/issues/47) | 首集 | 原画、逐幕决定、两条路线和六个季终 |
@@ -16,7 +18,8 @@
 | S1.2 | [#48 拟音](https://github.com/ckanner/off-duty-penguin/issues/48) | 47 后并行 | 声音、动作和失败回退 |
 | S1.2 | [#51 正片](https://github.com/ckanner/off-duty-penguin/issues/51) | 48、49、50 | 同场表演、触摸重演、两条路线和季终 |
 | S1.2 | [#53 续看](https://github.com/ckanner/off-duty-penguin/issues/53) | 51 | 再开入口、读写异常与过期状态 |
-| [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 53 后 | 官方 CLI 双档、长短路线、片尾、再演 |
+| S1.2 | [#60 连播](https://github.com/ckanner/off-duty-penguin/issues/60) | 53 | 明确开启、手动决定、停播与后台恢复 |
+| [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 60 后 | 官方 CLI 双档、长短路线、片尾、再演 |
 | S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52 | 加载对照、审片、重新下载试玩、设备待测项 |
 
 任务链接显示即时进度。以下「短剧」记录只覆盖第一集。M5 仍单列手机、投稿和玩家回访。
