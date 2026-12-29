@@ -22,6 +22,16 @@ try {
     for(const key of ['first','crack','home','both','bag','second','sleep','voice']){
       await p.locator('[data-key='+key+']').tap()
       await current(key)
+      const takes=p.locator('.acts')
+      const ending=['home','both','bag','sleep','voice'].includes(key)
+      assert.equal(await takes.isVisible(),ending)
+      if(ending){
+        const frames=[]
+        for(const panel of await takes.locator('canvas').all()){
+          frames.push(createHash('sha256').update(await panel.screenshot()).digest('hex'))
+        }
+        assert.equal(new Set(frames).size,3,key+' needs a distinct reaction before the hold')
+      }
       const shot=await p.locator('#stage').screenshot()
       assert.ok(shot.length>12000)
       seen.add(createHash('sha256').update(shot).digest('hex'))

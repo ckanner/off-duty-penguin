@@ -12,7 +12,7 @@ try {
   }).composite(tiles.map((input,i)=>({input,left:315*(i%cols),top:683*Math.floor(i/cols)})))
   const capture=async key=>{
     await p.locator('[data-key='+key+']').click()
-    const data=await p.locator('canvas').screenshot()
+    const data=await p.locator('#stage').screenshot()
     return sharp(data).resize(315,683,{fit:'fill'}).png().toBuffer()
   }
   const frames=[]
@@ -20,11 +20,26 @@ try {
     if(k==='second')await p.locator('[data-key=home]').click()
     frames.push(await capture(k))
   }
-  await sheet(4,2,frames).png().toFile('docs/artboards.png')
-  const replies=[]
-  for (const k of ['home','both','bag']) {
-    await p.locator('[data-key='+k+']').click()
-    replies.push(await capture('second'))
+  if(!process.argv.includes('--takes'))await sheet(4,2,frames).png().toFile('docs/artboards.png')
+  // In reading order, each row tells one gag without dialogue.
+  const takes=[]
+  for(const key of ['home','both','bag','sleep','voice']){
+    await p.locator('[data-key='+key+']').click()
+    for(const panel of await p.locator('.acts canvas').all()){
+      const bytes=await panel.screenshot()
+      takes.push({input:await sharp(bytes).resize(258,284).png().toBuffer(),
+        left:8+266*(takes.length%3),top:8+292*Math.floor(takes.length/3)})
+    }
   }
-  await sheet(3,2,[...frames.slice(2,5),...replies]).jpeg({quality:93,chromaSubsampling:'4:4:4'}).toFile('docs/storyboards.jpg')
+  await sharp({create:{width:806,height:1468,channels:3,background:'#061d24'}})
+    .composite(takes).jpeg({quality:91,chromaSubsampling:'4:4:4'}).toFile('docs/beats.jpg')
+  // Keep the previous approved full frames during pre-production.
+  if(!process.argv.includes('--takes')){
+    const replies=[]
+    for (const k of ['home','both','bag']) {
+      await p.locator('[data-key='+k+']').click()
+      replies.push(await capture('second'))
+    }
+    await sheet(3,2,[...frames.slice(2,5),...replies]).jpeg({quality:93,chromaSubsampling:'4:4:4'}).toFile('docs/storyboards.jpg')
+  }
 } finally { await b.close() }
