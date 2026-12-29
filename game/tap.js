@@ -29,5 +29,5 @@ export function singleTap() {
     start = null
     return p.target
   }
-  return { reset, event, pressed: () => start?.target || null }
+  return { reset, event, held: () => contacts.size > 0, pressed: () => start?.target || null }
 }

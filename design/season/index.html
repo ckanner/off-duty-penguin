@@ -20,7 +20,7 @@ nav button[aria-current=true]{background:#ffd099;color:#2f1c0b;font-weight:bold}
 #frame{position:relative;isolation:isolate;justify-self:center;width:min(100%,calc(82svh * .5));min-width:263px;border-radius:30px;overflow:hidden;box-shadow:0 0 0 2px #41626a,0 0 0 8px #041017,0 18px 60px #0006}
 canvas{display:block;width:100%;height:auto;background:#0b3239}
 #frame button{position:absolute;top:67.1%;height:6.7%;border-radius:50px;width:29%;padding:0;min-height:0}
-#frame button:first-of-type{left:19.6%}#frame button:last-of-type{right:19.6%}#frame button:hover{background:#ffeaca22}
+#frame button:first-of-type{left:19.6%}#frame #b{right:19.6%}#frame #run{top:14.375%;right:21.3%;width:20.6%;height:6.7%;min-height:38px;transform:translateY(-50%)}#frame button:hover{background:#ffeaca22}
 #frame button[hidden]{display:none}#still[aria-pressed=true]{color:#ffce8c}
 #slate{font-size:14px;color:#ffca86;letter-spacing:.05em;font-weight:650}
 h2{margin:14px 0 18px}#notes{font-size:17px;line-height:1.85;min-height:5.9em;color:#e3efde}
@@ -49,12 +49,12 @@ nav{gap:4px;padding:3px 0}nav button{padding:4px 6px;gap:4px;font-size:13px;min-
 <header><strong><b>✦</b> 接住我，别接活</strong><span>第一季　/　互动分镜</span></header>
 <main>
 <div class="catalog"><h1>谁回了<i>「收到」</i></h1><nav id="chapters" aria-label="分集"></nav></div>
-<figure id="frame" aria-label="选择分镜"><canvas width="1080" height="2160" aria-label="当前镜头"></canvas><button id="a"></button><button id="b"></button></figure>
+<figure id="frame" aria-label="选择分镜"><canvas width="1080" height="2160" aria-label="当前镜头"></canvas><button id="a"></button><button id="b"></button><button id="run" aria-label="连播" aria-pressed="false" hidden></button></figure>
 <section aria-live="polite">
 <div id="slate"></div><h2 id="title"></h2>
 <p id="notes"></p><p id="chain"></p>
 <div class="small" id="branchlabel"></div><div id="branches"></div>
 <div class="tools"><button type="button" id="prev">← 上一镜</button><button type="button" id="reset">从头看</button><button type="button" id="still" aria-pressed="false">隐藏选项</button></div>
 </section></main>
-<footer><span>分镜用左右两键预演落点。正片中的落物、闹钟和印章需要自己找时机。</span><a href="../index.html">首集原画台 ↗</a></footer>
+<footer><span>分镜用左右两键预演落点。开启连播只跳过手动翻页，选项仍等你决定。正片中的落物、闹钟和印章需要自己找时机。</span><a href="../index.html">首集原画台 ↗</a></footer>
 <script src="board.js"></script></body></html>

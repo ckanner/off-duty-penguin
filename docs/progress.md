@@ -8,7 +8,7 @@
 
 **制作记录**　[分镜 #55](https://github.com/ckanner/off-duty-penguin/pull/55) 后并行完成[剧情 #56](https://github.com/ckanner/off-duty-penguin/pull/56)、[拟音 #57](https://github.com/ckanner/off-duty-penguin/pull/57) 和[图版 #58](https://github.com/ckanner/off-duty-penguin/pull/58)。正片在桌面点过长线与捷径、重盖、改结局和六个片尾。首次审片发现单据用了缩小的标题图，猫脸被棉被遮住。改为独立字图，抬高周五的头，加入画面回归。用 `npm run season` 生成离线试玩和两档记录。真机与发版单列。
 
-**体验复核**　[正片 #59](https://github.com/ckanner/off-duty-penguin/pull/59) 的第一轮 CI 发现旧审片脚本仍点中间重玩，已复现并改为左侧，另外核对两次重开后的首屏标题。续看覆盖 2 至 7 集、两种重演、损坏与慢返回，见[存档约定](bookmark.md)。走读中发现有四次操作只为翻页，追加可选连播，默认关闭。
+**体验复核**　[正片 #59](https://github.com/ckanner/off-duty-penguin/pull/59) 的第一轮 CI 发现旧审片脚本仍点中间重玩，已复现并改为左侧，另外核对两次重开后的首屏标题。续看覆盖 2 至 7 集、两种重演、损坏与慢返回，见[存档约定](bookmark.md)。走读中发现有四次操作只为翻页，追加[可选连播](playback.md)，默认关闭。分镜台先跑三种宽度，扩大了窄屏的开关触摸范围。播放器实测了中断、停播和完整长线，长线开启连播从 15 次轻点减为 12 次。
 
 | 里程碑 | 任务 | 依赖 | 交付检查 |
 | --- | --- | --- | --- |

@@ -21,7 +21,7 @@ try{
   const see=async(title)=>{
     assert.equal(await p.locator('#title').innerText(),title)
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width)
-    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('figure button')].every(x=>x.getAttribute('aria-label')&&x.getBoundingClientRect().height>=29)))
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('figure button:not([hidden])')].every(x=>x.getAttribute('aria-label')&&x.getBoundingClientRect().height>=29)))
   }
   const jump=async n=>p.locator('nav button').nth(n-1).tap()
   const take=async()=>p.locator('canvas').screenshot()
@@ -60,6 +60,17 @@ try{
    }
   }
   assert.equal(outcomes.size,20)
+  await jump(3)
+  await tap('run')
+  await tap('b')
+  await see('审批人周五')
+  if(width===1360) {
+    await snap('continuous')
+    await p.waitForFunction(()=>document.querySelector('#title').innerText==='闹钟也想请假',null,{timeout:7500})
+    await see('闹钟也想请假')
+  }
+  await tap('run')
+  assert.equal(await p.locator('#run').getAttribute('aria-pressed'),'false')
   await tap('reset')
   await walk('bbbbbbbbbbabbbb')
   await see('今日彻底失联')
