@@ -18,9 +18,9 @@ const taps=new Map([
   [574,[.5,.37]], [655,[.65,.7]], [691,[.63,.37]]
 ])
 const expected=[
-  'crack','gasp','bounce','sigh','click','glide','swish','duvet','sigh','click','glide',
-  'crack','gasp','thud','clasp','click','glide','swish','pop','gasp','click','glide',
-  'crack','gasp','thud','clasp','click','glide','swish','duvet','sigh'
+  'crack','bounce','sigh','click','glide','swish','duvet','sigh','click','glide',
+  'crack','thud','clasp','click','glide','swish','pop','gasp','click','glide',
+  'crack','thud','clasp','click','glide','swish','duvet','sigh'
 ]
 const soundtrack=await Promise.all(sounds.map(async id=>{
   const b64=await readFile('out/web/assets/'+id+'.mp3','base64')

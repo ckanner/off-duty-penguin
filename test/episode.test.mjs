@@ -67,6 +67,8 @@ function theater(t, options={}) {
 test('no early Ready or lost first input with reordered slow artwork',async t=>{
   const {app,pending,events,created,step,tap}=theater(t,{tapAtReady:true})
   assert.equal(pending.length,5)
+  assert.deepEqual(created,['crack'],'only the opening clip is staged before image decode')
+  assert.deepEqual(events,[],'no autoplay')
   const last=pending.shift()
   for(const item of pending.reverse())item.onload()
   await new Promise(resolve=>setImmediate(resolve))
@@ -79,7 +81,8 @@ test('no early Ready or lost first input with reordered slow artwork',async t=>{
   step(120)
   assert.ok(created.includes('bounce'))
   assert.ok(!created.includes('thud') && !created.includes('duvet'))
-  assert.deepEqual(events,['ready','crack','gasp'])
+  assert.deepEqual(events,['ready','crack'])
+  assert.ok(!created.includes('gasp'),'no second decoder for the opening breath')
   step(420)
   assert.equal(events.at(-1),'bounce')
   app.destroy()
@@ -110,6 +113,25 @@ test('hide while loading, background during fall and destroy cannot leak input o
   assert.equal(events.filter(k=>k==='crack').length,1)
 })
 
+test('a rejected first audio device still allows a visible tap and landing',async t=>{
+  const warnings=t.mock.method(console,'warn',()=>{})
+  const {app,pending,events,created,step}=theater(t,{
+    tapAtReady:true,
+    clip(id,log){
+      if(id==='crack')throw Error('audio unavailable')
+      return {play(){log.push(id)},pause(){}}
+    }
+  })
+  pending.forEach(image=>image.onload())
+  await app.loaded
+  assert.deepEqual(events,['ready'])
+  step(560)
+  assert.deepEqual(events,['ready','bounce'])
+  assert.equal(created.filter(id=>id==='crack').length,1)
+  assert.equal(warnings.mock.callCount(),1)
+  app.destroy()
+})
+
 test('failed textures never report a playable screen',async t=>{
   const {app,pending,events}=theater(t)
   pending.pop().onerror()
@@ -119,11 +141,17 @@ test('failed textures never report a playable screen',async t=>{
 })
 
 test('a late successful load cannot resurrect a destroyed episode',async t=>{
-  const {app,pending,events,created,layers}=theater(t)
+  const clip={play(){assert.fail('play after disposal')}}
+  const {app,pending,events,created,layers}=theater(t,{clip:()=>clip})
+  assert.deepEqual(created,['crack'])
+  assert.equal(typeof clip.onended,'function')
   app.destroy()
+  assert.equal(clip.onended,null)
   pending.forEach(img=>img.onload())
   await app.loaded
   app.show(true)
-  assert.deepEqual([...events,...created],[])
+  assert.deepEqual(events,[])
+  assert.deepEqual(created,['crack'],'no further media created after teardown')
+  assert.equal(clip.onended,null)
   assert.deepEqual(layers,[],'no offscreen buffers allocated after disposal')
 })

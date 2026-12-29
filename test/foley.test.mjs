@@ -44,9 +44,9 @@ test('first play and finished clips skip a seek, partial cues restart at their b
 
 test('each motion plays one matching sound at its own frame, even with uneven steps',()=>{
   for(const [act,wait,expected] of [
-    [1,780,[['crack',0],['gasp',80],['bounce',500],['sigh',835]]],
-    [1,1900,[['crack',0],['gasp',80],['thud',500],['clasp',810]]],
-    [1,2410,[['crack',0],['gasp',80],['thud',500],['clasp',810]]],
+    [1,780,[['crack',0],['bounce',500],['sigh',835]]],
+    [1,1900,[['crack',0],['thud',500],['clasp',810]]],
+    [1,2410,[['crack',0],['thud',500],['clasp',810]]],
     [2,0,[['swish',0],['pop',500],['gasp',746]]],
     [2,870,[['swish',0],['duvet',500],['sigh',928]]]
   ])for(const dt of [1,17,91]){

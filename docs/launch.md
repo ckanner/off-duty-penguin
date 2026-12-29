@@ -12,7 +12,7 @@
 | [封面 B](../release/cover-b.jpg) | 破冰瞬间的惊讶表情，适合先测小图停留。人物、冰和表情同时改变，不能用这组比较单独解释哪一项有效 |
 | [无字版](../release/clean.jpg) | 发布页会叠加名称，或需要调整标题时使用。避免重复标题和画上假的平台按钮 |
 | [三种裁切](../release/crop-study.jpg) | 9∶16 源图按照 1080×1440、起点 y 为 120、240、360 三种假设预检。第二列是居中示例，平台实际偏移待看 |
-| [运行录像生成脚本](../tools/rehearsal.mjs) | 本地执行 `npm run play` 后运行 `node tools/rehearsal.mjs`。需 Chromium 和带 libx264 的 ffmpeg。输出 `out/rehearsal.mp4`，1080×1920，30 fps，本轮导出 26 秒。按时点触屏和推进浏览器帧钟。按实际记录到的 31 次播放请求后期混入原拟音，核对 `out/rehearsal.json` 中的声点和文件摘要。只用于审片，不据此判断真机延迟。不要在首玩观察前透露结局 |
+| [运行录像生成脚本](../tools/rehearsal.mjs) | 本地执行 `npm run play` 后运行 `node tools/rehearsal.mjs`。需 Chromium 和带 libx264 的 ffmpeg。输出 `out/rehearsal.mp4`，1080×1920，30 fps，本轮导出 26 秒。按时点触屏和推进浏览器帧钟。按实际记录到的 28 次播放请求后期混入原拟音，核对 `out/rehearsal.json` 中的声点和文件摘要。只用于审片，不据此判断真机延迟。不要在首玩观察前透露结局 |
 
 ![两行分别为封面 A 和 B，三列是不同的 3 比 4 裁切位置](../release/crop-study.jpg)
 
