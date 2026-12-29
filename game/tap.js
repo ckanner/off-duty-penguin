@@ -29,5 +29,5 @@ export function singleTap() {
     start = null
     return p.target
   }
-  return { reset, event }
+  return { reset, event, pressed: () => start?.target || null }
 }
