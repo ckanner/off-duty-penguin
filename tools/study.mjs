@@ -11,7 +11,12 @@ const player = await readFile('out/play.html','utf8')
 const primary = await readFile('out/web/assets/words.png')
 const token = primary.toString('base64')
 assert.equal(player.split(token).length,2,'run npm run play before the study')
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined})
+// Repeated readback can switch a 2D surface from GPU to CPU mid-study.
+// Pin this pixel-exact comparator only. Normal play and journeys are unchanged.
+const browser = await chromium.launch({
+  executablePath:process.env.CHROMIUM || undefined,
+  args:['--disable-accelerated-2d-canvas']
+})
 const url = path => pathToFileURL(resolve(path)).href
 const issues = []
 const raw = png => sharp(png).ensureAlpha().raw().toBuffer()
@@ -53,15 +58,18 @@ try {
       frames.push(await raw(Buffer.from(b,'base64')))
     }
     const tap = (x,y) => p.touchscreen.tap(Math.round(width*x),Math.round(height*y))
+    // Contexts can start at different phases of Playwright's 16 ms frame
+    // clock. Whole ticks give the same number of rAF callbacks in each.
+    const stepFrames = n => p.clock.runFor(n*16)
     await save()
     await tap(.41,.39)
-    await p.clock.runFor(1530)
+    await stepFrames(96)
     await save()
     await tap(.65,.7)
-    await p.clock.runFor(670)
+    await stepFrames(42)
     await save()
     await tap(.65,.34)
-    await p.clock.runFor(1550)
+    await stepFrames(97)
     await save()
     await tap(.5,.7)
     await save()
