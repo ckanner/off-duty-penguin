@@ -1,11 +1,11 @@
 // Reopen the exact CLI artifact that passed local acceptance, without rebuilding it.
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
-import { join, resolve, relative, isAbsolute } from 'node:path'
+import { join, resolve, relative, isAbsolute, basename } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { readSequence, verifyOutcomes } from './outcomes.mjs'
+import { readSequence, verifyOutcomes, verifyOpening, verifyInventory } from './outcomes.mjs'
 import { verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
@@ -31,6 +31,7 @@ async function inspect(root, plan, inputs, route='feed') {
   const report=await json(join(bundle,'actions-1.json'))
   const log=await readFile(join(bundle,'actions-1.log'),'utf8')
   const checks=verifyPreview(report,log,inputs.identity,await json(plan))
+  for (const run of report.selftest.pixel_ratio_runs) verifyInventory(manifest.files,run)
   const states=await readSequence(bundle,report.selftest,route)
   return {checks,states}
 }
@@ -54,9 +55,14 @@ async function start() {
     android:await json(file('android.json'))}
   const feed=await inspect(root,plan,inputs)
   assert.deepEqual(feed.checks,checks.feed)
-  const direct=verifyPreview(await json(file('direct-result.json')),
+  const rawCold=await json(file('direct-result.json'))
+  const direct=verifyPreview(rawCold,
     await readFile(file('direct-result.log'),'utf8'),identity)
   assert.deepEqual(direct,checks.direct)
+  const names=rawCold.selftest.evidence.map(p=>basename(p))
+  assert.equal(names.length,1)
+  assert.match(names[0],/^dpr-1-detail-init-\d+\.png$/)
+  await verifyOpening(file('direct/'+names[0]),'detail')
   const miss=await inspect(file('miss'),join(base,'qa/markers/opposite.json'),inputs,'opposite')
   const timing=await inspect(file('near'),join(base,'qa/markers/timing.json'),inputs,'timing')
   const routes=[feed,miss,timing]

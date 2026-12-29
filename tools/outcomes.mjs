@@ -13,16 +13,37 @@ for(const key of [...first,...second]) areas[key]=[103,147,184,41]
 
 const raw=image=>image.removeAlpha().toColourspace('srgb').raw().toBuffer()
 const references=new Map()
-async function difference(frame,key){
-  const [x,y,w,h]=areas[key]
+async function difference(frame,key,width=390,[x,y,w,h]=areas[key]){
   if (!references.has(key)) references.set(key,await raw(sharp(join(markers,key+'.png'))))
   const pixels=references.get(key)
   assert.equal(pixels.length,w*h*3)
   let total=0
   for (let row=0;row<h;row++) for(let k=0;k<w*3;k++) {
-    total+=Math.abs(pixels[row*w*3+k]-frame[((y+row)*390+x)*3+k])
+    total+=Math.abs(pixels[row*w*3+k]-frame[((y+row)*width+x)*3+k])
   }
   return total/pixels.length
+}
+
+export async function verifyOpening(file,scene) {
+  // The full detail image includes the simulator chrome. Its 390 × 844
+  // viewport places the instruction 17 CSS px lower than Feed.
+  assert.ok(['detail','feed'].includes(scene))
+  const detail=scene==='detail'
+  const image=sharp(file)
+  const {width,height,format}=await image.metadata()
+  assert.deepEqual([format,width,height],detail?['png',1200,1000]:['png',390,761])
+  const pixels=await raw(image)
+  const area=detail?[514,240,172,20]:areas.first
+  assert.ok(await difference(pixels,'first',width,area)<12,'Missing '+scene+' instruction')
+}
+
+export function verifyInventory(files, run) {
+  const names=run.evidence.map(p=>basename(p))
+  const prefix='dpr-'+run.device_pixel_ratio+'-feed-'
+  assert.equal(names.filter(f=>f.startsWith(prefix+'init-')).length,1,'Missing Feed opening')
+  assert.ok(names.includes(prefix+'first-screen.png'),'Missing Feed card')
+  assert.equal(new Set(names).size,names.length)
+  for (const name of names) assert.ok(Object.hasOwn(files,'actions-1/'+name),'Unbound '+name)
 }
 
 export async function readOutcome(file,dpr,id){
@@ -48,6 +69,7 @@ export async function readSequence(bundle, test, route){
   const results=[]
   for(const run of test.pixel_ratio_runs){
     const dpr=run.device_pixel_ratio, states=[]
+    await verifyOpening(join(bundle,'actions-1','dpr-'+dpr+'-feed-first-screen.png'),'feed')
     for(const [index,step] of run.steps.entries()){
       const prefix='dpr-'+dpr+'-action-'+String(index+1).padStart(2,'0')+'-'
       const files=run.evidence.map(p=>basename(p)).filter(name=>name.startsWith(prefix))

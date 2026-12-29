@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { verifyPreview, verifyPackage } from '../tools/acceptance.mjs'
-import { verifyOutcomes } from '../tools/outcomes.mjs'
+import sharp from 'sharp'
+import { verifyOutcomes, verifyOpening, verifyInventory } from '../tools/outcomes.mjs'
 const sample={sha256:'a'.repeat(64),cli:'unit-test',sdk:'3',projectSDK:'c'.repeat(64)}
 
 function examples() {
@@ -103,4 +104,22 @@ test('coverage on one DPR cannot fill a missing ending on the other', () => {
   verifyOutcomes([[first,second]])
   second.states.splice(4,1)
   assert.throws(()=>verifyOutcomes([[first,second]]),/DPR 2 missing both/)
+})
+
+test('a missing or empty startup screenshot fails even when the report is green', async () => {
+  await assert.rejects(verifyOpening('qa/absent-detail-frame.png','detail'),/missing|input/i)
+  for(const [scene,width,height] of [['detail',1200,1000],['feed',390,761]]) {
+    const blank=await sharp({create:{width,height,channels:3,background:'#00222a'}}).png().toBuffer()
+    await assert.rejects(verifyOpening(blank,scene),/Missing .* instruction/)
+  }
+})
+
+test('every CLI screenshot must be in the hashed inventory', () => {
+  const run={device_pixel_ratio:1,evidence:['dpr-1-feed-init-4.png','dpr-1-feed-first-screen.png','dpr-1-action-01-7.png']}
+  const files=Object.fromEntries(run.evidence.map(name=>['actions-1/'+name,'placeholder']))
+  verifyInventory(files,run)
+  delete files['actions-1/'+run.evidence.at(-1)]
+  assert.throws(()=>verifyInventory(files,run),/Unbound/)
+  run.evidence.shift()
+  assert.throws(()=>verifyInventory(files,run),/Missing Feed opening/)
 })
