@@ -8,7 +8,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promi
 import { plans, evidenceKey } from './plans.mjs'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
-import { verifyPackage, verifyPreview } from './acceptance.mjs'
+import { verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const cli = 'douyin-interact-bridge-cli'
 const skill = process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
@@ -60,12 +60,14 @@ async function candidate() {
   } finally { await rm(tmp,{recursive:true,force:true}) }
   const {total} = await exportMedia(project)
   const checked = await run('check',cli,['check',project,'--platform','mobile','--json'],join(root,'check'))
+  if (resolve(checked.product)!==join(project,'.douyin-interact-bridge-cli','build')) throw Error('Unexpected build directory')
+  await cp(checked.product,join(root,'preflight'),{recursive:true})
   const packed = await run('pack',cli,['pack',project,'--platform','mobile','--out',zip,'--json'],join(root,'pack'))
   const size = (await stat(zip)).size
   if (size <= 0 || size >= 50*1024*1024) throw Error('Invalid ZIP size')
   const digest = await sha(zip)
   const plan = resolve('qa/feed.json')
-  const identity = {source,cli:version.version,sdk:version.sdk_version,mediaBytes:total,bytes:size,sha256:digest,
+  const identity = {source,archive:verifyArchive(root),cli:version.version,sdk:version.sdk_version,mediaBytes:total,bytes:size,sha256:digest,
     actions:await sha(plan),profiles:await evidenceKey(resolve('.')),projectSDK:await sha(join(project,'douyin-interact-bridge-sdk.js'))}
   await writeFile(join(root,'candidate.json'),JSON.stringify(identity,null,2)+'\n')
   console.log('ZIP SHA-256',digest,'bytes',size,'main compressed bytes',

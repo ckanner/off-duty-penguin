@@ -75,16 +75,24 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
   const passed={status:'passed'}
   const ok={ok:true,errors:[],warnings:[],container:passed,api_compatibility:passed,
     build_meta:{sdk_version:'3',cli_version:'unit-test',sdk_sha256:sample.projectSDK.slice(0,12)},
-    language_compatibility:passed,package:{main:{compressed_bytes:123}}}
-  const identity={...sample,bytes:158}
+    language_compatibility:passed,package:{zip_bytes:158,main:{compressed_bytes:123}},files:21}
+  const identity={...sample,bytes:158,archive:{entries:21,zipBytes:158,mainBytes:123,preflightDelta:0}}
   const captured={ok:true,sha256:identity.sha256,findings:[],
     checks:{'check-zip':0,'static-zip':0,'actions-1':0}}
   const data={checked:ok,packed:{...ok,...identity},zipCheck:ok,identity,captured,
     canvas:{...ok,targets:{'web-policy-v1':'v1'}},android:{...ok,targets:{'android-detail-41.5.0-sample':'sample'}}}
   verifyPackage(data)
+  const preflight={...ok,package:{zip_bytes:159,main:{compressed_bytes:124}}}
+  const separate={...identity,archive:{...identity.archive,preflightDelta:1}}
+  verifyPackage({...data,checked:preflight,identity:separate})
+  assert.throws(()=>verifyPackage({...data,checked:preflight}))
+  assert.throws(()=>verifyPackage({...data,checked:preflight,identity:separate,zipCheck:preflight}))
   for (const fault of [
     x=>{x.captured.sha256='b'.repeat(64)},
     x=>{x.packed.bytes++},
+    x=>{x.packed.files++},
+    x=>{x.identity.archive.mainBytes++},
+    x=>{x.identity.archive.zipBytes++},
     x=>{x.packed.build_meta.sdk_sha256='wrong'},
     x=>{delete x.captured.checks['static-zip']},
     x=>{x.captured.checks['actions-1']=5},

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { readSequence, verifyOutcomes, verifyOpening, verifyInventory } from './outcomes.mjs'
 import { sessions, evidenceKey } from './plans.mjs'
-import { verifyPackage, verifyPreview } from './acceptance.mjs'
+import { verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
 const json=async file=>JSON.parse(await readFile(file,'utf8'))
@@ -48,6 +48,7 @@ async function start() {
   const identity=await json(file('candidate.json'))
   assert.equal(await sha(zip),identity.sha256,'ZIP changed')
   assert.equal((await stat(zip)).size,identity.bytes)
+  assert.deepEqual(verifyArchive(root),identity.archive,'Product or package changed')
   const checks=await json(file('local-checks.json'))
   assert.deepEqual(identity,checks.identity)
   const plan=join(base,'qa/feed.json')

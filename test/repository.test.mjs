@@ -8,7 +8,7 @@ const tracked = execFileSync('git', ['ls-files', '-z'], {encoding:'utf8'}).split
 test('public files have no account state, private paths or local packages', () => {
   for (const file of tracked) {
     assert.doesNotMatch(file, /(^|\/)(\.env|\.local|cookies|\.douyin|node_modules|out\/|dist\/)|\.(pem|key|zip|har|log)$/i)
-    if (!/\.(md|js|mjs|html|json|yml|css|sh)$/.test(file)) continue
+    if (!/\.(md|js|mjs|html|json|yml|css|sh|py)$/.test(file)) continue
     const source = readFileSync(file, 'utf8')
     assert.doesNotMatch(source, /\/Users\/[a-z][^/]*\/|gh[pousr]_[a-z0-9]{30}|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[a-z0-9_]{20}/i, file)
   }
