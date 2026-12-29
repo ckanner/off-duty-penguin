@@ -19,7 +19,8 @@ test('all project links resolve in a fresh checkout', () => {
     for (const [,ref] of text.matchAll(/\]\(([^)]+)\)/g)) {
       if (/^https:\/\/|^#/.test(ref)) continue
       const target = path.posix.join(path.dirname(file), decodeURIComponent(ref.split('#')[0]))
-      assert.ok(tracked.includes(target) && existsSync(target), file + ' -> ' + target)
+      const present=tracked.includes(target)||tracked.some(item=>item.startsWith(target.replace(/\/$/,'')+'/'))
+      assert.ok(present && existsSync(target), file + ' -> ' + target)
     }
   }
 })

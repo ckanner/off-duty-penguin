@@ -20,4 +20,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
+      - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Exercise the interactive design
+        run: CHROMIUM="$(command -v google-chrome)" node tools/design-check.mjs

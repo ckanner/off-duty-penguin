@@ -4,8 +4,8 @@
 
 | 里程碑 | 任务 | 依赖与并行 | 验收 | 进度 |
 |---|---|---|---|---|
-| M0 | [#1 立项](https://github.com/ckanner/off-duty-penguin/issues/1) | 起点 | 范围、文档、CI | 本轮交付 |
-| M1 | [#2 设计](https://github.com/ckanner/off-duty-penguin/issues/2) | 1 | 真实比例的可点击稿与设计评审 | 待做 |
+| M0 | [#1 立项](https://github.com/ckanner/off-duty-penguin/issues/1) | 起点 | 范围、文档、CI | [已合并](https://github.com/ckanner/off-duty-penguin/pull/10) |
+| M1 | [#2 设计](https://github.com/ckanner/off-duty-penguin/issues/2) | 1 | 真实比例的可点击稿与设计评审 | [八个分镜与自审](design.md) |
 | M2 | [#3 规则](https://github.com/ckanner/off-duty-penguin/issues/3) | 2 后和 4 并行 | 两幕、边界、手势与生命周期 | 待做 |
 | M2 | [#4 素材](https://github.com/ckanner/off-duty-penguin/issues/4) | 2 后和 3 并行 | 出图、音效、规格验证 | 待做 |
 | M3 | [#5 集成](https://github.com/ckanner/off-duty-penguin/issues/5) | 3、4 | 同一规则，浏览器与小站入口 | 待做 |
