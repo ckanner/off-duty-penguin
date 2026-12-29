@@ -1,6 +1,8 @@
 # 发行清单 · 接住我，别接活
 
-**当前决定**　可以向小范围玩家演示独立版本。正式投稿须先取得官方包和真机证据。当前进度及阻塞点见[进度表](progress.md)，每次发布前重新核对[创作指引](https://creator.douyin.com/doubridge/portal/guide)、[投稿门户](https://creator.douyin.com/doubridge/portal)和本机对应版本的手册。
+**当前决定**　独立版可以演示，官方包已通过[本机模拟器验收](verification.md)。尚未上传、扫码、双端实测或投稿。下一步是创作者确认上传范围与素材，再验证 iOS 和 Android。当前进度见[进度表](progress.md)。发布前重新核对[创作指引](https://creator.douyin.com/doubridge/portal/guide)、[投稿门户](https://creator.douyin.com/doubridge/portal)和本机对应版本的手册。
+
+**复用边界**　在验收工作站运行 `npm run preview -- --check` 确认 ZIP、报告、画面一致。`out/reviewed/project` 为该次装配目录，`out/reviewed/evidence/actions-1/dpr-1-feed-first-screen.png` 为首屏候选。先确认上传端实际采用的项目内容和包身份。工具重新打包时重新核对版本及证据，不能只按文件名认定同包。两个封面都是建议稿，未做线上对照。
 
 ## 创作者可以先看什么
 
