@@ -6,6 +6,7 @@ import { makeShot, stepShot, resting, decide, continueFrom } from './serial.js'
 import { soundEvents } from './series-sound.js'
 import { makeStage, seriesHit } from './stage.js'
 import { painter } from './paint.js'
+import { pace, rolling } from './pace.js'
 import { bookmark } from './bookmark.js'
 import { makeScene } from './scene.js'
 import { singleTap } from './tap.js'
@@ -61,6 +62,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   const ctx = canvas.getContext('2d')
   const round = newRound()
   const tap = singleTap()
+  const speed = pace()
   const clock = frameClock()
   const audio = soundBank(clip)
   let view = null, render = null, frameId = null
@@ -99,7 +101,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   function repaint() {
     if (!visible || !render || !view || disposed) return
     ctx.setTransform(canvas.width/view.w, 0, 0, canvas.height/view.h, 0, 0)
-    if (shot) stage(view, shot, tap.pressed())
+    if (shot) stage(view,shot,tap.pressed(),speed)
     else {
       // A returning cloud read cannot change the target under a held finger.
       if (!tap.pressed()) resume=stage && offered && round.aiming && round.act===1 ? offered : null
@@ -113,13 +115,26 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     }
   }
   function schedule() {
-    if (visible && drawn && frameId === null && !(shot ? resting(shot) : canChoose(round))) frameId = requestAnimationFrame(frame)
+    const active=shot ? !resting(shot) || rolling(shot,speed.enabled()) : !canChoose(round)
+    if (visible && drawn && frameId === null && active) frameId=requestAnimationFrame(frame)
   }
   function frame(now) {
     frameId = null
     if (!visible || !drawn || disposed) return
     const before = shot ? shot.age : round.age
     const dt = clock.sample(now)
+    if (rolling(shot,speed.enabled())) {
+      if (speed.step(shot,dt,tap.held())) {
+        enter(continueFrom(shot,'right'))
+        clock.reset()
+        repaint()
+      } else {
+        // The reaction is over. The only moving pixels are inside the button.
+        pen.meter(view.first[1],speed.remaining(),tap.pressed()==='right')
+      }
+      schedule()
+      return
+    }
     if (shot) {
       stepShot(shot,dt)
       if (!shot.aiming) soundEvents(shot.result,before,shot.age,audio.play)
@@ -128,6 +143,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     schedule()
   }
   function suspend() {
+    speed.reset()
     tap.reset()
     clock.reset()
     drawn = false
@@ -170,6 +186,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
 
   function enter(route) {
     shot=route.length ? makeShot(route) : null
+    speed.enter(shot)
     offered=null
     resume=null
     if (!shot) Object.assign(round,newRound())
@@ -179,7 +196,10 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   }
   function perform(action) {
     if (shot) {
-      if (shot.aiming) {
+      if (action==='pace') {
+        speed.toggle()
+        audio.play('click')
+      } else if (shot.aiming) {
         if (!decide(shot,action)) return
         audio.pause()
         soundEvents(shot.result,-1,0,audio.play)
@@ -211,6 +231,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     const x = e.clientX, y = e.clientY
     const point = uv && { x: uv.x * view.w, y: uv.y * view.h }
     const before = tap.pressed()
+    if (kind==='down' && rolling(shot,speed.enabled())) speed.reset()
     const action = tap.event(kind, {
       id: e.pointerId, primary: e.isPrimary !== false && (kind !== 'down' || e.button == null || e.button === 0),
       x, y, time: Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now(),

@@ -134,7 +134,16 @@ else if(i===5){
  }
  const card=k?ending[k]:i===7&&h[6]==='work'?['今晚','谁值班','值班单还在，给谁挂工牌？']:i===1?['接被子','别接语音',h[0]==='bag'?'它还要开个会。':h[0]==='both'?'它说就两句。':'门锁了，群没退。']:cards[i], ep=Math.max(i,1)
  const long=(card[0]+card[1]).length,fs=Math.min(64,398/long)
- text('第 '+ep+' 集  /  '+slates[i]+(k&&i===7?'   ·  季终':''),360,207,23,'#8ed3d1')
+ const option=i>=2&&i<7&&!still
+ $('run').hidden=!option
+ $('run').setAttribute('aria-pressed',String(auto))
+ text('第 '+ep+' 集  /  '+slates[i]+(k&&i===7?'   ·  季终':''),option?282:360,207,23,'#8ed3d1')
+ if(option){
+  box(492,207,145,56,28,auto?'#226455':'#133947')
+  text('连播',465,207,28,'#ffebc5')
+  box(528,207,47,26,13,auto?'#ffad55':'#60848b')
+  box(auto?538:518,207,20,20,10,'#fff5db')
+ }
  text(card[0],353-fs*card[1].length/2,296,fs,'#fff6dc')
  text(card[1],367+fs*card[0].length/2,296,fs,'#ffb562')
  text(card[2],360,373,32,'#fff4df',438)
@@ -147,6 +156,11 @@ else if(i===5){
   text(labels[idx],x,1007,34,idx?'#351602':'#fff8e6',180)
   $(n).setAttribute('aria-label',labels[idx])
  }
+ if(playing()){
+  box(474,1045,122,6,3,'#b47639')
+  const length=122*elapsed/3000
+  if(length>5)box(413+length/2,1045,length,6,3,'#fffbea')
+ }
  c.restore()
 }
 function actions(){
@@ -154,10 +168,30 @@ function actions(){
  return [['重来','接被子'],['重来','追下集'],['睡到早会','查爪印'],['再选','藏闹钟'],['再藏','去早会'],['再选','去盖章'],['重盖','上天台'],['从头追','改结局']][i]
 }
 function store(){historyStack.push({i,result,path:path.slice()})}
+let auto=false,elapsed=0,frame=0,start=null
+function playing(){return auto&&i>=3&&i<=6&&result&&!still&&!document.hidden}
+function advance(time){
+ frame=0
+ if(!playing())return
+ elapsed+=start===null?0:Math.min(100,time-start)
+ start=time
+ if(elapsed>=3000)choose(true)
+ else {render(result,path);frame=requestAnimationFrame(advance)}
+}
+function resetTimer(){
+ cancelAnimationFrame(frame)
+ elapsed=0
+ start=null
+ if(playing())frame=requestAnimationFrame(advance)
+}
+$('run').onclick=()=>{auto=!auto;resetTimer();render(result,path)}
+document.addEventListener('visibilitychange',resetTimer)
 function open(n,h=[],k=null){
+ if(n<2||n===7)auto=false
  i=n;path=h.slice(0,n);result=k
  if(still)setStill(false)
  if(k)path[n]=k
+ resetTimer()
  update()
 }
 function choose(alt){
@@ -233,6 +267,7 @@ $('still').onclick=()=>{setStill(!still)}
 let still=false
 function setStill(v){
  still=v
+ resetTimer()
  $('a').hidden=$('b').hidden=still
  $('still').setAttribute('aria-pressed',String(v))
  $('still').textContent=still?'显示选项':'隐藏选项'

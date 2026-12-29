@@ -171,6 +171,12 @@ export function painter(c, images) {
     part('words', (label % 2)*436, 1764 + (label > 1 ? 108 : 0), 436, 108,
       (left+right)/2, top+46+offset, 218*scale, 54*scale)
   }
+  function meter(hit, remaining, down) {
+    const w=(hit.right-hit.left)*.53
+    const x=(hit.left+hit.right-w)/2, y=hit.top+74+(down?4:0)
+    c.fillStyle='#a8592b'; c.fillRect(x,y,w,5)
+    c.fillStyle='#fffae6'; c.fillRect(x,y,w*remaining,5)
+  }
   function room(view, zoom, origin = view.origin, scale = view.scale, scene = 'room') {
     // Pin the wall/floor seam to the sofa as the camera pushes in.
     const {w, h, cx} = view
@@ -244,5 +250,5 @@ export function painter(c, images) {
       star(507, 666, 31, '#fffef0')
     }
   }
-  return { room, couch, heading, button, prism, sprite, star, oval, reply, rounded, sign, part }
+  return { room, couch, heading, button, meter, prism, sprite, star, oval, reply, rounded, sign, part }
 }

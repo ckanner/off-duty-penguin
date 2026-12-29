@@ -1,3 +1,4 @@
+import { rolling, switchBox } from './pace.js'
 import { target } from './layout.js'
 import { beat, approach } from './acting.js'
 import { choices, resting, timed, presenter, finales } from './serial.js'
@@ -20,7 +21,13 @@ export function title(s) {
 }
 
 export function seriesHit(view,s,point) {
-  if (s.aiming && timed(s.chapter)) return target(view,{aiming:true},false,point)
+  const active=target(view,{aiming:true},false,point)
+  if (!active) return null
+  if (s.chapter<7) {
+    const r=switchBox(view)
+    if (point.x>=r.left && point.x<=r.right && point.y>=r.top && point.y<=r.bottom) return 'pace'
+  }
+  if (s.aiming && timed(s.chapter)) return active
   if (!s.aiming && !resting(s)) return null
   const hit=target(view,{act:1},true,point)
   return hit==='again'?'left':hit==='bonus'?'right':null
@@ -93,13 +100,26 @@ export function makeStage(c,pen) {
     const n=s.chapter,k=s.result,t=s.age
     const end=finales.includes(k) && t>=releases[k]
     const key=end?(k==='lost'?'隐藏结局':'第一季完'):'0'+n+' / 07   ·   '+clocks[n-2]
-    const w=end?166:266
-    rounded(360-w/2,509,w,46,23,end?'#7b3a26':'rgba(7,36,47,.89)')
-    sign(key,360,532,w-22,51)
+    const mid=n===7?360:273
+    const w=end?166:n===7?266:228
+    rounded(mid-w/2,505,w,46,23,end?'#7b3a26':'rgba(7,36,47,.89)')
+    sign(key,mid,528,w-18,51)
     if(end)for(const d of [-1,1])star(360+d*(w/2+19),532,10+9*beat(t,releases[k],490))
   }
   const props={c,...pen,paper,pad,red,badge,pass,sparks,track}
-  return function draw(view,s,pressed) {
+  function paceSwitch(view,active,down) {
+    const r=switchBox(view),w=r.right-r.left
+    const y=(r.top+r.bottom)/2+(down?3:0)
+    const x=(r.left+r.right)/2
+    c.save();c.translate(x,y);c.scale(w/144,w/144)
+    rounded(-72,-28,144,56,28,active?'#77bfa3':'#56757c')
+    rounded(-70,-26,140,52,26,active?'#195948':'#123846')
+    sign('连播',-26,0,68,52)
+    rounded(10,-14,47,28,14,active?'#ffaf50':'#66868d')
+    oval(active?43:24,0,10,10,'#fff7df')
+    c.restore()
+  }
+  return function draw(view,s,pressed,speed) {
     const {scale,origin}=view.pose
     const n=s.chapter,t=s.aiming?-1:s.age
     const scene=n===7?'roof':n>=5?'office':'room'
@@ -112,6 +132,7 @@ export function makeStage(c,pen) {
     ribbon(s)
     c.restore()
 
+    if(n<7)paceSwitch(view,speed.enabled(),pressed==='pace')
     const at=releases[s.result] || 0
     const cut=t>=at
     const a=s.aiming ? 1 : cut ? approach(t,at,195) : 1-approach(t,50,245)
@@ -126,6 +147,7 @@ export function makeStage(c,pen) {
     if (labels.length) {
       pen.button(view.first[0],pressed==='left',labels[0])
       pen.button(view.first[1],pressed==='right',labels[1])
+      if (rolling(s,speed.enabled())) pen.meter(view.first[1],speed.remaining(),pressed==='right')
     }
   }
 }
