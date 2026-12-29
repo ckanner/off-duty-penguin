@@ -46,6 +46,7 @@ npx playwright install chromium
 npm test
 node tools/design-check.mjs
 node tools/season-design.mjs
+node tools/board-hold.mjs
 npm run journeys
 node tools/smoke.mjs
 node tools/study.mjs
