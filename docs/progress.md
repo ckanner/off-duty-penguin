@@ -2,6 +2,23 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## S1　谁回了「收到」
+
+七集在同一条竖屏中播放。季终按不同场面计数。第二集有一条「睡到早会」的短路线，完整路线可看第 03、04 集。[导演稿](season.md) · [可操作分镜](../design/season/index.html) · [场面表](season-boards.jpg)
+
+| 里程碑 | 任务 | 依赖 | 交付检查 |
+| --- | --- | --- | --- |
+| [S1.1](https://github.com/ckanner/off-duty-penguin/milestone/9) | [#47 设计](https://github.com/ckanner/off-duty-penguin/issues/47) | 首集 | 原画、逐幕决定、两条路线和六个季终 |
+| [S1.2](https://github.com/ckanner/off-duty-penguin/milestone/10) | [#49 剧情判定](https://github.com/ckanner/off-duty-penguin/issues/49) | 47 后并行 | 历史选择影响主持、证据、落章和收尾 |
+| S1.2 | [#50 素材](https://github.com/ckanner/off-duty-penguin/issues/50) | 47 后并行 | 五张原画、分场导出、中文排字、解码开销 |
+| S1.2 | [#48 拟音](https://github.com/ckanner/off-duty-penguin/issues/48) | 47 后并行 | 声音、动作和失败回退 |
+| S1.2 | [#51 正片](https://github.com/ckanner/off-duty-penguin/issues/51) | 48、49、50 | 同场表演、触摸重演、两条路线和季终 |
+| S1.2 | [#53 续看](https://github.com/ckanner/off-duty-penguin/issues/53) | 51 | 再开入口、读写异常与过期状态 |
+| [S1.3](https://github.com/ckanner/off-duty-penguin/milestone/11) | [#52 同包验收](https://github.com/ckanner/off-duty-penguin/issues/52) | 用例可提前写，核对在 53 后 | 官方 CLI 双档、长短路线、片尾、再演 |
+| S1.3 | [#54 交付](https://github.com/ckanner/off-duty-penguin/issues/54) | 52 | 加载对照、审片、重新下载试玩、设备待测项 |
+
+任务链接显示即时进度。以下「短剧」记录只覆盖第一集。M5 仍单列手机、投稿和玩家回访。
+
 ## M4.2　企鹅职场短剧
 
 [里程碑](https://github.com/ckanner/off-duty-penguin/milestone/8) · [导演稿与五组三拍](directing.md)

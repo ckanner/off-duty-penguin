@@ -24,6 +24,8 @@ jobs:
       - run: npm test
       - name: Exercise the interactive design
         run: CHROMIUM="$(command -v google-chrome)" node tools/design-check.mjs
+      - name: Check the seven episode storyboard
+        run: CHROMIUM="$(command -v google-chrome)" node tools/season-design.mjs
       - name: Build and play the standalone edition
         run: |
           npm run play
