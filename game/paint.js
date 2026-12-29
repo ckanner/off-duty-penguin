@@ -2,11 +2,10 @@ import { sheets, cuts, titles } from './art.js'
 
 const tau = Math.PI * 2
 
-function layer(width, height, draw) {
+function layer(width, height) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  draw(canvas.getContext('2d'))
   return canvas
 }
 
@@ -74,14 +73,18 @@ export function painter(c, images) {
   }
   // Each translucent gradient starts on a fresh transparent surface. Reuse
   // pixels rather than gradient state across native context resets.
-  const floorShade = layer(4, 720, ctx => {
+  const floorShade = layer(4, 720)
+  {
+    const ctx = floorShade.getContext('2d')
     const shade = ctx.createLinearGradient(0, 720*.005/.46, 0, 720*.41/.46)
     shade.addColorStop(0, 'rgba(6,30,38,0)')
     shade.addColorStop(1, 'rgba(4,19,28,.78)')
     ctx.fillStyle = shade
     ctx.fillRect(0,0,4,720)
-  })
-  const iceTint = layer(760,486, ctx => {
+  }
+  const iceTint = layer(760,486)
+  {
+    const ctx = iceTint.getContext('2d')
     const tint = ctx.createLinearGradient(200,16,660,446)
     tint.addColorStop(0, 'rgba(173,233,255,.19)')
     tint.addColorStop(.26, 'rgba(255,255,255,.02)')
@@ -89,7 +92,7 @@ export function painter(c, images) {
     tint.addColorStop(.39, 'rgba(255,255,255,.05)')
     tint.addColorStop(1, 'rgba(178,234,254,.27)')
     rounded(0,0,760,486,114,tint,ctx)
-  })
+  }
   function couch(x, y, width, compression) {
     const floor = y + width * .28
     oval(x, floor, width*.51, width*.076, 'rgba(32,15,10,.27)')

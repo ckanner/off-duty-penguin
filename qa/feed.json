@@ -5,49 +5,136 @@
       "id": "drop",
       "name": "点冰后看第一幕结算",
       "scene": "feed",
-      "canvas_point": { "x": 0.43, "y": 0.375 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.68, "y": 0.688, "width": 0.08, "height": 0.022, "min_fraction": 0.92 } }
+      "canvas_point": {
+        "x": 0.43,
+        "y": 0.375
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "markers/bonus.png"
+      }
     },
     {
       "id": "again",
       "name": "重来后看冰中的企鹅",
       "scene": "feed",
-      "canvas_point": { "x": 0.335, "y": 0.7 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.315, "y": 0.319, "width": 0.33, "height": 0.109, "min_fraction": 0.4 } }
+      "canvas_point": {
+        "x": 0.335,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "markers/first.png"
+      },
+      "target": "markers/retry.png"
     },
     {
       "id": "retry-drop",
       "name": "再放下一次等结算",
       "scene": "feed",
-      "canvas_point": { "x": 0.49, "y": 0.425 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.68, "y": 0.688, "width": 0.08, "height": 0.022, "min_fraction": 0.92 } }
+      "canvas_point": {
+        "x": 0.49,
+        "y": 0.425
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "markers/bonus.png"
+      }
     },
     {
       "id": "bonus",
       "name": "接被子后看换边的语音和被子",
       "scene": "feed",
-      "canvas_point": { "x": 0.645, "y": 0.7 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.545, "y": 0.332, "width": 0.172, "height": 0.073, "min_fraction": 0.45 } }
+      "canvas_point": {
+        "x": 0.645,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.545,
+          "y": 0.332,
+          "width": 0.172,
+          "height": 0.073,
+          "min_fraction": 0.45
+        },
+        "appear": "markers/second.png"
+      },
+      "target": "markers/bonus.png"
     },
     {
       "id": "cover",
       "name": "松开被子等独立的重玩按钮",
       "scene": "feed",
-      "canvas_point": { "x": 0.596, "y": 0.368 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.325, "y": 0.688, "width": 0.085, "height": 0.022, "min_fraction": 0.92 } }
+      "canvas_point": {
+        "x": 0.596,
+        "y": 0.368
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.325,
+          "y": 0.688,
+          "width": 0.085,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "markers/replay.png"
+      }
     },
     {
       "id": "replay",
       "name": "再玩一局回到第一幕",
       "scene": "feed",
-      "canvas_point": { "x": 0.50, "y": 0.7 },
-      "gesture": { "type": "tap" },
-      "expect": { "region_change": { "x": 0.315, "y": 0.319, "width": 0.33, "height": 0.109, "min_fraction": 0.4 } }
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.7
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "markers/first.png"
+      },
+      "target": "markers/replay.png"
     }
   ]
 }
