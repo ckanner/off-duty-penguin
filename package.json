@@ -8,6 +8,7 @@
     "play": "node tools/play.mjs",
     "candidate": "node tools/official.mjs",
     "preview": "node tools/preview.mjs",
+    "study": "npm run play && node tools/study.mjs",
     "journeys": "npm run play && node tools/journeys.mjs"
   },
   "engines": {

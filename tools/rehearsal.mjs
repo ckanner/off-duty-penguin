@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { strict as assert } from 'node:assert'
 
-const fps = 30, duration = 22
+const fps = 30, duration = 26
 const release = (x,y,first,impact) => ({x,y,first,impact})
 const taps = new Map([
   [27, release(.43,.37,'crack','bounce')],
@@ -19,7 +19,9 @@ const taps = new Map([
   [372, release(.65,.7,'click')],
   [435, release(.4,.37,'swish','pop')],
   [516, release(.5,.7,'click')],
-  [574, release(.5,.37,'crack','thud')]
+  [574, release(.5,.37,'crack','thud')],
+  [655, release(.65,.7,'click')],
+  [691, release(.63,.37,'swish','duvet')]
 ])
 
 const cues = []

@@ -1,4 +1,4 @@
-import { sheets, cuts, titles } from './art.js'
+import { sheets, cuts, titles, replies } from './art.js'
 
 const tau = Math.PI * 2
 
@@ -16,13 +16,38 @@ export function painter(c, images) {
     c.drawImage(img, l*dx, t*dy, w*dx, h*dy, x - width/2, y - height/2, width, height)
   }
 
-  function sprite(name, x, y, width, angle = 0, squash = 1) {
+  // Local coordinates of the 502 x 562 felt face. Borrow the shaded whites
+  // and irises from the same painting, keeping both pupils below the lids.
+  function glance(width, squash, look) {
+    c.scale(width/502, width/502*squash)
+    c.translate(-251,-281)
+    const dx = Math.max(-1,Math.min(1,look))*17
+    for (const left of [true,false]) {
+      const center = left ? 184 : 340
+      const old = left ? 202 : 325
+      const blank = left ? 160 : 350
+      part('characters',73+blank,15+223,18,22,old,234,39,22)
+      part('characters',73+old-18,15+223,36,22,center+dx,234,36,22)
+    }
+  }
+
+  function sprite(name, x, y, width, angle = 0, squash = 1, detail) {
     if (width <= .1) return
     const [sheet, l, t, w, h] = cuts[name]
     c.save()
     c.translate(x, y)
     if (angle) c.rotate(angle)
     part(sheet, l, t, w, h, 0, 0, width, width*h/w*squash)
+    if (name === 'tired' && detail !== undefined) glance(width,squash,detail)
+    if (name === 'bag' && detail > 0) {
+      const lift = width*.046*detail
+      const latch = width*.01
+      // The clasp flicks up, exposing the small dark gap beneath the lid.
+      rounded(latch-width*.094,width*.118,width*.188,lift+width*.018,width*.008,'#6e280f')
+      rounded(latch-width*.091,width*.036-lift,width*.182,width*.091,width*.02,'#f4aa36')
+      rounded(latch-width*.078,width*.046-lift,width*.151,width*.017,width*.008,'#ffe997')
+      star(latch+width*.08,width*.05-lift,width*.13*detail,'#fff5bd')
+    }
     if (name === 'voice') {
       part('words', 436, 1872, 436, 108, .175*width, -.085*width, .67*width, .17*width)
       c.fillStyle = '#0c6049'
@@ -128,12 +153,16 @@ export function painter(c, images) {
     c.drawImage(images.room, cx-bw/2, top, bw, bh)
     c.drawImage(floorShade,0,h*.54,w,h*.46)
   }
-  function prism(float, flash) {
+  function reply(origin) {
+    const row = replies.indexOf(origin)
+    if (row >= 0) part('words',0,1980+row*96,576,96,269,714.5,236,39)
+  }
+  function prism(float, flash, look) {
     rounded(171, 460+float, 379, 239, 64, 'rgba(111,206,255,.26)')
     for (let i = 0; i < 24; i++) {
       oval(205+(i*33)%316, 495+(i*23)%170+float, i%4+1, i%4+1, 'rgba(188,237,252,.27)')
     }
-    sprite(flash ? 'shock' : 'tired', 304, 575+float, 190)
+    sprite(flash ? 'shock' : 'tired', 304, 575+float, 190, 0, 1, look)
     sprite('bag', 459, 620+float, 111)
     c.drawImage(iceTint,170,454+float,380,243)
     sprite('ice',360,578+float,424)
@@ -143,5 +172,5 @@ export function painter(c, images) {
       star(507, 666, 31, '#fffef0')
     }
   }
-  return { room, couch, heading, button, prism, sprite, star, oval }
+  return { room, couch, heading, button, prism, sprite, star, oval, reply }
 }

@@ -29,6 +29,7 @@ jobs:
           npm run play
           CHROMIUM="$(command -v google-chrome)" node tools/smoke.mjs
           CHROMIUM="$(command -v google-chrome)" node tools/journeys.mjs
+          CHROMIUM="$(command -v google-chrome)" node tools/study.mjs
       - name: Attach just the offline player and its visible outcomes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
