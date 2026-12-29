@@ -100,14 +100,18 @@ export function layout(width, height, snapshot) {
     scale: poseScale,
     origin: clamp(stage.y-757*poseScale, upper-504*poseScale, lower-994*poseScale)
   }
+  // On a return visit this one control replaces the hint arrow.
+  // Keep a full 92 units high, independent of the artwork scale.
+  const ry=origin+817*scale
+  const resume={...box(stage.x-119,ry-46,stage.x+119,ry+46),action:'resume',label:0}
   const collided = heading.collided || ending.collided || line.collided || stage.collided ||
     scale < .59 || poseScale < .5
-  return { ...view, heading, ending, line, first, solo, stage, scale, origin, pose, collided }
+  return { ...view, heading, ending, line, first, solo, stage, scale, origin, pose, resume, collided }
 }
 
-export function target(view, round, available, p, chase = false) {
+export function target(view, round, available, p, chase = false, resume = false) {
   if (!view || view.collided || !inside(p, view.safe) || view.blocks.some(r => inside(p, r))) return null
-  if (round.aiming) return 'drop'
+  if (round.aiming) return resume && round.act===1 && inside(p,view.resume) ? 'resume' : 'drop'
   if (!available) return null
   if (round.act === 2 && !chase) return inside(p,view.solo) ? 'again' : null
   if (inside(p,view.first[0])) return 'again'

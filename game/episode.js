@@ -6,6 +6,7 @@ import { makeShot, stepShot, resting, decide, continueFrom } from './serial.js'
 import { soundEvents } from './series-sound.js'
 import { makeStage, seriesHit } from './stage.js'
 import { painter } from './paint.js'
+import { bookmark } from './bookmark.js'
 import { makeScene } from './scene.js'
 import { singleTap } from './tap.js'
 import { asset, sheets } from './art.js'
@@ -56,7 +57,7 @@ export function layoutKey(width, height, ratio, snapshot) {
   return fields.join('|')
 }
 
-export function createEpisode(canvas, ready, resolve = path => path, clip = id => packagedClips[id]()) {
+export function createEpisode(canvas, ready, resolve = path => path, clip = id => packagedClips[id](), archive) {
   const ctx = canvas.getContext('2d')
   const round = newRound()
   const tap = singleTap()
@@ -66,6 +67,12 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   let visible = false, disposed = false, notified = false, drawn = false
   let dimensions = ''
   let shot = null, stage = null, pen = null, loading = false
+
+  let offered=null, resume=null
+  const progress=bookmark(archive,route=>{
+    offered=route
+    if (visible) warm()
+  })
 
   // Decode additional pictures serially, off the critical path. Until all
   // are usable the original ending is a fully functional replay. Retrying
@@ -93,11 +100,16 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (!visible || !render || !view || disposed) return
     ctx.setTransform(canvas.width/view.w, 0, 0, canvas.height/view.h, 0, 0)
     if (shot) stage(view, shot, tap.pressed())
-    else render(view, round, tap.pressed(), !!stage)
+    else {
+      // A returning cloud read cannot change the target under a held finger.
+      if (!tap.pressed()) resume=stage && offered && round.aiming && round.act===1 ? offered : null
+      render(view,round,tap.pressed(),!!stage,resume?.length)
+    }
     drawn = !view.collided
     if (drawn && !notified) {
       notified = true
       ready()
+      if (visible && !disposed) progress.foreground(true)
     }
   }
   function schedule() {
@@ -146,13 +158,22 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (disposed || visible === next) return
     visible = next
     suspend()
-    if (!visible) audio.pause()
-    else refresh()
+    if (!visible) {
+      audio.pause()
+      progress.foreground(false)
+    } else {
+      if (notified) progress.foreground(true)
+      if (offered) warm()
+      refresh()
+    }
   }
 
   function enter(route) {
     shot=route.length ? makeShot(route) : null
+    offered=null
+    resume=null
     if (!shot) Object.assign(round,newRound())
+    progress.record(route)
     audio.pause()
     audio.play('click')
   }
@@ -167,6 +188,9 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
         if (next===null) return
         enter(next)
       }
+    } else if (action==='resume') {
+      if (!resume || !stage || round.act!==1 || !round.aiming) return
+      enter(resume)
     } else if (action==='chase') {
       if (!stage || round.act!==2 || !canChoose(round)) return
       enter([round.previous, round.caught.result])
@@ -190,7 +214,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     const action = tap.event(kind, {
       id: e.pointerId, primary: e.isPrimary !== false && (kind !== 'down' || e.button == null || e.button === 0),
       x, y, time: Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now(),
-      target: point && (shot ? seriesHit(view,shot,point) : target(view,round,canChoose(round),point,!!stage))
+      target: point && (shot ? seriesHit(view,shot,point) : target(view,round,canChoose(round),point,!!stage,!!resume))
     })
     if (action) perform(action)
     else if (before !== tap.pressed()) repaint()
@@ -222,6 +246,9 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     if (disposed) return
     show(false)
     disposed = true
+    progress.destroy()
+    offered=null
+    resume=null
     audio.destroy()
     for (const type of events) canvas.removeEventListener(type, pointer)
     canvas.removeEventListener('pointerleave', cancel)

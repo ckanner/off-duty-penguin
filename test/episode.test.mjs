@@ -59,7 +59,7 @@ function theater(t, options={}) {
     events.push('ready')
     if(options.tapAtReady)tap()
   }
-  const app=createEpisode(canvas,ready,path=>path,create)
+  const app=createEpisode(canvas,ready,path=>path,create,options.archive)
   app.resize(360,780,2,{safeArea:{left:0,top:0,right:360,bottom:780}})
   app.show(true)
   return {app,frames,pending,events,created,step,pointer,tap,draws,layers}
@@ -251,4 +251,49 @@ test('one uninterrupted muted audience can see all seven chapters with no second
   app.destroy()
   await flush()
   assert.equal(frames.size,0)
+})
+
+test('a late bookmark is opt-in and never displaces an ice tap already in progress',async t=>{
+  let deliver
+  const deferred=new Promise(resolve=>{deliver=resolve})
+  const writes=[]
+  const th=theater(t,{archive:{
+    load:()=>deferred,save:async text=>{writes.push(text);return {ok:true,code:0}}
+  }})
+  const {app,events,step,pending,pointer,tap}=th
+  pending.splice(0).forEach(i=>i.onload())
+  await app.loaded
+  assert.deepEqual(events,['ready'])
+  pointer('down',180,409)
+  deliver({ok:true,code:0,exist:true,archive:JSON.stringify({version:1,route:['home','sleep','tea',null,null]})})
+  await flush()
+  await warmCast(pending)
+  step(120)
+  pointer('up',180,409)
+  assert.equal(events.at(-1),'crack')
+  assert.equal(writes.length,0)
+  step(1630)
+  tap(120,546)
+  step(75)
+  tap(180,409)
+  assert.equal(events.at(-1),'click')
+  assert.ok(th.draws.includes('./assets/office.jpg'))
+  assert.equal(writes.length,0)
+  app.destroy()
+})
+
+test('show with a slow load never blocks the ready barrier or resurrects a retired player',async t=>{
+  let deliver
+  const response=new Promise(resolve=>{deliver=resolve})
+  let loads=0
+  const {app,events,pending}=theater(t,{archive:{load:()=>{loads++;return response}}})
+  assert.equal(loads,0)
+  pending.splice(0).forEach(i=>i.onload())
+  await app.loaded
+  assert.deepEqual(events,['ready'])
+  assert.equal(loads,1)
+  app.destroy()
+  deliver({ok:true,code:0,exist:true,archive:JSON.stringify({version:1,route:['bag','voice']})})
+  await flush()
+  assert.equal(pending.length,0)
 })

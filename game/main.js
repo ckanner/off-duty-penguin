@@ -3,7 +3,11 @@ import { connect } from './bridge.js'
 
 // Acquire Ready synchronously. Only the first interactive draw will send it.
 const ready = dy.deferFeedReady()
-const episode = createEpisode(document.getElementById('game'), ready)
+const progress = {
+  load: () => dy.loadArchive(),
+  save: text => dy.saveArchive(text)
+}
+const episode = createEpisode(document.getElementById('game'), ready, undefined, undefined, progress)
 // Keep the host object's methods and their receivers at the SDK boundary.
 const ports = {
   watchAudio: interrupt => {
