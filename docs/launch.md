@@ -1,6 +1,6 @@
 # 发行清单 · 接住我，别接活
 
-**当前决定**　首版已通过[本机模拟器验收](verification.md)。每次改动后的版本另核对[验收记录](accepted-build.md)。尚未上传、扫码、双端实测或投稿。下一步是创作者确认上传范围与素材，再验证 iOS 和 Android。当前进度见[进度表](progress.md)。发布前重新核对[创作指引](https://creator.douyin.com/doubridge/portal/guide)、[投稿门户](https://creator.douyin.com/doubridge/portal)和本机对应版本的手册。
+**当前决定**　三条前情版已通过[本机模拟器验收](accepted-build.md)。每次改动按[验收步骤](verification.md)重新核对。尚未上传、扫码、双端实测或投稿。下一步是创作者确认上传范围与素材，再验证 iOS 和 Android。当前进度见[进度表](progress.md)。发布前重新核对[创作指引](https://creator.douyin.com/doubridge/portal/guide)、[投稿门户](https://creator.douyin.com/doubridge/portal)和本机对应版本的手册。
 
 **复用边界**　在验收工作站运行 `npm run preview -- --check` 确认 ZIP、报告、画面一致。`out/reviewed/project` 为该次装配目录，`out/reviewed/evidence/actions-1/dpr-1-feed-first-screen.png` 为首屏候选。先确认上传端实际采用的项目内容和包身份。工具重新打包时重新核对版本及证据，不能只按文件名认定同包。两个封面都是建议稿，未做线上对照。
 
@@ -12,7 +12,7 @@
 | [封面 B](../release/cover-b.jpg) | 破冰瞬间的惊讶表情，适合先测小图停留。人物、冰和表情同时改变，不能用这组比较单独解释哪一项有效 |
 | [无字版](../release/clean.jpg) | 发布页会叠加名称，或需要调整标题时使用。避免重复标题和画上假的平台按钮 |
 | [三种裁切](../release/crop-study.jpg) | 9∶16 源图按照 1080×1440、起点 y 为 120、240、360 三种假设预检。第二列是居中示例，平台实际偏移待看 |
-| [运行录像生成脚本](../tools/rehearsal.mjs) | 本地执行 `npm run play` 后运行 `node tools/rehearsal.mjs`。需 Chromium 和带 libx264 的 ffmpeg。输出 `out/rehearsal.mp4`，1080×1920，30 fps，时长见文件属性。用程序按时点触屏和推进浏览器帧钟，按动作混入项目原音效，便于完整审片。不要在首玩观察前透露结局 |
+| [运行录像生成脚本](../tools/rehearsal.mjs) | 本地执行 `npm run play` 后运行 `node tools/rehearsal.mjs`。需 Chromium 和带 libx264 的 ffmpeg。输出 `out/rehearsal.mp4`，1080×1920，30 fps，本轮导出 26 秒。用程序按时点触屏和推进浏览器帧钟，按动作混入项目原音效，便于完整审片。不要在首玩观察前透露结局 |
 
 ![两行分别为封面 A 和 B，三列是不同的 3 比 4 裁切位置](../release/crop-study.jpg)
 
@@ -40,7 +40,7 @@
 
 ## 发布顺序
 
-1. **确认权限和候选。** 完成 [官方装配与验收](verification.md) 及 [#16](https://github.com/ckanner/off-duty-penguin/issues/16)。记录提交、CLI/SDK 版本、ZIP SHA-256、封面 SHA-256、验收时间和异常。任一玩法、资源、SDK 或打包结果变更，重新固定版本并补足对应证据。不要上传浏览器的 HTML、工程源码 ZIP、录屏或本地预览截图。
+1. **确认权限和候选。** 完成 [官方装配与验收](verification.md) 及本版 [#28](https://github.com/ckanner/off-duty-penguin/issues/28)。记录提交、CLI/SDK 版本、ZIP SHA-256、封面 SHA-256、验收时间和异常。任一玩法、资源、SDK 或打包结果变更，重新固定版本并补足对应证据。不要上传浏览器的 HTML、工程源码 ZIP、录屏或本地预览截图。
 2. **区分草稿。** 上传前核对账号、未投稿旧任务、已发布任务及本地项目状态。新的私有候选目录不会自动继承旧目录中的草稿 ID。若已有同名或未投稿内容，先核实目标并明确续传或新建。保留版本号和服务端处理结果在本机。不要把状态文件发到 GitHub。
 3. **创作者确认上传。** 确认实际标题、封面和本次操作。核对真实同版首屏 `dpr-1-feed-first-screen.png`，有宿主叠层且无加载占位。进入候选的项目目录，按官方 `upload --help` 选择对应模式。首次上传可用下方命令示例。若处理超时，先查询状态。平台处理完成后另核对样式结果，待审、失败与通过分开记录。
 4. **真实设备。** 从当前版本的扫码入口在 iOS 与 Android 各走一遍[真机表](../release/device-check.csv)。记录包和平台版本号、机型、系统和抖音版本。检查实际发布页可用的最低版本，保留端内验证。复测不得沿用另一版截图。严重遮挡、误触吞上下划、连点误跳、回前台白屏、无交互或音量异常均暂停投稿。

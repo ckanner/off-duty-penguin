@@ -12,12 +12,13 @@
 
 **三条衔接**　第一幕的三个结果分别带出一条语音前情。第二幕都能接住被子或语音。`npm run study` 生成仅第二幕入口文案不同的两份离线对照。发行版显示「接被子」。
 
-**本机验收**　首版小站包已核，改编后需独立完成同包复审。见[交付进度](docs/progress.md)。首次从公开仓库检出请先看[本地验收与打包](docs/verification.md)，仓库不包含官方 SDK、登录状态或已核 ZIP。未在手机端验收或投稿。
+**本机验收**　[三条前情版](docs/accepted-build.md)已完成本机同包复核。188 次模拟器点按，两档各走完六条路线。见[交付进度](docs/progress.md)。首次从公开仓库检出请先看[本地验收与打包](docs/verification.md)，仓库不包含官方 SDK、登录状态或已核 ZIP。未在手机端验收或投稿。
 
 可点击的八张分镜稿可直接打开 `design/index.html`。小站项目入口位于 [game](game)。
 
 **一局有结局，第二幕自己选。** 看完第一幕可以重来，也可以接被子。工作调了个方向，这次是老板的 59 秒语音。
 
+- [本机试玩、路线与验收记录](docs/accepted-build.md) · [三条前情对照图](docs/storyboards.jpg)
 - [首集方案与四轮稿取舍](docs/episode.md)
 - [美术与交互规格](docs/design.md) · [设计稿源文件](design/index.html)
 - [排期、验收与进度](docs/progress.md)
