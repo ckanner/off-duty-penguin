@@ -1,0 +1,233 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "drop-1",
+      "name": "第1轮，看沙发位置放下企鹅和包，等待结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "right.png"
+    },
+    {
+      "id": "bonus-1",
+      "name": "第1轮，看第二幕与上一幕的衔接",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.545,
+          "y": 0.332,
+          "width": 0.172,
+          "height": 0.073,
+          "min_fraction": 0.45
+        },
+        "appear": "second.png"
+      },
+      "target": "bonus.png"
+    },
+    {
+      "id": "cover-1",
+      "name": "第1轮，对着移动中的沙发松手并看第二个结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.325,
+          "y": 0.688,
+          "width": 0.085,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "replay.png"
+      },
+      "target": "sofa-sleep.png"
+    },
+    {
+      "id": "replay-1",
+      "name": "第1轮，再玩一局回到第一幕",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "replay.png"
+    },
+    {
+      "id": "drop-2",
+      "name": "第2轮，看沙发位置放下企鹅和包，等待结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "sofa-home.png"
+    },
+    {
+      "id": "bonus-2",
+      "name": "第2轮，看第二幕与上一幕的衔接",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.545,
+          "y": 0.332,
+          "width": 0.172,
+          "height": 0.073,
+          "min_fraction": 0.45
+        },
+        "appear": "second.png"
+      },
+      "target": "bonus.png"
+    },
+    {
+      "id": "cover-2",
+      "name": "第2轮，对着移动中的沙发松手并看第二个结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.325,
+          "y": 0.688,
+          "width": 0.085,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "replay.png"
+      },
+      "target": "left.png"
+    },
+    {
+      "id": "replay-2",
+      "name": "第2轮，再玩一局回到第一幕",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "replay.png"
+    },
+    {
+      "id": "drop-3",
+      "name": "第3轮，看沙发位置放下企鹅和包，等待结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.68,
+          "y": 0.688,
+          "width": 0.08,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "bonus.png"
+      },
+      "target": "sofa-home.png"
+    },
+    {
+      "id": "bonus-3",
+      "name": "第3轮，看第二幕与上一幕的衔接",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.545,
+          "y": 0.332,
+          "width": 0.172,
+          "height": 0.073,
+          "min_fraction": 0.45
+        },
+        "appear": "second.png"
+      },
+      "target": "bonus.png"
+    },
+    {
+      "id": "cover-3",
+      "name": "第3轮，对着移动中的沙发松手并看第二个结局",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.325,
+          "y": 0.688,
+          "width": 0.085,
+          "height": 0.022,
+          "min_fraction": 0.92
+        },
+        "appear": "replay.png"
+      },
+      "target": "sofa-sleep.png"
+    },
+    {
+      "id": "replay-3",
+      "name": "第3轮，再玩一局回到第一幕",
+      "scene": "feed",
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "region_change": {
+          "x": 0.315,
+          "y": 0.319,
+          "width": 0.33,
+          "height": 0.109,
+          "min_fraction": 0.4
+        },
+        "appear": "first.png"
+      },
+      "target": "replay.png"
+    }
+  ]
+}

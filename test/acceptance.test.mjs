@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { verifyPreview, verifyPackage } from '../tools/acceptance.mjs'
 import sharp from 'sharp'
-import { verifyOutcomes, verifyOpening, verifyInventory } from '../tools/outcomes.mjs'
+import { verifyOutcomes, verifyOpening, verifyInventory, verifyReply } from '../tools/outcomes.mjs'
 const sample={sha256:'a'.repeat(64),cli:'unit-test',sdk:'3',projectSDK:'c'.repeat(64)}
 
 function examples() {
@@ -75,16 +75,25 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
   const passed={status:'passed'}
   const ok={ok:true,errors:[],warnings:[],container:passed,api_compatibility:passed,
     build_meta:{sdk_version:'3',cli_version:'unit-test',sdk_sha256:sample.projectSDK.slice(0,12)},
-    language_compatibility:passed,package:{main:{compressed_bytes:123}}}
-  const identity={...sample,bytes:158}
+    language_compatibility:passed,package:{zip_bytes:158,main:{compressed_bytes:123}},files:21}
+  const identity={...sample,bytes:158,archive:{entries:21,zipBytes:158,mainBytes:123,preflightDelta:0}}
   const captured={ok:true,sha256:identity.sha256,findings:[],
     checks:{'check-zip':0,'static-zip':0,'actions-1':0}}
-  const data={checked:ok,packed:{...ok,...identity},zipCheck:ok,identity,captured,
+  const data={checked:ok,packed:{...ok,...identity},zipCheck:ok,identity,captured,inspection:{...identity.archive},
     canvas:{...ok,targets:{'web-policy-v1':'v1'}},android:{...ok,targets:{'android-detail-41.5.0-sample':'sample'}}}
   verifyPackage(data)
+  const preflight={...ok,package:{zip_bytes:159,main:{compressed_bytes:124}}}
+  const separate={...identity,archive:{...identity.archive,preflightDelta:1}}
+  verifyPackage({...data,checked:preflight,identity:separate})
+  assert.throws(()=>verifyPackage({...data,checked:preflight}))
+  assert.throws(()=>verifyPackage({...data,checked:preflight,identity:separate,zipCheck:preflight}))
+  verifyPackage({...data,zipCheck:preflight,inspection:{...identity.archive,preflightDelta:1}})
   for (const fault of [
     x=>{x.captured.sha256='b'.repeat(64)},
     x=>{x.packed.bytes++},
+    x=>{x.packed.files++},
+    x=>{x.identity.archive.mainBytes++},
+    x=>{x.identity.archive.zipBytes++},
     x=>{x.packed.build_meta.sdk_sha256='wrong'},
     x=>{delete x.captured.checks['static-zip']},
     x=>{x.captured.checks['actions-1']=5},
@@ -99,11 +108,29 @@ test('package checks cannot approve another ZIP, a missing check, or a warning',
 })
 
 test('coverage on one DPR cannot fill a missing ending on the other', () => {
-  const states=['first','second','home','bag','both','voice','sleep']
-  const first={dpr:1,states}, second={dpr:2,states:[...states]}
-  verifyOutcomes([[first,second]])
-  second.states.splice(4,1)
-  assert.throws(()=>verifyOutcomes([[first,second]]),/DPR 2 missing both/)
+  const routes = ['home','both','bag'].flatMap(a=>['sleep','voice'].map(b=>
+    [1,2].map(dpr=>({dpr,states:[a,'second',b,'first']}))))
+  verifyOutcomes(routes)
+  routes[3].pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 2 missing full path both -> voice/)
+  routes[2].pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 2 missing both/)
+  routes[0][0].states.pop()
+  assert.throws(()=>verifyOutcomes(routes),/DPR 1 incomplete path/)
+})
+
+test('a reply has to match the immediately preceding catch in the same image sequence', async () => {
+  const blank=()=>sharp({create:{width:390,height:761,channels:3,background:'#092639'}})
+  for (const a of ['home','both','bag']) {
+    const frame=await blank().composite([{input:'qa/markers/from-'+a+'.png',left:88,top:328}])
+      .removeAlpha().raw().toBuffer()
+    for (const b of ['home','both','bag']) {
+      if (a===b) await verifyReply(frame,b)
+      else await assert.rejects(verifyReply(frame,b),/Wrong or absent reply/)
+    }
+    await assert.rejects(verifyReply(await blank().raw().toBuffer(),a),/Wrong or absent reply/)
+    await assert.rejects(verifyReply(frame,'voice'),/No preceding first catch/)
+  }
 })
 
 test('a missing or empty startup screenshot fails even when the report is green', async () => {

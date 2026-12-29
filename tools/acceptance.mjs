@@ -1,7 +1,31 @@
 // Read only CLI output. A valid file and zero exit code alone don't prove the player saw a result.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { tmpdir } from 'node:os'
+import { relative, join } from 'node:path'
+import { cp, realpath } from 'node:fs/promises'
 
-export function verifyPackage({checked, packed, zipCheck, canvas, android, identity, captured}) {
+export function verifyArchive(root, session) {
+  const script=fileURLToPath(new URL('./archive.py',import.meta.url))
+  const args=['-B',script,root]
+  if(session) args.push(session)
+  return JSON.parse(execFileSync('python3',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}))
+}
+
+// Copy only the local CLI's own export check, before its temporary files
+// disappear. Subsequent verification uses the retained files exclusively.
+export async function retainInspection(root,session,zipCheck) {
+  assert.equal(await realpath(zipCheck.project),await realpath(join(root,'episode.zip')))
+  const product=await realpath(zipCheck.product)
+  const name=relative(await realpath(tmpdir()),product).replaceAll('\\','/')
+  assert.match(name,/^douyin-export-build-\d+\/product$/)
+  await cp(product,join(session,'inspected'),{recursive:true,errorOnExist:true,force:false})
+  return verifyArchive(root,session)
+}
+
+export function verifyPackage({checked, packed, zipCheck, canvas, android, identity, captured, inspection}) {
+  assert.deepEqual({...inspection,preflightDelta:0},{...identity.archive,preflightDelta:0})
   for (const [name, report] of Object.entries({checked,packed,zipCheck,canvas,android})) {
     assert.equal(report.ok,true,name)
     if (name !== 'packed' || 'errors' in report) assert.deepEqual(report.errors,[],name+' errors')
@@ -11,7 +35,12 @@ export function verifyPackage({checked, packed, zipCheck, canvas, android, ident
       assert.equal(report[gate].status,'passed',name+' '+gate)
     }
     assert.ok(report.package.main.compressed_bytes>0)
-    assert.equal(report.package.main.compressed_bytes,packed.package.main.compressed_bytes)
+    // check and check-zip estimate the sizes of their own build products.
+    // The archived file's size is exact. Both estimates are independently
+    // reconciled to their retained products by verifyArchive.
+    const delta=name==='checked'?identity.archive.preflightDelta:name==='zipCheck'?inspection.preflightDelta:0
+    assert.equal(report.package.main.compressed_bytes,identity.archive.mainBytes+delta)
+    assert.equal(report.package.zip_bytes,identity.archive.zipBytes+delta)
     assert.equal(report.build_meta.sdk_version,identity.sdk)
     assert.equal(report.build_meta.cli_version,identity.cli)
     assert.match(identity.projectSDK,/^[a-f0-9]{64}$/)
@@ -22,6 +51,8 @@ export function verifyPackage({checked, packed, zipCheck, canvas, android, ident
   assert.match(identity.sha256,/^[a-f0-9]{64}$/)
   assert.equal(packed.sha256,identity.sha256)
   assert.equal(packed.bytes,identity.bytes)
+  assert.equal(identity.archive.zipBytes,identity.bytes)
+  assert.equal(identity.archive.entries,packed.files)
   assert.equal(captured.ok,true)
   assert.equal(captured.sha256,identity.sha256)
   assert.deepEqual(captured.findings,[])

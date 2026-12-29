@@ -2,12 +2,13 @@
 // works or place account-bearing output in version control.
 import { spawnSync, execFileSync } from 'node:child_process'
 import { homedir, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, resolve, basename } from 'node:path'
 import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { plans, evidenceKey } from './plans.mjs'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
-import { verifyPackage, verifyPreview } from './acceptance.mjs'
+import { retainInspection, verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
 
 const cli = 'douyin-interact-bridge-cli'
 const skill = process.env.DOUYIN_INTERACT_BRIDGE_SKILL_DIR ||
@@ -59,13 +60,15 @@ async function candidate() {
   } finally { await rm(tmp,{recursive:true,force:true}) }
   const {total} = await exportMedia(project)
   const checked = await run('check',cli,['check',project,'--platform','mobile','--json'],join(root,'check'))
+  if (resolve(checked.product)!==join(project,'.douyin-interact-bridge-cli','build')) throw Error('Unexpected build directory')
+  await cp(checked.product,join(root,'preflight'),{recursive:true})
   const packed = await run('pack',cli,['pack',project,'--platform','mobile','--out',zip,'--json'],join(root,'pack'))
   const size = (await stat(zip)).size
   if (size <= 0 || size >= 50*1024*1024) throw Error('Invalid ZIP size')
   const digest = await sha(zip)
   const plan = resolve('qa/feed.json')
-  const identity = {source,cli:version.version,sdk:version.sdk_version,mediaBytes:total,bytes:size,sha256:digest,
-    actions:await sha(plan),projectSDK:await sha(join(project,'douyin-interact-bridge-sdk.js'))}
+  const identity = {source,archive:verifyArchive(root),cli:version.version,sdk:version.sdk_version,mediaBytes:total,bytes:size,sha256:digest,
+    actions:await sha(plan),profiles:await evidenceKey(resolve('.')),projectSDK:await sha(join(project,'douyin-interact-bridge-sdk.js'))}
   await writeFile(join(root,'candidate.json'),JSON.stringify(identity,null,2)+'\n')
   console.log('ZIP SHA-256',digest,'bytes',size,'main compressed bytes',
     packed.package?.main?.compressed_bytes ?? checked.package?.main?.compressed_bytes ?? 'see report')
@@ -74,6 +77,7 @@ async function candidate() {
   const json = async path => JSON.parse(await readFile(path,'utf8'))
   // All sessions point at this exact ZIP. Exercise discrete taps only in Feed.
   async function exercise(dir, actionPlan, label) {
+    console.log('Testing',label,'on both densities')
     const base = join(root,dir)
     if (dir) await mkdir(base)
     const actionHash = await sha(actionPlan)
@@ -82,7 +86,8 @@ async function candidate() {
     const file = name => join(base,'evidence',name)
     const zipCheck = await json(file('check-zip.json'))
     const canvas = await json(file('static-zip.json'))
-    verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured})
+    const inspection=await retainInspection(root,base,zipCheck)
+    verifyPackage({checked,packed,zipCheck,canvas,android,identity,captured,inspection})
     if (await sha(actionPlan)!==actionHash) throw Error('Action plan changed')
     return verifyPreview(await json(file('actions-1.json')),
       await readFile(file('actions-1.log'),'utf8'),identity,await json(actionPlan))
@@ -91,10 +96,12 @@ async function candidate() {
   const cold = await run('cold',cli,['preview',zip,'--no-open','--port','0','--selftest-browser','auto',
     '--scene','detail','--evidence',join(root,'direct'),'--json'],join(root,'direct-result'))
   const direct = verifyPreview(cold,await readFile(join(root,'direct-result.log'),'utf8'),identity)
-  await exercise('miss',resolve('qa/markers/opposite.json'),'opposite')
-  await exercise('near',resolve('qa/markers/timing.json'),'timing')
+  const coldFrames=cold.selftest.evidence.map(f=>basename(f))
+  if (coldFrames.length!==1 || !/^dpr-1-detail-init-\d+\.png$/.test(coldFrames[0])) throw Error('Unexpected Detail evidence')
+  const launchScreen=await sha(join(root,'direct',coldFrames[0]))
+  for (const {folder,path,name} of plans.slice(1)) await exercise(folder,resolve(path),name)
   if (await sha(zip) !== digest || await sha(plan) !== identity.actions) throw Error('Candidate changed')
-  await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct},null,2)+'\n')
+  await writeFile(join(root,'local-checks.json'),JSON.stringify({identity,feed,direct,launchScreen},null,2)+'\n')
   execFileSync(process.execPath,['tools/preview.mjs','--check',root],{stdio:'inherit'})
   console.log('Review the actual screens, timing and device behavior.')
 }
