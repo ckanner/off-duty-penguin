@@ -9,7 +9,7 @@ const cuts={
  quilt:['props',4,712,615,472], voice:['props',634,770,602,351],
  ice:['ice',16,54,1478,936]
 }
-function board(el,key,mask=false,offset=0){
+function board(el,key,mask=false,offset=0,origin='home'){
  const c=el.getContext('2d')
  const aim=key==='first'||key==='second'||key==='crack'
  const second=key==='second',end2=key==='sleep'||key==='voice'
@@ -62,7 +62,16 @@ function board(el,key,mask=false,offset=0){
    couch(sx,1001,219)
    if(second){
     sprite('tired',sx,950,141)
-    bubble(269,579,170);sprite('quilt',458,577,176,-.08)
+    // Keep the left caption with the source of the message, away from the cue.
+    if(origin==='home'){
+      for(const x of [179,191]) {
+        c.beginPath();c.moveTo(x,525);c.lineTo(x+8,542);c.strokeStyle='#ffcf8e';c.lineWidth=5;c.stroke()
+      }
+    } else sprite('bag',origin==='both'?269:215,636,74,origin==='both'?-.03:-.68)
+    bubble(269,579,170);
+    const row=['home','both','bag'].indexOf(origin)
+    c.drawImage(art.words,0,1980+row*96,576,96,151,695,236,39)
+    sprite('quilt',458,577,176,-.08)
     star(392,470,15);star(524,655,10)
    }else{
     const split=key==='crack'?1:0
@@ -118,21 +127,25 @@ function board(el,key,mask=false,offset=0){
  c.restore()
 }
 const stage=document.querySelector('#stage')
-let screen='first'
+let screen='first', origin='home'
 const info={
  first:'第一幕　·　沙发滑到左侧，才会只接到企鹅。点画面演示开冰，或直接选其他结局。',
  crack:'松手后　·　锁住刚才看见的落点。这里只展示拆开的中间帧，点击再往下看。',
  home:'接对了　·　保留完整结果。点重来，或自愿挑战被子。',
  both:'刚好压线　·　公文包挤上来。第一幕失手也能选下一幕。',
  bag:'过早或过晚　·　工作上座，企鹅滚到地毯。让用户一眼看懂失误。',
- second:'第二幕　·　企鹅坐好，换边接被子。点画面演示结局。',
+ second:'第二幕　·　换边接被子。点画面演示入睡，点「接语音」看另一种结局。',
  sleep:'接对了　·　被子有重量，落下时遮住领带，露出表情。点按钮回到第一幕。',
  voice:'失手了　·　把语音当被子，静音也看得出笑点。点按钮重新开局。'
 }
 function show(key){
  screen=key
- board(stage,key,document.querySelector('#mask').checked)
- document.querySelector('#note').textContent=info[key]
+ if(['home','both','bag'].includes(key))origin=key
+ if(key==='first')origin='home'
+ document.querySelector('#origins').hidden=key!=='second'
+ document.querySelector('input[value="'+origin+'"]').checked=true
+ board(stage,key,document.querySelector('#mask').checked,0,origin)
+ document.querySelector('#note').textContent=info[key]+(key==='second'?' 前情回应「'+penguinReplies[origin]+'」。':'')
  document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
  document.querySelector('#num').textContent='0'+(boards.indexOf(key)+1)+' / 08'
  document.querySelector('#walk').hidden=!(key==='first'||key==='second'||key==='crack')
@@ -140,12 +153,22 @@ function show(key){
  document.querySelector('#bonus').hidden=document.querySelector('#repeat').hidden
  document.querySelector('#finish').hidden=!['sleep','voice'].includes(key)
 }
-window.ready=Promise.all(['characters','props','room','ice','words'].map(async k=>{
+window.ready=Promise.all(['characters','props','room','ice'].map(async k=>{
  const image=new Image()
- image.src=(k==='words'?'':'raw/')+k+'.png'
+ image.src='raw/'+k+'.png'
  await image.decode()
  art[k]=image
-})).then(()=>{
+})).then(async()=>{
+ await loadType()
+ const update=()=>{
+   const alt=document.querySelector('#alt').checked
+   art.words=typeset(alt)
+   document.querySelector('#bonus').setAttribute('aria-label',alt?'躲开语音':'接被子')
+ }
+ update()
+ document.querySelector('#large').onchange=()=>stage.scrollIntoView({block:'start'})
+ document.querySelector('#alt').onchange=()=>{update();show(screen)}
+ document.querySelectorAll('[name=origin]').forEach(input=>input.onchange=()=>{origin=input.value;show('second')})
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>show(b.dataset.key))
  document.querySelector('#mask').oninput=()=>show(screen)
  document.querySelector('#walk').onclick=()=>show(screen==='first'?'crack':screen==='second'?'sleep':'home')

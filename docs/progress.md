@@ -18,7 +18,19 @@
 | M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 16、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
 | M5 | [#9 玩家与运营](https://github.com/ckanner/off-duty-penguin/issues/9) | 5 后可排错，线上观察依赖 8 | 真实首玩、来源、D1 与 D7 | 待实际观察 |
 
-## 2026-12-29 验收更新
+## M4.1　首发前创作复审
+
+[里程碑和进度](https://github.com/ckanner/off-duty-penguin/milestone/7)　·　先审[分镜](design.md)，再实施。M5 的真机与真人工作保持独立。
+
+| 工作 | 顺序与验收 | 进展 |
+|---|---|---|
+| [#25 分镜复审](https://github.com/ckanner/off-duty-penguin/issues/25) | 起点。三条衔接、两种按钮、八张主画面 | 已出图，随分支评审 |
+| [#26 两幕演出](https://github.com/ckanner/off-duty-penguin/issues/26) | 25 后。六种组合、表演和重开 | 待集成 |
+| [#27 发行准备](https://github.com/ckanner/off-duty-penguin/issues/27) | 可与 26 并行。首玩对照、封面、话题、申请和归因 | 待核对 |
+| [#28 同包复验](https://github.com/ckanner/off-duty-penguin/issues/28) | 26 后。双密度实图、触摸与反例 | 待取证 |
+| [#29 交付](https://github.com/ckanner/off-duty-penguin/issues/29) | 27、28 后。核对源码、候选与交付件 | 待复审 |
+
+## 2026-12-29 首版验收更新
 
 已确认 CLI 创作权限。相同 ZIP 上的三组 Feed 操作共 44 步，两档均实际达到五个结局。独立详情冷启动另测。可重开本机模拟器，尚未上传、真机测试或投稿。实际获客与留存仍待首玩观察和线上数据。
 
