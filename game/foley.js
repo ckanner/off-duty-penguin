@@ -98,5 +98,5 @@ export function soundBank(create) {
     clips.clear()
     interruptedClips.clear()
   }
-  return { prime, action, update, pause, interrupt, destroy }
+  return { prime, play, action, update, pause, interrupt, destroy }
 }

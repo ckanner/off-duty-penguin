@@ -34,6 +34,8 @@ jobs:
           CHROMIUM="$(command -v google-chrome)" node tools/journeys.mjs
           CHROMIUM="$(command -v google-chrome)" node tools/takes.mjs
           CHROMIUM="$(command -v google-chrome)" node tools/study.mjs
+      - name: Check the choices, forms and six endings at two densities
+        run: CHROMIUM="$(command -v google-chrome)" node tools/season-play.mjs
       - name: Attach just the offline player and its visible outcomes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -43,5 +45,12 @@ jobs:
             out/paths/dpr1-*.png
             out/paths/dpr2-*.png
             out/takes/proof.jpg
+            out/season/paths.json
+            out/season/dpr1-lost.png
+            out/season/dpr1-all.png
+            out/season/dpr1-guest.png
+            out/season/dpr1-carpet.png
+            out/season/dpr1-duty.png
+            out/season/dpr1-hired.png
           if-no-files-found: error
           retention-days: 14

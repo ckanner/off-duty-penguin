@@ -67,7 +67,8 @@ export async function sessions(root) {
 // Fail closed when the authored sources or any assertion input drifts.
 // Documentation and the install-specific SDK are accounted for separately.
 export async function evidenceKey(root) {
-  const files = [...sources.map(s=>'game/'+s), 'qa/feed.json', 'tools/media.mjs',
+  const files = [...sources.map(s=>'game/'+s), 'qa/feed.json', 'tools/media.mjs', 'tools/plates.mjs',
+    ...(await readdir(join(root,'design/season/plates'))).map(s=>'design/season/plates/'+s),
     'design/words.png', ...sounds.map(s=>'foley/'+s+'.mp3'),
     ...(await readdir(join(root,'design/raw'))).filter(s=>s.endsWith('.png')).map(s=>'design/raw/'+s),
     ...(await readdir(join(root,'qa/markers'))).filter(s=>/\.(png|json)$/.test(s)).map(s=>'qa/markers/'+s)]

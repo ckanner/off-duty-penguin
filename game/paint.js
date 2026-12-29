@@ -1,4 +1,9 @@
 import { sheets, cuts, titles, replies } from './art.js'
+import { seriesSheets, seriesCuts } from './plates.js'
+import { titlesigns } from './types.js'
+
+const dimensions = {...sheets,...seriesSheets}
+const cast = {...cuts,...seriesCuts}
 
 const tau = Math.PI * 2
 
@@ -12,7 +17,7 @@ function layer(width, height) {
 export function painter(c, images) {
   function part(sheet, l, t, w, h, x, y, width, height) {
     const img = images[sheet]
-    const dx = img.width / sheets[sheet][0], dy = img.height / sheets[sheet][1]
+    const dx = img.width / dimensions[sheet][0], dy = img.height / dimensions[sheet][1]
     c.drawImage(img, l*dx, t*dy, w*dx, h*dy, x - width/2, y - height/2, width, height)
   }
 
@@ -46,7 +51,7 @@ export function painter(c, images) {
 
   function sprite(name, x, y, width, angle = 0, squash = 1, detail) {
     if (width <= .1) return
-    const [sheet, l, t, w, h] = cuts[name]
+    const [sheet, l, t, w, h] = cast[name]
     c.save()
     c.translate(x, y)
     if (angle) c.rotate(angle)
@@ -147,24 +152,33 @@ export function painter(c, images) {
     part('words', 0, 252*titles.indexOf(key), 872, 252, box.x, box.y+yOffset, w, w*252/872)
     c.restore()
   }
-  function button(hit, pressed) {
+  function sign(key,x,y,width,height=Infinity) {
+    const cut=titlesigns[key]
+    const ratio=Math.min(width/cut[3],height/cut[4])
+    if (ratio>0) part(...cut,x,y,ratio*cut[3],ratio*cut[4])
+  }
+  function button(hit, pressed, caption) {
     const {left, right, top, label} = hit
     const w = right - left, offset = pressed ? 4 : 0
     rounded(left, top+5, w, 87, 44, label ? '#a9481d' : '#081d24')
     rounded(left, top+offset, w, 86, 43, label ? '#ffe2ac' : '#97b8bc')
     rounded(left, top+4+offset, w, 82, 41, label ? '#ffbc68' : '#174452')
+    if (caption) {
+      sign(caption,(left+right)/2,top+46+offset,w-20,54)
+      return
+    }
     const scale = Math.min(1, w / (label === 0 ? 122 : label === 1 ? 158 : 190))
     part('words', (label % 2)*436, 1764 + (label > 1 ? 108 : 0), 436, 108,
       (left+right)/2, top+46+offset, 218*scale, 54*scale)
   }
-  function room(view, zoom, origin = view.origin, scale = view.scale) {
+  function room(view, zoom, origin = view.origin, scale = view.scale, scene = 'room') {
     // Pin the wall/floor seam to the sofa as the camera pushes in.
     const {w, h, cx} = view
     const bh = Math.max(h, 1560*scale) * (1 + .487*zoom)
     const bw = Math.max(w, bh*720/1560)
     const seam = origin + scale*(1001 - 270*zoom)
     const top = Math.max(h-bh, Math.min(0, seam - bh*1001/1560))
-    c.drawImage(images.room, cx-bw/2, top, bw, bh)
+    c.drawImage(images[scene], cx-bw/2, top, bw, bh)
     c.drawImage(floorShade,0,h*.54,w,h*.46)
   }
   function reply(origin) {
@@ -230,5 +244,5 @@ export function painter(c, images) {
       star(507, 666, 31, '#fffef0')
     }
   }
-  return { room, couch, heading, button, prism, sprite, star, oval, reply }
+  return { room, couch, heading, button, prism, sprite, star, oval, reply, rounded, sign, part }
 }

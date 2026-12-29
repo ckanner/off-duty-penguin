@@ -35,8 +35,8 @@ try {
   await tap(235,448)
   await buttons(0)
   await tap(232,240)
-  await buttons(1)
-  await tap(180,448)
+  await buttons(2)
+  await tap(120,448)
   await buttons(0)
   for (const [width,height] of [[390,844], [1280,860], [320,568]]) {
     await page.setViewportSize({width,height})

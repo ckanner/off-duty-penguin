@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createEpisode } from '../game/episode.js'
+import { seriesSheets } from '../game/plates.js'
 import { sheets } from '../game/art.js'
 
 function theater(t, options={}) {
@@ -31,7 +32,7 @@ function theater(t, options={}) {
   }}
   globalThis.window=new EventTarget()
   globalThis.Image=class{
-    set src(path){this.path=path;[this.width,this.height]=sheets[path.split('/').pop().split('.')[0]];pending.push(this)}
+    set src(path){this.path=path;[this.width,this.height]={...sheets,...seriesSheets}[path.split('/').pop().split('.')[0]];pending.push(this)}
     get src(){return this.path}
   }
   globalThis.requestAnimationFrame=fn=>{frames.set(++next,fn);return next}
@@ -154,4 +155,100 @@ test('a late successful load cannot resurrect a destroyed episode',async t=>{
   assert.deepEqual(created,['crack'],'no further media created after teardown')
   assert.equal(clip.onended,null)
   assert.deepEqual(layers,[],'no offscreen buffers allocated after disposal')
+})
+
+const flush=()=>new Promise(resolve=>setImmediate(resolve))
+async function warmCast(pending) {
+  for (let i=0;i<7;i++) {
+    assert.equal(pending.length,1)
+    pending.pop().onload()
+    await flush()
+  }
+  assert.equal(pending.length,0)
+}
+async function opening(theatre) {
+  assert.equal(theatre.pending.length,5)
+  theatre.pending.splice(0).forEach(i=>i.onload())
+  await theatre.app.loaded
+  assert.equal(theatre.pending.length,0)
+  theatre.tap()
+  theatre.step(1650)
+  theatre.tap(232,546)
+  theatre.step(670)
+  theatre.tap()
+  theatre.step(1560)
+}
+
+test('a late sequel cannot steal a finger held on the former replay button',async t=>{
+  const th=theater(t)
+  const {app,frames,draws,events,tap,pointer,pending,step}=th
+  await opening(th)
+  assert.equal(frames.size,0)
+  assert.equal(draws.includes('./assets/tickets.png'),false)
+  const last=events.at(-1)
+  pointer('down',231,546)
+  await warmCast(pending)
+  assert.equal(draws.at(-1),'./assets/tickets.png')
+  pointer('up',231,546)
+  assert.equal(frames.size,0)
+  assert.equal(events.at(-1),last)
+  tap(231,546)
+  assert.ok(draws.includes('./assets/premiere.png'))
+  assert.equal(frames.size,1)
+  tap()
+  step(375)
+  app.show(false)
+  const sounds=events.slice()
+  step(3900)
+  assert.deepEqual(events,sounds)
+  app.show(true)
+  step(1510)
+  assert.equal(events.filter(k=>k==='pearls').length,1)
+  assert.equal(events.filter(k=>k==='paw').length,1)
+  assert.equal(events.filter(k=>k==='ready').length,1)
+  assert.equal(frames.size,0)
+  app.destroy()
+})
+
+test('a damaged later image permits replay, resumes decoding and does not replace the initial barrier',async t=>{
+  const warn=t.mock.method(console,'warn',()=>{})
+  const th=theater(t)
+  const {app,pending,frames,tap,step,events}=th
+  await opening(th)
+  pending.pop().onerror()
+  await flush()
+  assert.equal(warn.mock.callCount(),1)
+  tap(180,546)
+  assert.equal(frames.size,1)
+  await warmCast(pending)
+  step(81)
+  tap()
+  assert.equal(events.at(-1),'crack')
+  app.destroy()
+})
+
+test('one uninterrupted muted audience can see all seven chapters with no second ready or timer',async t=>{
+  const th=theater(t,{clip(){return {play(){return Promise.reject({name:'NotAllowedError'})},pause(){}}}})
+  await opening(th)
+  const {app,pending,frames,draws,tap,step,events}=th
+  await warmCast(pending)
+  for(const [n,isTimed] of [[2,true],[3,false],[4,true],[5,false],[6,true],[7,false]]) {
+    tap(232,546)
+    step(131)
+    const start=draws.length
+    if(isTimed)tap()
+    else tap(232,546)
+    step(2451)
+    assert.equal(frames.size,0,'episode '+n)
+    const assets=draws.slice(start)
+    assert.ok(assets.includes('./assets/'+(n===7?'roof':n>=5?'office':'room')+'.jpg'))
+    assert.ok(assets.includes('./assets/premiere.png'))
+    assert.ok(assets.includes('./assets/tickets.png'))
+  }
+  assert.deepEqual(events,['ready'])
+  tap(120,546)
+  assert.ok(frames.size)
+  app.destroy()
+  await flush()
+  assert.equal(frames.size,0)
 })

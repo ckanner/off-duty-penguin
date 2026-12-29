@@ -6,6 +6,7 @@ import { join, resolve, basename } from 'node:path'
 import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { plans, evidenceKey } from './plans.mjs'
+import { exportPlates } from './plates.mjs'
 import { exportMedia } from './media.mjs'
 import { copySources } from './sources.mjs'
 import { retainInspection, verifyArchive, verifyPackage, verifyPreview } from './acceptance.mjs'
@@ -58,7 +59,7 @@ async function candidate() {
     // Keep the exact template as a private sibling so upgrades can be reviewed.
     await cp(ref,join(root,'reference'),{recursive:true})
   } finally { await rm(tmp,{recursive:true,force:true}) }
-  const {total} = await exportMedia(project)
+  const total = (await exportMedia(project)).total + (await exportPlates(project)).total
   const checked = await run('check',cli,['check',project,'--platform','mobile','--json'],join(root,'check'))
   if (resolve(checked.product)!==join(project,'.douyin-interact-bridge-cli','build')) throw Error('Unexpected build directory')
   await cp(checked.product,join(root,'preflight'),{recursive:true})

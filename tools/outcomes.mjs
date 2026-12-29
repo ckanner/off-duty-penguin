@@ -8,7 +8,7 @@ import sharp from 'sharp'
 const markers=fileURLToPath(new URL('../qa/markers/',import.meta.url))
 const first=['home','both','bag'], second=['sleep','voice']
 const areas={first:[109,169,172,20],second:[109,169,172,20],
-  bonus:[207,517,84,32],retry:[98,518,64,31],replay:[145,517,100,32]}
+  bonus:[207,517,84,32],retry:[98,518,64,31],chase:[207,517,84,32]}
 for(const key of [...first,...second]) {
   areas[key]=[103,147,184,41]
   areas[key+'-line']=[84,190,222,20]
@@ -78,7 +78,7 @@ export async function readOutcome(file,dpr,step,prior){
   if (first.includes(key)||second.includes(key)) {
     assert.ok(await difference(frame,key+'-line')<12,basename(file)+' missing subtitle for '+key)
   }
-  for (const button of first.includes(key)?['retry','bonus']:second.includes(key)?['replay']:[]){
+  for (const button of first.includes(key)?['retry','bonus']:second.includes(key)?['retry','chase']:[]){
     assert.ok(await difference(frame,button)<12,basename(file)+' missing '+button)
   }
   return key

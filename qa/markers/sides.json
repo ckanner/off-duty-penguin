@@ -54,13 +54,13 @@
           "height": 0.022,
           "min_fraction": 0.92
         },
-        "appear": "replay.png"
+        "appear": "chase.png"
       },
       "target": "sofa-sleep.png"
     },
     {
       "id": "replay-1",
-      "name": "第1轮，再玩一局回到第一幕",
+      "name": "第1轮，点左侧重来回到第一幕",
       "scene": "feed",
       "gesture": {
         "type": "tap"
@@ -75,7 +75,7 @@
         },
         "appear": "first.png"
       },
-      "target": "replay.png"
+      "target": "retry.png"
     },
     {
       "id": "drop-2",
@@ -130,13 +130,13 @@
           "height": 0.022,
           "min_fraction": 0.92
         },
-        "appear": "replay.png"
+        "appear": "chase.png"
       },
       "target": "left.png"
     },
     {
       "id": "replay-2",
-      "name": "第2轮，再玩一局回到第一幕",
+      "name": "第2轮，点左侧重来回到第一幕",
       "scene": "feed",
       "gesture": {
         "type": "tap"
@@ -151,7 +151,7 @@
         },
         "appear": "first.png"
       },
-      "target": "replay.png"
+      "target": "retry.png"
     },
     {
       "id": "drop-3",
@@ -206,13 +206,13 @@
           "height": 0.022,
           "min_fraction": 0.92
         },
-        "appear": "replay.png"
+        "appear": "chase.png"
       },
       "target": "sofa-sleep.png"
     },
     {
       "id": "replay-3",
-      "name": "第3轮，再玩一局回到第一幕",
+      "name": "第3轮，点左侧重来回到第一幕",
       "scene": "feed",
       "gesture": {
         "type": "tap"
@@ -227,7 +227,7 @@
         },
         "appear": "first.png"
       },
-      "target": "replay.png"
+      "target": "retry.png"
     }
   ]
 }

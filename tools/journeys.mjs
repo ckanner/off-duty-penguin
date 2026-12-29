@@ -121,9 +121,9 @@ async function play(width, dpr) {
   await capture('second')
   await tap(.61,.36)
   await step(1550)
-  await expectTitle('sleep',1)
+  await expectTitle('sleep',2)
   await capture('sleep')
-  await tap(.5,.7)
+  await tap(.333,.7)
   await expectTitle('first')
 
   await step(1915)
@@ -143,9 +143,9 @@ async function play(width, dpr) {
   await expectReply('bag')
   await tap(.41,.35)
   await step(1550)
-  await expectTitle('voice',1)
+  await expectTitle('voice',2)
   await capture('voice')
-  await tap(.5,.70)
+  await tap(.333,.70)
   await expectTitle('first')
   // Run all six routes on a single page. Restarting must clear the old reply.
   for(const [origin,wait] of [['both',1913],['home',860],['bag',2410]]) {
@@ -179,8 +179,8 @@ async function play(width, dpr) {
       await step(273)
       if (origin==='both') await capture(ending+'-reaction','out/routes')
       await step(580)
-      await expectTitle(ending,1)
-      await tap(.5,.70)
+      await expectTitle(ending,2)
+      await tap(.333,.70)
       await expectTitle('first')
     }
   }
@@ -214,9 +214,9 @@ async function play(width, dpr) {
     },{files:encoded,names:sounds})
     assert.ok(match>.65,'Missing or mistimed intake of breath in the first clip: '+match)
     console.log('Opening breath match at 80 ms',match.toFixed(3))
-    for (const [channels,duration,peak] of decoded) {
+    for (const [index,[channels,duration,peak]] of decoded.entries()) {
       assert.equal(channels,1)
-      assert.ok(duration>.06 && duration<.55 && peak>.04 && peak<.98)
+      assert.ok(duration>.06 && duration<(sounds[index]==='breeze'?.76:sounds[index]==='snore'?.65:.55) && peak>.04 && peak<.98)
     }
   }
   console.log('Local file',width+'x'+height,'DPR',dpr,'five visible endings, six combinations, three readable replies, resume, retry, bonus, replay, ignored contacts')

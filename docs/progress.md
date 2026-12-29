@@ -6,6 +6,8 @@
 
 七集在同一条竖屏中播放。季终按不同场面计数。第二集有一条「睡到早会」的短路线，完整路线可看第 03、04 集。[导演稿](season.md) · [可操作分镜](../design/season/index.html) · [场面表](season-boards.jpg)
 
+**制作记录**　[分镜 #55](https://github.com/ckanner/off-duty-penguin/pull/55) 后并行完成[剧情 #56](https://github.com/ckanner/off-duty-penguin/pull/56)、[拟音 #57](https://github.com/ckanner/off-duty-penguin/pull/57) 和[图版 #58](https://github.com/ckanner/off-duty-penguin/pull/58)。正片在桌面点过长线与捷径、重盖、改结局和六个片尾。首次审片发现单据用了缩小的标题图，猫脸被棉被遮住。改为独立字图，抬高周五的头，加入画面回归。用 `npm run season` 生成离线试玩和两档记录。真机与发版单列。
+
 | 里程碑 | 任务 | 依赖 | 交付检查 |
 | --- | --- | --- | --- |
 | [S1.1](https://github.com/ckanner/off-duty-penguin/milestone/9) | [#47 设计](https://github.com/ckanner/off-duty-penguin/issues/47) | 首集 | 原画、逐幕决定、两条路线和六个季终 |

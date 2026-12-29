@@ -1,6 +1,11 @@
 import { newRound, frameClock, advance, commit, canChoose } from './rules.js'
 import { soundBank } from './foley.js'
 import { layout, target } from './layout.js'
+import { seriesSheets, scenery } from './plates.js'
+import { makeShot, stepShot, resting, decide, continueFrom } from './serial.js'
+import { soundEvents } from './series-sound.js'
+import { makeStage, seriesHit } from './stage.js'
+import { painter } from './paint.js'
 import { makeScene } from './scene.js'
 import { singleTap } from './tap.js'
 import { asset, sheets } from './art.js'
@@ -27,6 +32,14 @@ const packagedClips = {
   gasp: () => new Audio('./assets/gasp.mp3'),
   clasp: () => new Audio('./assets/clasp.mp3'),
   sigh: () => new Audio('./assets/sigh.mp3'),
+  pearls: () => new Audio('./assets/pearls.mp3'),
+  paw: () => new Audio('./assets/paw.mp3'),
+  flip: () => new Audio('./assets/flip.mp3'),
+  rings: () => new Audio('./assets/rings.mp3'),
+  muffle: () => new Audio('./assets/muffle.mp3'),
+  snore: () => new Audio('./assets/snore.mp3'),
+  stamp: () => new Audio('./assets/stamp.mp3'),
+  breeze: () => new Audio('./assets/breeze.mp3'),
   glide: () => new Audio('./assets/glide.mp3')
 }
 
@@ -52,11 +65,35 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   let view = null, render = null, frameId = null
   let visible = false, disposed = false, notified = false, drawn = false
   let dimensions = ''
+  let shot = null, stage = null, pen = null, loading = false
+
+  // Decode additional pictures serially, off the critical path. Until all
+  // are usable the original ending is a fully functional replay. Retrying
+  // a round can resume an interrupted or failed local image load.
+  async function warm() {
+    if (stage || loading || disposed) return
+    loading=true
+    try {
+      for (const name of Object.keys(seriesSheets)) {
+        if (disposed) return
+        if (!images[name]) images[name] = await loadImage(resolve(scenery(name)))
+      }
+      if (disposed) return
+      stage=makeStage(ctx,pen)
+      if (round.act===2 && canChoose(round)) {
+        tap.reset()
+        refresh()
+      }
+    } catch (error) {
+      console.warn('Cannot prepare next episode',error)
+    } finally { loading=false }
+  }
 
   function repaint() {
     if (!visible || !render || !view || disposed) return
     ctx.setTransform(canvas.width/view.w, 0, 0, canvas.height/view.h, 0, 0)
-    render(view, round, tap.pressed())
+    if (shot) stage(view, shot, tap.pressed())
+    else render(view, round, tap.pressed(), !!stage)
     drawn = !view.collided
     if (drawn && !notified) {
       notified = true
@@ -64,14 +101,17 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     }
   }
   function schedule() {
-    if (visible && drawn && frameId === null && !canChoose(round)) frameId = requestAnimationFrame(frame)
+    if (visible && drawn && frameId === null && !(shot ? resting(shot) : canChoose(round))) frameId = requestAnimationFrame(frame)
   }
   function frame(now) {
     frameId = null
     if (!visible || !drawn || disposed) return
-    const before = round.age
-    const sound = advance(round, clock.sample(now))
-    audio.update(round, before, sound)
+    const before = shot ? shot.age : round.age
+    const dt = clock.sample(now)
+    if (shot) {
+      stepShot(shot,dt)
+      if (!shot.aiming) soundEvents(shot.result,before,shot.age,audio.play)
+    } else audio.update(round,before,advance(round,dt))
     repaint()
     schedule()
   }
@@ -110,6 +150,36 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     else refresh()
   }
 
+  function enter(route) {
+    shot=route.length ? makeShot(route) : null
+    if (!shot) Object.assign(round,newRound())
+    audio.pause()
+    audio.play('click')
+  }
+  function perform(action) {
+    if (shot) {
+      if (shot.aiming) {
+        if (!decide(shot,action)) return
+        audio.pause()
+        soundEvents(shot.result,-1,0,audio.play)
+      } else {
+        const next=continueFrom(shot,action)
+        if (next===null) return
+        enter(next)
+      }
+    } else if (action==='chase') {
+      if (!stage || round.act!==2 || !canChoose(round)) return
+      enter([round.previous, round.caught.result])
+    } else {
+      const sound=commit(round,action)
+      if (!sound) return
+      audio.action(sound)
+      warm()
+    }
+    clock.reset()
+    refresh()
+  }
+
   function pointer(e) {
     if (!visible || !drawn || !view || disposed) return
     const kind = e.type.slice(7)
@@ -120,16 +190,10 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     const action = tap.event(kind, {
       id: e.pointerId, primary: e.isPrimary !== false && (kind !== 'down' || e.button == null || e.button === 0),
       x, y, time: Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now(),
-      target: point && target(view, round, canChoose(round), point)
+      target: point && (shot ? seriesHit(view,shot,point) : target(view,round,canChoose(round),point,!!stage))
     })
-    if (action) {
-      const sound = commit(round, action)
-      if (sound) {
-        audio.action(sound)
-        clock.reset()
-        refresh()
-      }
-    } else if (before !== tap.pressed()) repaint()
+    if (action) perform(action)
+    else if (before !== tap.pressed()) repaint()
   }
   function cancel() {
     const pressed = tap.pressed()
@@ -149,7 +213,8 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     images[name] = await loadImage(resolve(asset(name)))
   })).then(() => {
     if (disposed) return
-    render = makeScene(ctx, images)
+    pen = painter(ctx,images)
+    render = makeScene(ctx,pen)
     refresh()
   })
 
