@@ -8,8 +8,8 @@
 
 | 工作 | 依赖 | 进度 |
 |---|---|---|
-| [#35 分镜](https://github.com/ckanner/off-duty-penguin/issues/35) | 保持两幕、六条连续路线 | 完成近景与动作分镜，核对三种窗口 |
-| [#36 加载](https://github.com/ckanner/off-duty-penguin/issues/36) | 与演出设计并行采样 | 旧包已留档，待对照 |
+| [#35 分镜](https://github.com/ckanner/off-duty-penguin/issues/35) | 保持两幕、六条连续路线 | [近景、操作与三种窗口](https://github.com/ckanner/off-duty-penguin/pull/40) |
+| [#36 加载](https://github.com/ckanner/off-duty-penguin/issues/36) | 与演出设计并行采样 | [启动测量](measurement.md)、图集压缩与分段准备声音。旧版和候选分开留档 |
 | [#37 动画](https://github.com/ckanner/off-duty-penguin/issues/37) | 35 后，用 36 的资源核对画质 | 待接入 |
 | [#38 拟音](https://github.com/ckanner/off-duty-penguin/issues/38) | 按 35 的节拍和 37 并行制作，合入时复核动作 | 待接入 |
 | [#39 交付](https://github.com/ckanner/off-duty-penguin/issues/39) | 36、37、38 完成后在同包走完两幕 | 待整包验收 |

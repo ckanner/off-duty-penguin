@@ -1,0 +1,129 @@
+// Exercise only the scene module. No bridge, device or platform APIs.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createEpisode } from '../game/episode.js'
+import { sheets } from '../game/art.js'
+
+function theater(t, options={}) {
+  const keys=['Image','document','window','requestAnimationFrame','cancelAnimationFrame']
+  const kept=keys.map(k=>Object.getOwnPropertyDescriptor(globalThis,k))
+  t.after(()=>keys.forEach((k,i)=>{
+    if(kept[i])Object.defineProperty(globalThis,k,kept[i])
+    else delete globalThis[k]
+  }))
+  const pending=[],created=[],events=[],draws=[]
+  const frames=new Map(),layers=[]
+  const handlers={}
+  let next=0, now=0
+  const ctx=new Proxy({
+    createLinearGradient:()=>({addColorStop(){}}),
+    drawImage(image){if(image.src)draws.push(image.src)}
+  },{get:(o,k)=>o[k]??(()=>{})})
+  const canvas={
+    getContext:()=>ctx,
+    getBoundingClientRect:()=>({left:0,top:0,width:360,height:780}),
+    addEventListener:(name,fn)=>{handlers[name]=fn},
+    removeEventListener:(name,fn)=>{if(handlers[name]===fn)delete handlers[name]}
+  }
+  globalThis.document={createElement:type=>{
+    layers.push(type)
+    return {getContext:()=>ctx}
+  }}
+  globalThis.window=new EventTarget()
+  globalThis.Image=class{
+    set src(path){this.path=path;[this.width,this.height]=sheets[path.split('/').pop().split('.')[0]];pending.push(this)}
+    get src(){return this.path}
+  }
+  globalThis.requestAnimationFrame=fn=>{frames.set(++next,fn);return next}
+  globalThis.cancelAnimationFrame=id=>frames.delete(id)
+  function step(ms) {
+    for (let left=ms;left>0;left-=20){
+      const list=[...frames.values()]
+      frames.clear()
+      now+=Math.min(left,20)
+      for(const f of list)f(now)
+    }
+  }
+  const pointer=(kind,x,y)=>handlers['pointer'+kind]?.({type:'pointer'+kind,pointerId:1,clientX:x,clientY:y,timeStamp:now})
+  const tap=(x=145,y=255)=>{pointer('down',x,y);pointer('up',x,y)}
+  function create(id){
+    created.push(id)
+    if(options.clip)return options.clip(id,events)
+    return {play:()=>events.push(id),pause:()=>events.push('pause:'+id)}
+  }
+  const ready=()=>{
+    assert.ok(draws.includes('./assets/room.jpg'))
+    assert.ok(draws.includes('./assets/characters.png'))
+    assert.ok(draws.includes('./assets/words.png'))
+    events.push('ready')
+    if(options.tapAtReady)tap()
+  }
+  const app=createEpisode(canvas,ready,path=>path,create)
+  app.resize(360,780,2,{safeArea:{left:0,top:0,right:360,bottom:780}})
+  app.show(true)
+  return {app,frames,pending,events,created,step,pointer,tap,draws,layers}
+}
+
+test('no early Ready or lost first input with reordered slow artwork',async t=>{
+  const {app,pending,events,created,step,tap}=theater(t,{tapAtReady:true})
+  assert.equal(pending.length,5)
+  const last=pending.shift()
+  for(const item of pending.reverse())item.onload()
+  await new Promise(resolve=>setImmediate(resolve))
+  tap()
+  assert.deepEqual(events,[])
+  last.onload()
+  await app.loaded
+  assert.deepEqual(events,['ready','crack'])
+  assert.deepEqual(created,['crack'])
+  step(120)
+  assert.ok(created.includes('bounce'))
+  assert.ok(!created.includes('thud') && !created.includes('duvet'))
+  assert.deepEqual(events,['ready','crack'])
+  step(420)
+  assert.equal(events[2],'bounce')
+  app.destroy()
+})
+
+test('hide while loading, background during fall and destroy cannot leak input or late Ready',async t=>{
+  const {app,frames,pending,events,created,step,tap}=theater(t)
+  app.show(false)
+  pending.forEach(img=>img.onload())
+  await app.loaded
+  tap()
+  assert.deepEqual(events,[])
+  app.show(true)
+  assert.deepEqual(created,['crack'])
+  tap()
+  step(100)
+  app.show(false)
+  assert.equal(frames.size,0)
+  step(8000)
+  assert.ok(!events.includes('bounce'))
+  app.show(true)
+  step(460)
+  assert.equal(events.filter(k=>k==='bounce').length,1)
+  assert.equal(events.filter(k=>k==='ready').length,1)
+  app.destroy()
+  tap()
+  assert.equal(frames.size,0)
+  assert.equal(events.filter(k=>k==='crack').length,1)
+})
+
+test('failed textures never report a playable screen',async t=>{
+  const {app,pending,events}=theater(t)
+  pending.pop().onerror()
+  await assert.rejects(app.loaded,/packaged image/)
+  assert.deepEqual(events,[])
+  app.destroy()
+})
+
+test('a late successful load cannot resurrect a destroyed episode',async t=>{
+  const {app,pending,events,created,layers}=theater(t)
+  app.destroy()
+  pending.forEach(img=>img.onload())
+  await app.loaded
+  app.show(true)
+  assert.deepEqual([...events,...created],[])
+  assert.deepEqual(layers,[],'no offscreen buffers allocated after disposal')
+})

@@ -159,9 +159,15 @@ export function painter(c, images) {
   }
   function prism(float, flash, look) {
     rounded(171, 460+float, 379, 239, 64, 'rgba(111,206,255,.26)')
+    // One path for the suspended air bubbles. No per-bubble context saves.
+    c.beginPath()
     for (let i = 0; i < 24; i++) {
-      oval(205+(i*33)%316, 495+(i*23)%170+float, i%4+1, i%4+1, 'rgba(188,237,252,.27)')
+      const x = 205+(i*33)%316, y = 495+(i*23)%170+float, radius = i%4+1
+      c.moveTo(x+radius,y)
+      c.arc(x,y,radius,0,tau)
     }
+    c.fillStyle = 'rgba(188,237,252,.27)'
+    c.fill()
     sprite(flash ? 'shock' : 'tired', 304, 575+float, 190, 0, 1, look)
     sprite('bag', 459, 620+float, 111)
     c.drawImage(iceTint,170,454+float,380,243)
