@@ -1,0 +1,42 @@
+{
+  "friday.png": {
+    "raw": "design/season/art/friday.png",
+    "source": "2d66910486080bacc638b06a01c898e475df03fed620b6eac0906998d47723c8",
+    "exported": "c312b63f9762af0dd15bb0402750521c73a34e8bf1b863602e3a6fc9125fd8ad",
+    "width": 680,
+    "height": 680,
+    "size": 177449
+  },
+  "bai.png": {
+    "raw": "design/season/art/bai.png",
+    "source": "d59544414d3257603bccd707fcaf0913bb87ebe1c551da6bb85e05bacdcda527",
+    "exported": "524c2258517e214fb7979dc96ce07b4722f34ad40d300798f9402e10fb52963d",
+    "width": 640,
+    "height": 640,
+    "size": 139964
+  },
+  "desk.png": {
+    "raw": "design/season/art/props.png",
+    "source": "bd88015bcaa86cd888cf2a268952be076ba79fcabff13f31575ecafc667ad361",
+    "exported": "9f704c31324f2585489d54a8c37ab855045a3993827497d7cf9bb278d3fecd9b",
+    "width": 560,
+    "height": 560,
+    "size": 70242
+  },
+  "office.jpg": {
+    "raw": "design/season/art/office.png",
+    "source": "d91c2cdceac991ab23d723bc59c1eb097a0c488c249348430791861fdc2bda19",
+    "exported": "31bf80f7c775c843578e5cba57b4dde7cbadad966b561b9a1b89d43adb143f62",
+    "width": 640,
+    "height": 1137,
+    "size": 88382
+  },
+  "roof.jpg": {
+    "raw": "design/season/art/roof.png",
+    "source": "56e33cdfe621877a1141edca182ebb1922c09233a936c2d2681e17f0ab5f0dd4",
+    "exported": "2ff6f1fb5fab8ec5206b98018a3c5c2cb8451ef457616c1d186b79ad7134c2b4",
+    "width": 640,
+    "height": 1137,
+    "size": 101755
+  }
+}
