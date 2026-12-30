@@ -28,7 +28,7 @@ try {
   page.on('request',r=>{if(r.url()!==href&&!r.url().startsWith('data:'))report.errors.push('unexpected request')})
   await page.addInitScript(()=>{
     const taps=[], draws=[], objects=new WeakSet()
-    let requests=0,started=0,players=0
+    let requests=0,started=0,players=0,score=null,scoreStarts=0
     const longTasks=[]
     if(PerformanceObserver.supportedEntryTypes.includes('longtask')){
       new PerformanceObserver(list=>{
@@ -43,6 +43,12 @@ try {
     }
     const media=HTMLMediaElement.prototype, play=media.play
     media.play=function(...args){
+      if(this.loop){
+        if(!score)score=this
+        if(score!==this)throw Error('Duplicate score')
+        scoreStarts++
+        return play.apply(this,args)
+      }
       requests++
       if(!objects.has(this)){
         objects.add(this)
@@ -57,7 +63,7 @@ try {
     window.addEventListener('pointerup',()=>{
       Object.assign(taps.at(-1),{after:draws.length,returned:performance.now()})
     })
-    window.watchLoop=()=>({taps,draws,requests,started,players,longTasks})
+    window.watchLoop=()=>({taps,draws,requests,started,players,longTasks,scoreStarts,scorePlaying:score&&!score.paused})
   })
   await page.goto(href)
   await page.waitForSelector('[data-ready=true]')
@@ -100,6 +106,8 @@ try {
   } finally { Object.assign(report,await page.evaluate(()=>window.watchLoop())) }
   assert.deepEqual(report.errors,[])
   assert.equal(report.taps.length,rounds*4)
+  assert.ok(report.scoreStarts===1||report.scoreStarts===2)
+  assert.equal(report.scorePlaying,true)
   assert.equal(report.requests,rounds*10)
   assert.equal(report.drops.length,rounds*2)
   assert.equal(report.started,report.requests)

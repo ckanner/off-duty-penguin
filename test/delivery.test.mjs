@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { posix } from 'node:path'
 import { sources, provided } from '../tools/sources.mjs'
-import { sounds, asset } from '../game/art.js'
+import { sounds, audioAssets, asset } from '../game/art.js'
 
 const read = path => readFile(path,'utf8')
 test('shipping sources are closed over local imports, outside materials stay outside', async () => {
@@ -33,7 +33,8 @@ test('shipping sources are closed over local imports, outside materials stay out
     .map(id=>'./assets/'+id+'.mp3'))
   const episode = await read('game/episode.js')
   const clips = [...episode.matchAll(/(\w+): \(\) => new Audio\('([^']+)'\)/g)]
-  assert.deepEqual(clips.map(m=>m[1]).sort(),[...sounds].sort())
+  assert.deepEqual(audioAssets, [...sounds,'clockwork'])
+  assert.deepEqual(clips.map(m=>m[1]).sort(),[...audioAssets].sort())
   for (const [,id,path] of clips) assert.equal(path,asset(id))
   const entry = await read('game/main.js')
   assert.doesNotMatch(entry,/\bconnect\(dy\b/)

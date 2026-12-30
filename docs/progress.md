@@ -2,6 +2,14 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## 2026-12-30　小困的下班钟
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| 七集首发 | 已投稿。创作者确认手机打开后点按有音效。首发没有选活动话题，未用它申请。双端和真实玩家记录仍待补齐 |
+| [M6.1](https://github.com/ckanner/off-duty-penguin/issues/75) | [声音分镜](score.md)定稿。保留七集、封面 A 和原题。音频和原作分支并行验证，随后做同包移动端验收 |
+| [M6.2](https://github.com/ckanner/off-duty-penguin/issues/76) | M6.1 合并后新建任务。先核对话题再投稿，作品上线和活动申请分开记录。保留原作 |
+
 ## S1　谁回了「收到」
 
 七集在同一条竖屏中播放。季终按不同场面计数。第二集有一条「睡到早会」的短路线，完整路线可看第 03、04 集。[导演稿](season.md) · [可操作分镜](../design/season/index.html) · [场面表](season-boards.jpg)
@@ -75,7 +83,7 @@
 | M3 | [#22 报告与结局复核](https://github.com/ckanner/off-duty-penguin/issues/22) | 20 后扩展 | 校验包、触摸证据、标题和结算按钮，支持重开本机预览 | [复查](https://github.com/ckanner/off-duty-penguin/pull/23) |
 | M3 | [#16 官方验收](https://github.com/ckanner/off-duty-penguin/issues/16) | 6、18、20、22 | 同一候选包、CLI 双 DPR 和冷启动 | [首版通过](first-build.md) · [结果记录](https://github.com/ckanner/off-duty-penguin/pull/24) |
 | M4 | [#7 发行准备](https://github.com/ckanner/off-duty-penguin/issues/7) | 可和 6 准备，最后定版 | 封面、文案、操作清单 | [已合并](https://github.com/ckanner/off-duty-penguin/pull/17) · [发行](launch.md) · [运营](operations.md) |
-| M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 16、7 与本人确认 | 同包双端、审核、已发布状态 | 待真机 |
+| M5 | [#8 真机与投稿](https://github.com/ckanner/off-duty-penguin/issues/8) | 16、7 与本人确认 | 同包双端、审核、已发布状态 | 首发已投稿，双端待补 |
 | M5 | [#9 玩家与运营](https://github.com/ckanner/off-duty-penguin/issues/9) | 5 后可排错，线上观察依赖 8 | 真实首玩、来源、D1 与 D7 | 待实际观察 |
 
 ## M4.1　首发前创作复审

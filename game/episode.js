@@ -1,5 +1,6 @@
 import { newRound, frameClock, advance, commit, canChoose } from './rules.js'
 import { soundBank } from './foley.js'
+import { roomScore } from './score.js'
 import { layout, target } from './layout.js'
 import { seriesSheets, scenery } from './plates.js'
 import { makeShot, stepShot, resting, decide, continueFrom, turnLetter, unfolding } from './serial.js'
@@ -24,6 +25,7 @@ function loadImage(url) {
 
 // Explicit file names also let the platform inspect every sound before launch.
 const packagedClips = {
+  clockwork: () => new Audio('./assets/clockwork.mp3'),
   crack: () => new Audio('./assets/crack.mp3'),
   swish: () => new Audio('./assets/swish.mp3'),
   click: () => new Audio('./assets/click.mp3'),
@@ -64,7 +66,8 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
   const tap = singleTap()
   const speed = pace()
   const clock = frameClock()
-  const audio = soundBank(clip)
+  const music = roomScore(clip)
+  const audio = soundBank(clip,music.duck)
   let view = null, render = null, frameId = null
   let visible = false, disposed = false, notified = false, drawn = false
   let dimensions = ''
@@ -113,16 +116,23 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
       ready()
       if (visible && !disposed) progress.foreground(true)
     }
+    music.show(drawn && visible && !disposed)
+  }
+  function animating() {
+    return shot ? !resting(shot) || unfolding(shot) || rolling(shot,speed.enabled()) : !canChoose(round)
   }
   function schedule() {
-    const active=shot ? !resting(shot) || unfolding(shot) || rolling(shot,speed.enabled()) : !canChoose(round)
-    if (visible && drawn && frameId === null && active) frameId=requestAnimationFrame(frame)
+    if (visible && drawn && frameId === null && (animating() || music.mixing())) frameId=requestAnimationFrame(frame)
   }
   function frame(now) {
     frameId = null
     if (!visible || !drawn || disposed) return
     const before = shot ? shot.age : round.age
     const dt = clock.sample(now)
+    music.step(dt)
+    // A paper or a still reaction can outlast the last cue. Only lift the
+    // music here. Keep the illustration and all story clocks still.
+    if (!animating()) { schedule(); return }
     if (rolling(shot,speed.enabled())) {
       if (speed.step(shot,dt,tap.held())) {
         enter(continueFrom(shot,'right'))
@@ -162,7 +172,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     dimensions = key
     suspend()
     view = null
-    if (!(width > 0 && height > 0)) return
+    if (!(width > 0 && height > 0)) { music.show(false); return }
     view = layout(width, height, snapshot)
     const px = Math.round(width*ratio), py = Math.round(height*ratio)
     if (canvas.width !== px) canvas.width = px
@@ -175,6 +185,7 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     visible = next
     suspend()
     if (!visible) {
+      music.show(false)
       audio.pause()
       progress.foreground(false)
     } else {
@@ -239,7 +250,10 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
       x, y, time: Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now(),
       target: point && (shot ? seriesHit(view,shot,point) : target(view,round,canChoose(round),point,!!stage,!!resume))
     })
-    if (action) perform(action)
+    if (action) {
+      music.gesture()
+      perform(action)
+    }
     else if (before !== tap.pressed()) repaint()
   }
   function cancel() {
@@ -272,10 +286,15 @@ export function createEpisode(canvas, ready, resolve = path => path, clip = id =
     progress.destroy()
     offered=null
     resume=null
+    music.destroy()
     audio.destroy()
     for (const type of events) canvas.removeEventListener(type, pointer)
     canvas.removeEventListener('pointerleave', cancel)
     window.removeEventListener('blur', cancel)
   }
-  return { resize, show, loaded, destroy, interrupt: audio.interrupt }
+  function interrupt(value) {
+    music.interrupt(value)
+    audio.interrupt(value)
+  }
+  return { resize, show, loaded, destroy, interrupt }
 }

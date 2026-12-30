@@ -15,7 +15,8 @@ export const cuts = {
 export const replies = ['home', 'both', 'bag']
 export const titles = ['first', 'home', 'both', 'bag', 'second', 'sleep', 'voice']
 export const sounds = ['crack', 'swish', 'click', 'duvet', 'pop', 'bounce', 'thud', 'gasp', 'clasp', 'sigh', 'glide', ...seriesSounds]
+export const audioAssets = [...sounds, 'clockwork']
 export function asset(name) {
-  const ext = sounds.includes(name) ? 'mp3' : name === 'room' ? 'jpg' : 'png'
+  const ext = audioAssets.includes(name) ? 'mp3' : name === 'room' ? 'jpg' : 'png'
   return './assets/' + name + '.' + ext
 }

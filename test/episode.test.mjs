@@ -48,6 +48,7 @@ function theater(t, options={}) {
   const pointer=(kind,x,y)=>handlers['pointer'+kind]?.({type:'pointer'+kind,pointerId:1,clientX:x,clientY:y,timeStamp:now})
   const tap=(x=145,y=255)=>{pointer('down',x,y);pointer('up',x,y)}
   function create(id){
+    if (id==='clockwork') return options.score?.(events) ?? {play(){},pause(){}}
     created.push(id)
     if(options.clip)return options.clip(id,events)
     return {play:()=>events.push(id),pause:()=>events.push('pause:'+id)}
@@ -287,6 +288,9 @@ test('a crease cannot consume a second tap, save a letter or replay the last sou
   assert.equal(events.filter(k=>k==='flip').length,before+1)
   assert.equal(events.filter(k=>k==='sigh').length,1)
   tap(120,546)
+  const closed=th.draws.length
+  step(500)
+  assert.equal(th.draws.length,closed,'the score release cannot turn another page')
   assert.equal(frames.size,0)
   await flush()
   assert.deepEqual(writes,[])
@@ -364,7 +368,11 @@ test('the progress line stops at the player, cancels safely and survives interru
   app.show(false);step(6710);app.show(true);step(2820)
   assert.equal(events.at(-1),'pause:sigh')
   tap(245,264)
+  const stopped=draws.length
   step(248)
+  assert.equal(draws.length,stopped)
+  step(252)
+  assert.equal(draws.length,stopped,'no progress during music recovery')
   assert.equal(frames.size,0)
   assert.ok(draws.includes('./assets/tickets.png'))
   tap(245,264)
@@ -373,4 +381,83 @@ test('the progress line stops at the player, cancels safely and survives interru
   tap();step(976)
   assert.ok(events.includes('muffle'))
   app.destroy()
+})
+
+test('one music track opens after Ready, follows visibility and leaves all button sounds intact',async t=>{
+  const bed={volume:1,currentTime:0}
+  const th=theater(t,{score(events){
+    events.push('score')
+    bed.play=()=>events.push('music')
+    bed.pause=()=>events.push('stop')
+    return bed
+  }})
+  const {app,events,step,tap,pending}=th
+  assert.deepEqual(events,[])
+  app.show(false)
+  pending.splice(0).forEach(i=>i.onload())
+  await app.loaded
+  assert.deepEqual(events,[])
+  app.show(true)
+  assert.deepEqual(events,['ready','score','music'])
+  assert.equal(bed.loop,true)
+  tap()
+  assert.equal(events.at(-1),'crack')
+  assert.equal(bed.volume,.4)
+  step(480)
+  assert.equal(bed.volume,1)
+  step(90)
+  assert.equal(events.at(-1),'bounce')
+  assert.equal(bed.volume,.4)
+  step(1100)
+  tap(232,546)
+  step(290)
+  assert.equal(events.filter(x=>x==='music').length,1)
+  assert.equal(events.at(-1),'glide')
+  app.interrupt(true)
+  assert.equal(events.filter(x=>x==='stop').length,1,'a call must silence the bed before the page hides')
+  app.show(false)
+  app.interrupt(false)
+  assert.equal(events.filter(x=>x==='stop').length,1)
+  assert.equal(events.filter(x=>x==='music').length,1)
+  app.show(true)
+  assert.equal(events.at(-1),'music')
+  app.destroy()
+  assert.equal(events.filter(x=>x==='score').length,1)
+  assert.equal(events.filter(x=>x==='stop').length,2)
+  assert.equal(th.frames.size,0)
+})
+
+test('a failed score leaves the first real impact and its timing playable',async t=>{
+  t.mock.method(console,'warn',()=>{})
+  const th=theater(t,{score(){throw Error('No music device')}})
+  th.pending.splice(0).forEach(i=>i.onload())
+  await th.app.loaded
+  th.tap()
+  th.step(560)
+  assert.deepEqual(th.events,['ready','crack','pause:crack','bounce'])
+  th.app.destroy()
+})
+
+test('a bridge refusal retries on the first deliberate release only, never on a swipe',async t=>{
+  let tries=0
+  const th=theater(t,{score:()=>({
+    play(){
+      if(++tries===1)return Promise.reject(new Error("play() failed because the user didn't interact with the document first."))
+    },
+    pause(){}
+  })})
+  th.pending.splice(0).forEach(i=>i.onload())
+  await th.app.loaded
+  await flush()
+  th.pointer('down',155,260)
+  th.pointer('move',156,320)
+  th.pointer('up',156,320)
+  assert.equal(tries,1)
+  th.tap()
+  assert.equal(tries,2)
+  assert.equal(th.events.at(-1),'crack')
+  th.step(1610)
+  th.tap(232,546)
+  assert.equal(tries,2)
+  th.app.destroy()
 })

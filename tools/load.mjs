@@ -54,7 +54,7 @@ try {
       HTMLMediaElement.prototype.play=function(...args){
         // No mock sounds or permission overrides. Observe the first post-tap
         // play request and the media element's playing event, not speaker time.
-        if(performance.getEntriesByName('release').length&&!performance.getEntriesByName('request').length){
+        if(!this.loop&&performance.getEntriesByName('release').length&&!performance.getEntriesByName('request').length){
           mark('request')
           this.addEventListener('playing',()=>mark('playing'),{once:true})
           for(const type of ['play','waiting','canplay','playing','pause','error','abort']){

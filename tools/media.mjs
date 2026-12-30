@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { mkdir, copyFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { sheets, sounds, asset } from '../game/art.js'
+import { sheets, audioAssets, asset } from '../game/art.js'
 
 export async function exportMedia(root) {
   await mkdir(join(root, 'assets'), { recursive: true })
@@ -23,7 +23,7 @@ export async function exportMedia(root) {
     }
     files.push(target)
   }
-  for (const id of sounds) {
+  for (const id of audioAssets) {
     const target = join(root, asset(id))
     await copyFile('foley/' + id + '.mp3', target)
     files.push(target)
