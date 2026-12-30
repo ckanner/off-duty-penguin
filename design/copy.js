@@ -1,4 +1,5 @@
 // Shared lettering source for the offline study and the exported bitmap.
+globalThis.penguinAside = '我都下班了，包怎么还跟着我？'
 globalThis.penguinWords = {
   first: ['接住我','别接活','等沙发到脚下，点一下'],
   home: ['准点','下班','包，自己打车回去。'],

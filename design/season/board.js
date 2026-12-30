@@ -2,7 +2,7 @@
 const catalog = ['沙发只有一张','奶茶算谁的','终稿又长了一版','闹钟也想请假','谁在早会打呼','这个章算谁的','沙发还只有一张']
 const slates = ['19:00','19:03','21:30','22:18','06:59','07:00','07:01','18:20']
 const cards = [
- ['接住我','别接活','等沙发到脚下，点一下','先放下企鹅，正巧包也想下班。','接包','接企鹅','bag','home'],
+ ['接住我','别接活','等沙发到脚下，点一下','我都下班了，包怎么还跟着我？','接包','接企鹅','bag','home'],
  ['接被子','别接语音','门锁了，群没退。','被子像一条巨大的语音。接错后他还以为自己抱对了。','听语音','接被子','voice','sleep'],
  ['谁回了','收到','明早七点，谁回谁讲。','小困的奶茶刚送到，周五已经在盯群里的红点。杯子和红点分给两位演员。','碰红点','拿奶茶','red','tea'],
  ['救猫','还是稿','周五，爪下留稿！','夹子下面露出一张休假申请。先救下哪个，另一个就被压到桌子底下。','先抢稿','先抱猫','file','paw'],
@@ -39,6 +39,7 @@ const ending = {
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'), images={}
 const clips={
+ aside:['words',576,1980,296,136],
  tired:['characters',73,15,502,562],happy:['characters',642,18,576,557],shock:['characters',53,627,543,580],sleep:['characters',695,641,500,577],
  sofa:['old',22,164,601,370],bag:['old',720,67,437,475],quilt:['old',4,712,615,472],voice:['old',634,770,602,351],ice:['ice',16,54,1478,936],
  cat:['friday',17,58,531,529],smug:['friday',635,76,535,535],jump:['friday',24,645,590,576],nap:['friday',660,754,542,426],
@@ -125,7 +126,8 @@ function render(k,h){
  const shade=c.createLinearGradient(0,880,0,1440);shade.addColorStop(0,'#04192100');shade.addColorStop(1,'#00151ef2');c.fillStyle=shade;c.fillRect(0,880,720,560)
  const main=(a,b,w=200)=>{sprite(a,258,791,w);sprite(b,455,792,196)}
  if(!i&&!k){
-   sprite('tired',291,601,181);sprite('bag',450,648,138);sprite('ice',360,604,429);sprite('sofa',295,874,244)
+   sprite('tired',296,534,168);sprite('bag',444,580,127);sprite('ice',360,538,395)
+   sprite('aside',360,724,333);sprite('sofa',295,872,214)
  }else if(i===0){
    if(k==='home'){seat();sprite('happy',360,712,278)}
    if(k==='both'){seat('tired','bag')}
@@ -402,9 +404,9 @@ function setStill(v){
  $('still').textContent=still?'显示选项':'隐藏选项'
  render(result,path)
 }
-const files=['characters','old','ice','room','friday','bai','props','office','roof']
+const files=['characters','old','ice','room','friday','bai','props','office','roof','words']
 Promise.all(files.map(async n=>{
  const im=images[n]=new Image()
- im.src=(files.indexOf(n)<4?'../raw/':'art/')+(n==='old'?'props':n)+'.png'
+ im.src=n==='words'?'../words.png':(files.indexOf(n)<4?'../raw/':'art/')+(n==='old'?'props':n)+'.png'
  await im.decode()
 })).then(()=>{update();window.ready=true})

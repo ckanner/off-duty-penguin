@@ -49,5 +49,40 @@ function typeset(alternate=false){
    c.fillStyle='#ffdfa0'
    c.fillText(line,288,1980+96*i+45,552)
  })
+ printAside(c)
  return canvas
+}
+
+// Unused right column of the reply rows. This is one sprite at runtime.
+// The punctuation overhang keeps the two printed lines optically centered.
+function printAside(c){
+ const [lead,rest]=penguinAside.split('，')
+ c.save()
+ c.translate(576,1980)
+ const paper='#fff3d3',ink='#123743'
+ function sheet(y,color){
+  c.fillStyle=color
+  c.beginPath()
+  c.roundRect(8,y,280,96,25)
+  c.fill()
+ }
+ sheet(28,'rgba(0,23,31,.74)')
+ sheet(25,'#dba765')
+ sheet(22,paper)
+ c.fillStyle=paper
+ c.beginPath()
+ c.moveTo(87,28)
+ c.quadraticCurveTo(88,17,82,7)
+ c.quadraticCurveTo(101,12,113,26)
+ c.closePath()
+ c.fill()
+ c.font='30px Body'
+ c.fillStyle=ink
+ c.fillText(lead+'，',156,52)
+ c.textAlign='left'
+ c.fillStyle='#b0431d'
+ c.fillText(rest.slice(0,1),35,90)
+ c.fillStyle=ink
+ c.fillText(rest.slice(1),65,90)
+ c.restore()
 }

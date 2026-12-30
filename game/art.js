@@ -10,7 +10,8 @@ export const cuts = {
   shock: ['characters', 53, 627, 543, 580], sleep: ['characters', 695, 641, 500, 577],
   sofa: ['props', 22, 164, 601, 370], bag: ['props', 720, 67, 437, 475],
   quilt: ['props', 4, 712, 615, 472], voice: ['props', 634, 770, 602, 351],
-  ice: ['ice', 16, 54, 1478, 936]
+  ice: ['ice', 16, 54, 1478, 936],
+  aside: ['words', 576, 1980, 296, 136]
 }
 export const replies = ['home', 'both', 'bag']
 export const titles = ['first', 'home', 'both', 'bag', 'second', 'sleep', 'voice']

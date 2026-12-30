@@ -2,13 +2,20 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## 2026-12-30　小困开场第一句
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| [M7.1](https://github.com/ckanner/off-duty-penguin/issues/78) | [开场分镜](opening.md)。比较三种排版，确定两行对白。保持原题、封面 A、动作、配乐与全季。首屏、重来、续看与两种分辨率的回归可并行 |
+| [M7.2](https://github.com/ckanner/off-duty-penguin/issues/79) | M7.1 合并并验收后独立投稿。标题和封面一样，用投稿时间、正式作品编号和首帧对白辨认。旧稿处理、作品审核、活动申请分别留据 |
+
 ## 2026-12-30　小困的下班钟
 
 | 节点 | 范围与状态 |
 | --- | --- |
 | 七集首发 | 已投稿。创作者确认手机打开后点按有音效。首发没有选活动话题，未用它申请。双端和真实玩家记录仍待补齐 |
-| [M6.1](https://github.com/ckanner/off-duty-penguin/issues/75) | [声音分镜](score.md)定稿。保留七集、封面 A 和原题。音频和原作分支并行验证，随后做同包移动端验收 |
-| [M6.2](https://github.com/ckanner/off-duty-penguin/issues/76) | M6.1 合并后新建任务。先核对话题再投稿，作品上线和活动申请分开记录。保留原作 |
+| [M6.1](https://github.com/ckanner/off-duty-penguin/issues/75) | [声音分镜](score.md)已实现。[PR #77](https://github.com/ckanner/off-duty-penguin/pull/77) 合并。19 组画面 466 帧，双档 428 次触摸，六个季终通过 |
+| [M6.2](https://github.com/ckanner/off-duty-penguin/issues/76) | 新任务已投稿。实际上传包复核详情冷启与双档 36 次操作。创作者中心已显示话题，首次查看为审核中。此版未申请，后续按 M7.2 处理 |
 
 ## S1　谁回了「收到」
 

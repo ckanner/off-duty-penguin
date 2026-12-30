@@ -36,4 +36,4 @@ npm run play
 - [发行清单与封面](docs/launch.md) · [首玩观察与追剧意愿](docs/operations.md) · [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
 - [首集取舍](docs/episode.md) · [首集分镜](design/index.html) · [首集导演稿](docs/directing.md) · [首集验收存档](docs/comedy-build.md)
 
-面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。第一季首发已投稿，手机反馈确认点按有音效。有声版单独验证和投稿，见[进度](docs/progress.md)。
+面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。第一季首发和有声版已分别投稿。最新开场让小困直接对着跟来的包吐槽。见[开场分镜](docs/opening.md)和[交付进度](docs/progress.md)。
