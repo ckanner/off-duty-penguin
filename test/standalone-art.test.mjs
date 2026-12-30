@@ -14,6 +14,12 @@ test('standalone props have the screened dimensions and match their stored finge
   assert.deepEqual([width,height,hasAlpha],[872,872,true])
 })
 
+test('the scored edition actually selects the reviewed prop image on a clean checkout',async()=>{
+  const props=await approvedProps()
+  assert.ok(props, 'Recheck the image recipe when the media exporter changes')
+  assert.deepEqual(props,await readFile('design/exports/props.png'))
+})
+
 test('standalone art cannot conceal a revised source, recipe or damaged release file', async () => {
   const source = Buffer.from('artwork'), png = Buffer.from('exported')
   const edition = {source:hash(source), recipe:hash('settings\n'), exported:hash(png)}

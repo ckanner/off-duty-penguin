@@ -32,6 +32,7 @@ jobs:
       - name: Build and play the standalone edition
         run: |
           npm run play
+          sha256sum out/play.html out/web/assets/props.png out/web/assets/clockwork.mp3
           CHROMIUM="$(command -v google-chrome)" node tools/smoke.mjs
           CHROMIUM="$(command -v google-chrome)" node tools/score-play.mjs
           CHROMIUM="$(command -v google-chrome)" SAMPLES=2 node tools/load.mjs > out/local-sample.json
