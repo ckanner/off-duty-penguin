@@ -414,6 +414,7 @@ test('one music track opens after Ready, follows visibility and leaves all butto
   assert.equal(events.filter(x=>x==='music').length,1)
   assert.equal(events.at(-1),'glide')
   app.interrupt(true)
+  assert.equal(events.filter(x=>x==='stop').length,1,'a call must silence the bed before the page hides')
   app.show(false)
   app.interrupt(false)
   assert.equal(events.filter(x=>x==='stop').length,1)
@@ -434,5 +435,29 @@ test('a failed score leaves the first real impact and its timing playable',async
   th.tap()
   th.step(560)
   assert.deepEqual(th.events,['ready','crack','pause:crack','bounce'])
+  th.app.destroy()
+})
+
+test('a bridge refusal retries on the first deliberate release only, never on a swipe',async t=>{
+  let tries=0
+  const th=theater(t,{score:()=>({
+    play(){
+      if(++tries===1)return Promise.reject(new Error("play() failed because the user didn't interact with the document first."))
+    },
+    pause(){}
+  })})
+  th.pending.splice(0).forEach(i=>i.onload())
+  await th.app.loaded
+  await flush()
+  th.pointer('down',155,260)
+  th.pointer('move',156,320)
+  th.pointer('up',156,320)
+  assert.equal(tries,1)
+  th.tap()
+  assert.equal(tries,2)
+  assert.equal(th.events.at(-1),'crack')
+  th.step(1610)
+  th.tap(232,546)
+  assert.equal(tries,2)
   th.app.destroy()
 })
