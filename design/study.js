@@ -7,7 +7,7 @@ const cuts={
  shock:['characters',53,627,543,580], sleep:['characters',695,641,500,577],
  sofa:['props',22,164,601,370], bag:['props',720,67,437,475],
  quilt:['props',4,712,615,472], voice:['props',634,770,602,351],
- ice:['ice',16,54,1478,936]
+ ice:['ice',16,54,1478,936], aside:['words',576,1980,296,136]
 }
 function board(el,key,mask=false,offset=0,origin='home',take=null){
  const c=el.getContext('2d')
@@ -98,8 +98,10 @@ function board(el,key,mask=false,offset=0,origin='home',take=null){
    }
    if(key!=='crack'){
     const guide=second?458:304
-    for(let j=0;j<3;j++)oval(guide,744+j*22,3,3,'#fff1caa0')
-    c.beginPath();c.moveTo(guide-12,803);c.lineTo(guide,814);c.lineTo(guide+12,803);c.strokeStyle='#ffce75';c.lineWidth=6;c.lineJoin='round';c.stroke()
+    if(!second)sprite('aside',360,773.5,333)
+    const base=second?803:885
+    for(let j=0;j<(second?3:2);j++)oval(guide,base-15-j*(second?22:17),3,3,'#fff1caa0')
+    c.beginPath();c.moveTo(guide-12,base);c.lineTo(guide,base+11);c.lineTo(guide+12,base);c.strokeStyle='#ffce75';c.lineWidth=6;c.lineJoin='round';c.stroke()
    }
  }else{
    // Three close-ups in a locked camera, independent of the runtime timeline.

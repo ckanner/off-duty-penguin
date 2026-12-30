@@ -29,14 +29,19 @@ export function makeScene(ctx, pen) {
     }
     ctx.restore()
   }
-  function guide(x, age, seat) {
+  function guide(first, age, seat) {
+    const x = first ? 304 : 458
     const aligned = 1 - smooth(unit(Math.abs(x-seat)/52))
-    const drift = 5*Math.sin(age/203)
-    for (let j = 0; j < 3; ++j) oval(x,744+j*22+drift,3+aligned,3+aligned,'rgba(255,241,202,.76)')
+    // Keep the line still as the sofa moves. A returning viewer sees
+    // the resume control in this space instead of either guide.
+    if (first) sprite('aside',360,773.5,333)
+    const tip = (first ? 885 : 803) + 5*Math.sin(age/203)
+    const dots = first ? 2 : 3, spacing = first ? 17 : 22
+    for (let j = 0; j < dots; ++j) oval(x,tip-15-j*spacing,3+aligned,3+aligned,'rgba(255,241,202,.76)')
     ctx.beginPath()
-    ctx.moveTo(x-12,803+drift)
-    ctx.lineTo(x,814+drift)
-    ctx.lineTo(x+12,803+drift)
+    ctx.moveTo(x-12,tip)
+    ctx.lineTo(x,tip+11)
+    ctx.lineTo(x+12,tip)
     ctx.strokeStyle = aligned > .55 ? '#fff2bb' : '#ffce75'
     ctx.lineWidth = 6 + 2*aligned
     ctx.lineJoin = 'round'
@@ -92,7 +97,7 @@ export function makeScene(ctx, pen) {
       star(392,470+float,15+shine)
       star(524,655+float,10-shine)
     }
-    if (s.aiming && !continuing) guide(s.act === 1 ? 304 : 458, s.age, x)
+    if (s.aiming && !continuing) guide(s.act === 1, s.age, x)
   }
 
   function first(s, x, fall, zoom, recoil, after) {

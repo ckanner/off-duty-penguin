@@ -10,6 +10,7 @@ import {readCard,checkPath} from './season-inspect.mjs'
 const markers=fileURLToPath(new URL('../qa/markers/',import.meta.url))
 const first=['home','both','bag'], second=['sleep','voice']
 const areas={first:[109,169,172,20],second:[109,169,172,20],
+  aside:[125,347,140,45], 'aside-detail':[528,449,144,47],
   bonus:[207,517,84,32],retry:[98,518,64,31],chase:[207,517,84,32]}
 for(const key of [...first,...second]) {
   areas[key]=[103,147,184,41]
@@ -30,6 +31,11 @@ async function difference(frame,key,width=390,[x,y,w,h]=areas[key]){
   return total/pixels.length
 }
 
+async function verifyAside(pixels,width,detail=false) {
+  const key=detail?'aside-detail':'aside'
+  assert.ok(await difference(pixels,key,width)<12,'Missing or changed opening dialogue')
+}
+
 export async function verifyOpening(file,scene) {
   // The full detail image includes the simulator chrome. Its 390 × 844
   // viewport places the instruction 17 CSS px lower than Feed.
@@ -41,6 +47,7 @@ export async function verifyOpening(file,scene) {
   const pixels=await raw(image)
   const area=detail?[514,240,172,20]:areas.first
   assert.ok(await difference(pixels,'first',width,area)<12,'Missing '+scene+' instruction')
+  await verifyAside(pixels,width,detail)
 }
 
 export function verifyInventory(files, run) {
@@ -76,6 +83,7 @@ export async function readOutcome(file,dpr,step,prior){
   scores.sort((a,b)=>a[1]-b[1])
   const [[key,delta]]=scores
   assert.ok(delta<12 && (!scores[1]||scores[1][1]-delta>12),basename(file)+' cannot identify '+id+' '+JSON.stringify(scores))
+  if (key==='first') await verifyAside(frame,390)
   if (key==='second') await verifyReply(frame,prior)
   if (first.includes(key)||second.includes(key)) {
     assert.ok(await difference(frame,key+'-line')<12,basename(file)+' missing subtitle for '+key)
