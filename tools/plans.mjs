@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { readFile, readdir, lstat, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sources } from './sources.mjs'
-import { sounds } from '../game/art.js'
+import { audioAssets } from '../game/art.js'
 
 export const seasonNames=['continuous','rescue','overtime','duty','hired','rest','carpet','guest','postcard','dispatch','hush']
 export const plans = [
@@ -73,7 +73,7 @@ export async function evidenceKey(root) {
     ...(await readdir(join(root,'design/season/plates'))).map(s=>'design/season/plates/'+s),
     'design/season/lines.mjs',
     ...(await readdir(join(root,'qa/season'))).map(s=>'qa/season/'+s),
-    'design/words.png', ...sounds.map(s=>'foley/'+s+'.mp3'),
+    'design/words.png', ...audioAssets.map(s=>'foley/'+s+'.mp3'),
     ...(await readdir(join(root,'design/raw'))).filter(s=>s.endsWith('.png')).map(s=>'design/raw/'+s),
     ...(await readdir(join(root,'qa/markers'))).filter(s=>/\.(png|json)$/.test(s)).map(s=>'qa/markers/'+s)]
   const hash = createHash('sha256')

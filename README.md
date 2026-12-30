@@ -23,7 +23,7 @@ npm run play
 4. 天台合影里点「拆信」。只想换个片尾，选「改结局」从第六集重盖。想改更早的事，按信里的提示回到对应一集。点「从头追」从冰面开始。
 5. 走到第二集后中途关掉，下次打开时可在冰面点「续看」。继续之前也能从头玩。离线存档只在同一浏览器能读到原文件存储时可用，详见[续看规则](docs/bookmark.md)。
 
-鼠标左键或一根手指都行。时机决定落点，不用拖沙发。每集有自己的结果。七集合在一条竖屏里，最后有六种收尾、七封[周一来信](docs/letters.md)。声音用 19 条短拟音做动作反馈，静音时看表情和字幕就能玩。
+鼠标左键或一根手指都行。时机决定落点，不用拖沙发。每集有自己的结果。七集合在一条竖屏里，最后有六种收尾、七封[周一来信](docs/letters.md)。[轻拨弦和房间的钟声](docs/score.md)伴随七集。19 条短拟音做动作反馈，响起时音乐会轻下来。浏览器若拦截自动播放，点破冰后起乐。静音时看表情和字幕就能玩。
 
 想先看片，打开本机的 `out/acceptance/index.html`。从源码生成需要 Chromium 和 FFmpeg，运行 `npm run theater`。再执行 `npm run kit` 可导出整季离线审片包。完整解压后打开最外层的 `index.html`，三段样片、试玩和两套分镜都可以离线看。若浏览器播不出样片，点「另存原片」，也可以从 `out/reels` 用系统播放器打开 MP4。首次试玩建议直接从冰面开始。
 
@@ -36,4 +36,4 @@ npm run play
 - [发行清单与封面](docs/launch.md) · [首玩观察与追剧意愿](docs/operations.md) · [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
 - [首集取舍](docs/episode.md) · [首集分镜](design/index.html) · [首集导演稿](docs/directing.md) · [首集验收存档](docs/comedy-build.md)
 
-面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。**第一季尚未上传、真机验收或投稿。**
+面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。第一季首发已投稿，手机反馈确认点按有音效。有声版单独验证和投稿，见[进度](docs/progress.md)。

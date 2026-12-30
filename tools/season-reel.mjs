@@ -8,7 +8,8 @@ import { pathToFileURL } from 'node:url'
 import { strict as assert } from 'node:assert'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { sounds } from '../game/art.js'
+import { audioAssets } from '../game/art.js'
+import { mixReel } from './reel-audio.mjs'
 import { beats } from '../game/series-sound.js'
 
 const fps=30
@@ -60,7 +61,7 @@ const edits={
 const keys=process.argv.slice(2)
 const selected=keys.length?keys:Object.keys(edits)
 assert.ok(selected.length>0 && selected.every(k=>Object.hasOwn(edits,k)))
-const soundtrack=await Promise.all(sounds.map(async id=>{
+const soundtrack=await Promise.all(audioAssets.map(async id=>{
   const b64=await readFile('out/web/assets/'+id+'.mp3','base64')
   return ['data:audio/mpeg;base64,'+b64,id]
 }))
@@ -108,6 +109,7 @@ async function render(name) {
       const native=HTMLMediaElement.prototype.play
       HTMLMediaElement.prototype.play=function(...args){
         const id=ids.get(this.src)
+        if(this.loop && id==='clockwork')return native.apply(this,args)
         cues.push({id:id??'unknown',at:performance.now()})
         return native.apply(this,args)
       }
@@ -154,14 +156,7 @@ async function render(name) {
     assert.ok(cues.every(([ms],i)=>ms>=0&&ms<duration*1000&&(!i||ms>cues[i-1][0])))
     assert.equal(await hash(input),source)
     if(ffmpeg){
-      const filters=cues.map(([ms],i)=>'['+(i+1)+':a]adelay='+ms+':all=1[a'+i+']')
-      filters.push(cues.map((_,i)=>'[a'+i+']').join('')+'amix=inputs='+cues.length+':normalize=0,apad[audio]')
-      execFileSync('ffmpeg',[
-        '-nostdin','-loglevel','error','-i',silent,
-        ...cues.flatMap(([,id])=>['-i','out/web/assets/'+id+'.mp3']),'-filter_complex',filters.join(';'),
-        '-map','0:v','-map','[audio]','-t',String(duration),'-c:v','copy',
-        '-c:a','aac','-b:a','128k','-movflags','+faststart',mixed
-      ],{stdio:'inherit'})
+      mixReel(silent,mixed,cues,duration)
       await rename(mixed,movie)
       await writeFile(output('.json'),JSON.stringify({source,movie:await hash(movie),title,fps,duration,cues,shots,stills},null,2)+'\n')
     }

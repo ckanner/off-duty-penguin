@@ -16,12 +16,20 @@ test('all cuts, title rows and button labels fit the source atlases', () => {
   assert.deepEqual(replies,['home','both','bag'])
 })
 
-test('first five sheets and nineteen sounds fit the episode budget and are decodable images or mono MP3s', async t => {
+test('five sheets, nineteen cues and one score fit the episode budget and are decodable images or mono MP3s', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'media-test-'))
   t.after(() => rm(dir, {recursive: true, force: true}))
   const { files, total } = await exportMedia(dir)
-  assert.equal(new Set(files).size, 24)
-  assert.ok(total < 1_020_000, 'Revisit the artwork budget: ' + total)
+  assert.equal(new Set(files).size, 25)
+  const bed = await readFile(join(dir,asset('clockwork')))
+  assert.deepEqual(bed, await readFile('foley/clockwork.mp3'))
+  assert.ok(bed.length > 130000 && bed.length < 132000, '16.4 seconds of 64 kbps mono music')
+  const at = bed.toString('ascii',0,3)==='ID3'
+    ? 10 + bed.subarray(6,10).reduce((n,b) => n*128+b,0) : 0
+  assert.equal(bed.readUInt16BE(at) & 0xfffe,0xfffa)
+  assert.equal(bed[at+2] & 0xfc,0x50)
+  assert.equal(bed[at+3] >>> 6,3)
+  assert.ok(total - bed.length < 1_020_000, 'Revisit the original media budget: ' + (total-bed.length))
   let pixels=0
   for (const [id, [w, h]] of Object.entries(sheets)) {
     const file = sharp(join(dir, asset(id)))

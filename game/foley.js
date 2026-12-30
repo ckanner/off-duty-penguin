@@ -11,7 +11,7 @@ const replies = {
 
 // A release, an impact and a reaction all follow the same simulation clock.
 // No delayed callbacks to outlive a retry, pause, or hidden scene.
-export function soundBank(create) {
+export function soundBank(create, duck = () => {}) {
   const clips = new Map()
   const active = new Set()
   const interruptedClips = new Set()
@@ -50,6 +50,7 @@ export function soundBank(create) {
       if (interruptedClips.delete(clip)) clip.currentTime = 0
       active.add(clip)
       const result = clip.play()
+      duck()
       if (result && result.catch) result.catch(error => {
         if (!['NotAllowedError','AbortError'].includes(error?.name)) console.warn('Playback failed', id, error)
       })

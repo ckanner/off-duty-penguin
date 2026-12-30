@@ -57,6 +57,7 @@ try {
     },{capture:true})
     const play=HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play=function(...args){
+      if(this.loop)return play.apply(this,args)
       const cue={id:ids.get(this.src)??'unknown',requested:performance.now(),playing:null}
       events.push(cue)
       this.addEventListener('playing',()=>{cue.playing=performance.now()},{once:true})

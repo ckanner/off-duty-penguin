@@ -2,14 +2,15 @@
 // browser tap handlers. Mix the packaged Foley at the observed play calls,
 // never infer speaker latency from this controlled-clock edit.
 import { chromium } from 'playwright'
-import { execFileSync, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { strict as assert } from 'node:assert'
 import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { sounds } from '../game/art.js'
+import { audioAssets } from '../game/art.js'
+import { mixReel } from './reel-audio.mjs'
 
 const fps=30, duration=26
 const taps=new Map([
@@ -22,7 +23,7 @@ const expected=[
   'crack','thud','clasp','click','glide','swish','pop','gasp','click','glide',
   'crack','thud','clasp','click','glide','swish','duvet','sigh'
 ]
-const soundtrack=await Promise.all(sounds.map(async id=>{
+const soundtrack=await Promise.all(audioAssets.map(async id=>{
   const b64=await readFile('out/web/assets/'+id+'.mp3','base64')
   return ['data:audio/mpeg;base64,'+b64,id]
 }))
@@ -51,6 +52,7 @@ try {
     const native=HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play=function(...args){
       const id=ids.get(this.src)
+      if(this.loop && id==='clockwork')return native.apply(this,args)
       cues.push({id:id??'unknown',at:performance.now()})
       return native.apply(this,args)
     }
@@ -81,14 +83,7 @@ try {
   assert.equal(cues[0][0],900)
   assert.ok(cues.every(([ms],i)=>ms>=0&&ms<duration*1000&&(!i||ms>cues[i-1][0])))
   assert.equal(await hash(input),source)
-  const filters=cues.map(([ms],i)=>'['+(i+1)+':a]adelay='+ms+':all=1[a'+i+']')
-  filters.push(cues.map((_,i)=>'[a'+i+']').join('')+'amix=inputs='+cues.length+':normalize=0,apad[audio]')
-  execFileSync('ffmpeg',[
-    '-nostdin','-loglevel','error','-i',silent,
-    ...cues.flatMap(([,id])=>['-i','out/web/assets/'+id+'.mp3']),'-filter_complex',filters.join(';'),
-    '-map','0:v','-map','[audio]','-t',String(duration),'-c:v','copy',
-    '-c:a','aac','-b:a','128k','-movflags','+faststart',mixed
-  ],{stdio:'inherit'})
+  mixReel(silent,mixed,cues,duration)
   await rename(mixed,movie)
   await writeFile('out/rehearsal.json',JSON.stringify({source,movie:await hash(movie),fps,duration,cues},null,2)+'\n')
   console.log('out/rehearsal.mp4',duration+'s',fps+'fps',cues.length,'observed cues')
