@@ -6,6 +6,13 @@ export function musicGain(ms) {
   return .4 + .6*t*t*(3-2*t)
 }
 
+// The CLI's audio bridge can preserve Chromium's refusal text while
+// translating DOMException into Error. A decode/device error must not retry.
+function needsGesture(error) {
+  return error?.name === 'NotAllowedError' ||
+    /play\(\) failed because the user didn't interact with the document first/i.test(error?.message)
+}
+
 // The score lives for the whole episode. Cutting a falling or rolling cue
 // must never restart it. The host owns its mute switch and overall gain.
 export function roomScore(create) {
@@ -16,7 +23,7 @@ export function roomScore(create) {
   function stop() {
     generation++
     elapsed = releaseMs
-    if (!playing) return
+    if (!playing && !(waiting && track)) return
     playing = false
     try { track.pause() }
     catch (error) { console.warn('Cannot pause score',error) }
@@ -38,7 +45,7 @@ export function roomScore(create) {
     const ticket = ++generation
     function refused(error) {
       if (ticket !== generation) return
-      if (error?.name === 'NotAllowedError') {
+      if (needsGesture(error)) {
         playing = false
         waiting = true
       } else fail(error)
@@ -71,6 +78,11 @@ export function roomScore(create) {
   function gesture() {
     if (!waiting || retried || !visible || interrupted || disposed) return
     waiting = false
+    // A host may have already unlocked the same media element at pointerdown.
+    if (track?.paused === false) {
+      playing = true
+      return
+    }
     retried = true
     start()
   }

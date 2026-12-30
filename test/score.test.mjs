@@ -86,14 +86,14 @@ test('only an autoplay denial arms a single gesture retry',async()=>{
   bus.interrupt(true)
   bus.gesture()
   bus.interrupt(false)
-  assert.deepEqual(events,['clockwork','play'])
+  assert.deepEqual(events,['clockwork','play','pause','pause'])
   bus.gesture()
   await flush()
   bus.gesture()
   bus.show(false)
   bus.show(true)
   bus.gesture()
-  assert.deepEqual(events,['clockwork','play','play'])
+  assert.deepEqual(events,['clockwork','play','pause','pause','play','pause'])
 })
 
 test('an old asynchronous rejection cannot disarm a resumed track',async()=>{
@@ -139,4 +139,24 @@ test('a broken audio device cannot cause a per-frame retry, or a deferred play a
     assert.equal(n,1)
   }
   assert.equal(warnings.mock.callCount(),4)
+})
+
+test('a bridge-wrapped autoplay refusal recovers at one tap or accepts a host unlock',async()=>{
+  for(const hostUnlock of [false,true]){
+    let starts=0
+    const {bus,events,track}=room(()=>{
+      if(++starts===1)return Promise.reject(new Error("play() failed because the user didn't interact with the document first."))
+    })
+    bus.show(true)
+    await flush()
+    assert.equal(starts,1)
+    track.paused=!hostUnlock
+    bus.gesture()
+    bus.duck()
+    bus.gesture()
+    assert.equal(starts,hostUnlock?1:2)
+    assert.equal(track.volume,.4)
+    bus.show(false)
+    assert.equal(events.at(-1),'pause')
+  }
 })
