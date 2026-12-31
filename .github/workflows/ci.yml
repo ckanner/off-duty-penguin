@@ -29,6 +29,17 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           node tools/season-design.mjs
           node tools/board-hold.mjs
+      - name: Rehearse five independent stories offline
+        run: |
+          node tools/homebound.mjs
+          CHROMIUM="$(command -v google-chrome)" node tools/homebound-check.mjs
+      - name: Attach the standalone design for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homebound-design-${{ github.sha }}
+          path: out/homebound.html
+          if-no-files-found: error
+          retention-days: 14
       - name: Build and play the standalone edition
         run: |
           npm run play
