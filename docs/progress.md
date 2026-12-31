@@ -2,6 +2,15 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## M8　下班请带好随身物品
+
+[设计里程碑](https://github.com/ckanner/off-duty-penguin/milestone/14)　·　新故事按独立作品编号。首作含七集，已发布且公开。上期申请有成功回执，投放待核。账号数据和后台证据只留本机。
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| [M8.1](https://github.com/ckanner/off-duty-penguin/issues/81) | [五话剧本](homebound.md)、[平台复核、试播与宣传计划](homebound-release.md)。交设计评审 |
+| [M8.2](https://github.com/ckanner/off-duty-penguin/issues/82) | 场景、造型可并行准备。依剧本走完 17 个结果并复核封面。正式制作、真机与发布另行决策 |
+
 ## 2026-12-30　小困开场第一句
 
 | 节点 | 范围与状态 |
