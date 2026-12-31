@@ -1,5 +1,6 @@
 // Cards in a director's storyboard. Each branch is local to one post.
 // Paths select pre-authored takes. Nothing is persisted or sent to a host.
+const badgePrompt='点小困，或点公文包。'
 const mealPrompt='点鱼饼或加班单，放进饭盒。'
 const episode = (title,place,stamp,colors,logline,first,second,states,cover) =>
   ({title,place,stamp,colors,logline,first,second,states,cover})

@@ -33,7 +33,7 @@ function mealPose(ms,previous='a') {
   return {x:360-143*cos, pick:Math.abs(cos)<1e-7?previous:cos>0?'a':'b'}
 }
 function paint(canvas,art,n,path,options={}) {
-  const {age=2000,clock=0,still=false,held='',mode='play',variant='a',meal=mealPose(0)}=options
+  const {age=2000,clock=0,still=false,held='',mode='play',variant='a',meal=mealPose(0),hint=false}=options
   const ctx=canvas.getContext('2d')
   const w=720,H=mode==='play'?1440:1280
   const book=stories[n], shot=book.states[path], first=path[0], last=path[1]
@@ -173,18 +173,31 @@ function paint(canvas,art,n,path,options={}) {
     text('小困剧场   /   0'+n,360,y-34,24,'#ffe2ad',405,'Cast',6)
     const line=n===2&&!path&&variant==='b'?'我的包比我|先转正':shot.title
     heading(line,y+54)
-    const subtitle=n===3&&!path&&still?mealPrompt:shot.sub
+    const subtitle=hint?badgePrompt:n===3&&!path&&still?mealPrompt:shot.sub
     text(subtitle,360,y+142,37,cream,590,'Cast',9)
   }
   function elevator(){
     const choseBag=first==='b'
     if(!last){
       const up=choseBag?26+jump*44:0
+      if(hint){
+        glow(222,846,226,'#ffbb46bb')
+        glow(503,846,226,'#ffbb46bb')
+      }
       stand(choseBag?'shock':path?'inspect':'tired',226,985,251,choseBag?-.06:.012,up-pushed('a'))
       stand('bag',507,985,206,path==='a'?-.09:0,hover*1.3+(choseBag?42:0)-pushed('b'))
       if(!path){
         glow(360,563,148,'#ffb45a4d')
-        nameTag('员工',360,560+hover,195,-.08+hover*.004)
+        nameTag('员工',360,560+hover+pushed('hint'),195,-.08+hover*.004)
+        if(hint){
+          for(const x of [220,508]){
+            group(x,655+hover,0,()=>{
+              ctx.lineCap='round';ctx.lineJoin='round'
+              ctx.lineWidth=12;ctx.strokeStyle='#ffd381'
+              ctx.beginPath();ctx.moveTo(-19,-11);ctx.lineTo(0,6);ctx.lineTo(19,-11);ctx.stroke()
+            })
+          }
+        }
       }else{
         const x=choseBag?503:226
         const arrive=1-(1-clamp(age/270,0,1))**3

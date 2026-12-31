@@ -33,6 +33,8 @@ async function audit(p){
   const problems=await p.evaluate(()=>{
     const issues=[]
     const stage=document.querySelector('#stage').getBoundingClientRect()
+    if(innerWidth<=677&&[...document.querySelectorAll('nav small')].some(s=>s.scrollWidth>s.closest('button').clientWidth||s.offsetHeight>16))
+      issues.push('wrapped or cropped scene label')
     if(document.documentElement.scrollWidth>innerWidth)issues.push('body overflow')
     for(const b of document.querySelectorAll('#targets button')){
       const r=b.getBoundingClientRect()
@@ -96,7 +98,7 @@ async function screen(url){
   assert.equal(await p.evaluate(()=>Object.keys(clips).length),12)
   await button(p,'#sound')
   assert(await p.evaluate(()=>Object.values(clips).every(clip=>clip.paused)))
-  for(const [width,height] of [[280,653],[320,568],[390,844],[430,932],[680,940],[820,1180],[941,730],[1024,768],[1360,900]]){
+  for(const [width,height] of [[280,653],[320,568],[390,844],[430,932],[680,940],[820,1180],[844,390],[941,730],[1024,768],[1360,900]]){
     await p.setViewportSize({width,height})
     await scene(p,2)
     await audit(p)
@@ -125,12 +127,15 @@ async function screen(url){
   await p.keyboard.press('Escape')
   await visible(p,'.notes')
   await p.close()
-  console.log(url.pathname===single.pathname?'Portable':'Source','17 outcomes, replay, sound, 10 cover views, 9 viewports and keyboard')
+  console.log(url.pathname===single.pathname?'Portable':'Source','17 outcomes, replay, sound, 10 cover views, 10 viewports and keyboard')
 }
 async function gestures(){
   const p=await open(new URL('?watch=2&line=b',single),'no-preference')
   assert.equal(await p.locator('.slate').isVisible(),false)
   assert.match(await p.locator('#frame').getAttribute('aria-label'),/^我的包比我先转正/)
+  await tap(p,'hint')
+  assert.equal(await path(p),'')
+  assert.match(await p.locator('#frame').getAttribute('aria-label'),/点小困，或点公文包/)
   const r=await p.locator('#targets [data-key=a]').first().boundingBox()
   const x=r.x+r.width/2,y=r.y+r.height/2
   await p.mouse.move(x,y)
@@ -159,6 +164,12 @@ async function gestures(){
   }
   await p.touchscreen.tap(x,y)
   assert.equal(await path(p),'a')
+  await p.setViewportSize({width:844,height:390})
+  for(const k of ['a','b']){
+    const b=await p.locator('#targets [data-key='+k+']').first().boundingBox()
+    assert(b.height>=32&&b.y>=0&&b.y+b.height<=390)
+  }
+  await p.setViewportSize({width:390,height:844})
   await button(p,'#back')
   await scene(p,3)
   assert.deepEqual(await p.evaluate(()=>[mealPose(900,'a').pick,mealPose(900,'b').pick,mealPose(1800).pick,mealPose(3600).pick]),['a','b','b','a'])

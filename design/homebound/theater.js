@@ -7,7 +7,7 @@ const simple = matchMedia('(prefers-reduced-motion: reduce)')
 let n=[2,3,4,5,6].includes(+query.get('watch')) ? +query.get('watch') : 2
 let alone=query.has('watch'), path='', mode='play'
 let variant=query.get('line')==='b'?'b':'a', sound=false, still=simple.matches
-let stillLunch=still
+let stillLunch=still,hint=false
 let age=0,previous=0,paused=false,ready=false,pending=0
 let meal=mealPose(0),press=null
 const contacts=new Set()
@@ -52,7 +52,8 @@ function targets(){
   const pair=(a,b)=>[['a',a],['b',b]]
   if(!path){
     switch(n){
-      case 2:return pair([88,623,264,483],[368,623,261,483])
+      case 2:return [...pair([88,639,264,467],[368,639,261,467]),
+        ['hint',[245,474,230,162],'工牌怎么发']]
       case 3:return still?pair([94,478,260,628],[366,478,260,628]):
         [['m',[90,480,540,626],'接进饭盒']]
       case 4:return [
@@ -98,7 +99,7 @@ function setTargets(){
 }
 function draw(){
   if(!ready)return
-  paint(frame,actors,n,path,{age,clock:age,still,mode,held:press?.key,variant,meal})
+  paint(frame,actors,n,path,{age,clock:age,still,mode,held:press?.key,variant,meal,hint})
 }
 function tick(now){
   pending=0
@@ -120,6 +121,12 @@ function renderClock(){
 }
 function choose(k){
   if(!ready||mode!=='play'||paused)return
+  if(k==='hint'){
+    hint=true
+    draw()
+    updateNotes()
+    return
+  }
   if(k==='restart')return setFrame('')
   if(k==='undo')return setFrame(path.slice(0,1))
   const next=path+(k==='m'?meal.pick:k)
@@ -171,6 +178,7 @@ function updateNotes(){
   for(const b of $('episodes').children){
     b.setAttribute('aria-current',String(+b.dataset.episode===n))
     const id=+b.dataset.episode
+    b.querySelector('small').textContent='0'+id+(matchMedia('(max-width:370px)').matches?'':' · '+stories[id].place)
     b.querySelector('b').textContent=matchMedia('(max-width:677px)').matches?titles[id]:stories[id].title
   }
   $('number').textContent='第 0'+n+' 话'
@@ -211,13 +219,13 @@ function updateNotes(){
   $('still').textContent=still?'饭盒改为自动移动':'饭盒改为定格点选'
   show('next',path.length===2)
   $('next').textContent=n<6?'试下一话 · '+stories[n+1].title:'回到电梯口'
-  const subtitle=n===3&&!path&&still?mealPrompt:shot.sub
+  const subtitle=hint?badgePrompt:n===3&&!path&&still?mealPrompt:shot.sub
   const spoken=mode==='play'?textOf(n===2&&!path&&variant==='b'?'我的包比我先转正':shot.title)+'。'+subtitle:book.title+'。'+book.cover[1]
   frame.setAttribute('aria-label',spoken)
   $('live').textContent=spoken
 }
 function setFrame(value) {
-  path=value;age=0;meal=mealPose(0)
+  path=value;age=0;hint=false;meal=mealPose(0)
   stage.dataset.path=path;stage.dataset.scene=String(n)
   stage.dataset.pick=n===3&&!path&&!still?meal.pick:''
   stage.dataset.settled=String(still)
