@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b2023">
+  <title>下班请带好随身物品 · 小困剧场</title>
+  <link rel="stylesheet" href="theater.css">
+</head>
+<body>
+<header class="mast wrap">
+  <div class="brand"><i class="case" aria-hidden="true"></i>小困剧场<span>互动分镜室</span></div>
+  <div class="modes" role="group" aria-label="显示模式">
+    <button id="playview" aria-pressed="true">试演</button><button id="covers" aria-pressed="false">封面</button>
+  </div>
+  <button id="sound" aria-pressed="false" aria-label="试演拟音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l5-4v16l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg><span>拟音关</span></button>
+</header>
+<main class="wrap">
+  <aside class="slate">
+    <div class="eyebrow"><i></i>接住我，别接活　续作</div>
+    <h1>下班请带好<br><em>随身物品</em><span>。</span></h1>
+    <p class="lead">小困以为它想加班。<br>公文包只想带他回家。</p>
+    <nav id="episodes" aria-label="选一话试演"></nav>
+  </aside>
+  <section class="viewer" aria-label="竖屏试演">
+    <div class="stage" id="stage">
+      <canvas id="frame" width="900" height="1800" aria-label="可点互动分镜" role="img"></canvas>
+      <div id="targets"></div>
+      <div id="loading" role="status"><i class="case"></i><strong>准备开场</strong></div>
+    </div>
+    <div class="under" id="playtools">
+      <button id="undo" disabled><small aria-hidden="true">↶</small> 上一拍</button>
+      <button id="rewind"><small aria-hidden="true">⟳</small> 重演</button>
+      <button id="quiet"><span aria-hidden="true">⛶</span> 只看画面</button>
+    </div>
+    <div class="under" id="ratio" role="group" aria-label="裁切预审" hidden>
+      <button id="full" aria-pressed="true">原幅 9:16</button>
+      <button id="crop" aria-pressed="false">居中裁切 3:4</button>
+    </div>
+  </section>
+  <aside class="notes">
+    <div class="slug"><strong id="number"></strong><span id="when"></span></div>
+    <h2 id="title"></h2>
+    <p id="summary"></p>
+    <div id="direction">
+      <ol id="strip" aria-label="当前镜头"></ol>
+      <section class="cue">
+        <h3><i aria-hidden="true"></i>导演手记</h3>
+        <p id="directionText"></p>
+        <p id="clue" hidden></p>
+      </section>
+      <details id="takes">
+        <summary><span id="choicesTitle"></span><i aria-hidden="true"></i></summary>
+        <div id="results"></div>
+      </details>
+      <div id="ab">
+        <span id="versionName">试开场</span>
+        <button id="aLine" aria-pressed="true">A 留悬念</button>
+        <button id="bLine" aria-pressed="false">B 先说破</button>
+      </div>
+      <button id="still" aria-pressed="false" hidden>饭盒改为定格点选</button>
+      <button id="next" hidden></button>
+    </div>
+    <div id="printnotes" hidden>
+      <h3>封面构图</h3><p id="artnote"></p>
+      <h3>缩小到个人页</h3>
+      <div class="proof"><canvas id="proof" width="270" height="360" aria-label="个人页小图大小示意"></canvas>
+        <p>先看得清谁在做什么，再读标题。<br>3:4 仅模拟居中裁切，实际位置以上传页为准。</p></div>
+    </div>
+  </aside>
+</main>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<button id="back" aria-label="退出单看" hidden>×</button>
+<footer class="wrap"><span>第 02–06 话　·　5 个片场，17 个收尾</span><span>离线设计稿　/　未发布</span></footer>
+<noscript>请使用支持 JavaScript 的浏览器打开分镜。</noscript>
+<script src="story.js"></script>
+<script src="stage.js"></script>
+<script src="theater.js"></script>
+</body></html>

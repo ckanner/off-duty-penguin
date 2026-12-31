@@ -10,6 +10,10 @@
 
 在电梯里给包发工牌，看看谁把谁拎下班。[第 2 至 6 话剧本](docs/homebound.md) · [试播、活动和发行建议](docs/homebound-release.md)。首作的七集在同一条作品中。这五条是准备独立试播的新故事。
 
+[![五话封面](docs/homebound-boards.jpg)](design/homebound/README.md)
+
+[打开续作分镜的说明](design/homebound/README.md)。本机双击 `design/homebound/index.html`，或解压 Verify 的 `homebound-design` 附件后打开 `homebound.html`。点公文包，再选「照章拎」。分镜用于审片，首作的正式玩法见下文。
+
 ## 先演一遍
 
 有试玩文件，直接用浏览器打开 `play.html`。从 GitHub 获取时，在 [Verify](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml) 里选主分支最近一次成功运行，下载 `off-duty-local` 开头的附件，解压后打开。已登录 GitHub 的账号在附件保留期内可以下载。

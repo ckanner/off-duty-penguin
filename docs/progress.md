@@ -8,8 +8,8 @@
 
 | 节点 | 范围与状态 |
 | --- | --- |
-| [M8.1](https://github.com/ckanner/off-duty-penguin/issues/81) | [五话剧本](homebound.md)、[平台复核、试播与宣传计划](homebound-release.md)。交设计评审 |
-| [M8.2](https://github.com/ckanner/off-duty-penguin/issues/82) | 场景、造型可并行准备。依剧本走完 17 个结果并复核封面。正式制作、真机与发布另行决策 |
+| [M8.1](https://github.com/ckanner/off-duty-penguin/issues/81) | [五话剧本](homebound.md)、[平台复核、试播与宣传计划](homebound-release.md)。[剧本 PR](https://github.com/ckanner/off-duty-penguin/pull/83) 已合并 |
+| [M8.2](https://github.com/ckanner/off-duty-penguin/issues/82) | [可点分镜与验收说明](../design/homebound/README.md) · [封面](homebound-boards.jpg) · [美术](../design/homebound/art.md)。源稿和离线单页均走完 17 个结果。正式制作、真机与发布另行决策 |
 
 ## 2026-12-30　小困开场第一句
 
