@@ -6,6 +6,10 @@
 
 这周，白总发来一条 59 秒的语音。今晚谁回「收到」，明早谁主讲。小困管住了自己的翅膀，没管住猫。
 
+## 续作设计 · 下班请带好随身物品
+
+在电梯里给包发工牌，看看谁把谁拎下班。[第 2 至 6 话剧本](docs/homebound.md) · [试播、活动和发行建议](docs/homebound-release.md)。首作的七集在同一条作品中。这五条是准备独立试播的新故事。
+
 ## 先演一遍
 
 有试玩文件，直接用浏览器打开 `play.html`。从 GitHub 获取时，在 [Verify](https://github.com/ckanner/off-duty-penguin/actions/workflows/ci.yml) 里选主分支最近一次成功运行，下载 `off-duty-local` 开头的附件，解压后打开。已登录 GitHub 的账号在附件保留期内可以下载。
@@ -36,4 +40,4 @@ npm run play
 - [发行清单与封面](docs/launch.md) · [首玩观察与追剧意愿](docs/operations.md) · [里程碑](https://github.com/ckanner/off-duty-penguin/milestones) · [代码评审](https://github.com/ckanner/off-duty-penguin/pulls?q=is%3Apr)
 - [首集取舍](docs/episode.md) · [首集分镜](design/index.html) · [首集导演稿](docs/directing.md) · [首集验收存档](docs/comedy-build.md)
 
-面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。第一季首发和有声版已分别投稿。最新开场让小困直接对着跟来的包吐槽。见[开场分镜](docs/opening.md)和[交付进度](docs/progress.md)。
+面向抖音小站竖屏推荐流，全部互动在 Feed 内完成。公开仓库只放原创作品、代码和可复核资料。官方 SDK、验收 ZIP、账号和预览链接保留在本机。首作的开场台词版已公开，保留七集、配乐和操作音效。上期扶持已登记一次，投放待核。见[开场分镜](docs/opening.md)和[交付进度](docs/progress.md)。
