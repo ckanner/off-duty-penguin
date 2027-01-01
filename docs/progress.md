@@ -9,8 +9,10 @@
 | 节点 | 范围与状态 |
 | --- | --- |
 | [#91 导演稿](https://github.com/ckanner/off-duty-penguin/issues/91) | [五幕设计与六张关键分镜](lift-directing.md)已通过 [PR #94](https://github.com/ckanner/off-duty-penguin/pull/94)。分开验证身份、退件和第二张餐券 |
-| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | [PR #95](https://github.com/ckanner/off-duty-penguin/pull/95) 的[五幕可玩版](lift.md)接入两层布景、四种退件、四种券背、两句新广播。[测试计划](../qa/lift/README.md)随片更新 |
-| [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | [验收记录](lift-acceptance.md)待冻结。复核推荐流、独立详情、两种像素密度、静音及加载。上传和投稿单独决定 |
+| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | [PR #95](https://github.com/ckanner/off-duty-penguin/pull/95) 已合并。[五幕可玩版](lift.md)接入两层布景、四种退件、四种券背、两句新广播。[测试计划](../qa/lift/README.md)随片更新 |
+| [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | [同包记录](lift-acceptance.md)已完成。两档推荐流共 94 次短按，独立详情冷开。另有 32 次静音路线复演、四条连续实录及 32 次新旧包交替启动。手机、上传和投稿单独确认 |
+
+制作时按官方 Canvas 2D 视觉指南 `references/canvas2d/canvas2d-visual.md` 复核门厅、角色分层、触点、字幕和封面。首作包保持不变。[本轮首玩空表](lift-first-play.csv) 和 [预告使用建议](homebound-release.md) 供接下来的真机观察使用。预告和电脑审片台单独存放。
 
 ## M10　小困和电梯的对白
 
