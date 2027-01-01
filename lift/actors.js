@@ -3,35 +3,17 @@ import { u, out, ease, arc, blend } from './paint.js'
 // Local axes in the original 300 x 630 hanging pose. Each foot swings
 // independently about its ankle. The flippers keep their grip on the case.
 export function hanging(p,x,y,width,lean,kick) {
-  const {c,cuts,images,oval,group}=p
-  const [sheet,l,t,w,h]=cuts.lifted
+  const {c,cuts,oval,group,part}=p
+  const [sheet,,,w,h]=cuts.lifted
   group(x,y,lean,()=>{
+    if (!kick || !p.images[sheet]) return part('lifted',0,0,width)
     c.scale(width/w,width/w)
-    if (images[sheet]) c.translate(-w/2,-h/2)
-    function draw() { c.drawImage(images[sheet],l,t,w,h,0,0,w,h) }
-    if (!images[sheet]) return p.flat.object('lifted',w,h)
-    if (!kick) return draw()
-    const left = [[0,531],[24,535],[35,528],[50,525],[65,530],[82,545],[94,574],[94,630],[0,630]]
-    const right = [[172,630],[174,592],[189,572],[211,557],[226,553],[243,556],[254,563],[300,568],[300,630]]
-    function path(points) {
-      c.moveTo(...points[0])
-      for(const point of points.slice(1)) c.lineTo(...point)
-      c.closePath()
-    }
+    c.translate(-w/2,-h/2)
     oval(81,554,21,22,'#cfb594'); oval(199,566,29,18,'#cfb594')
-    c.save()
-    c.beginPath()
-    path([[0,0],[300,0],[300,568],...right.slice(1,-1).reverse(),[172,630],[94,630],...left.slice(0,7).reverse()])
-    c.clip(); draw()
-    c.restore()
-    function swing(points,dx,dy,a) {
-      group(dx,dy,a,()=>{
-        c.translate(-dx,-dy)
-        c.beginPath(); path(points); c.clip(); draw()
-      })
-    }
-    swing(left,72,554,.3*kick)
-    swing(right,205,571,-.35*kick)
+    part('upper',150,259,300)
+    part('hem',150,574,300)
+    group(72,554,.3*kick,()=>part('footL',-22,20,100))
+    group(205,571,-.35*kick,()=>part('footR',29,3,132))
   })
 }
 

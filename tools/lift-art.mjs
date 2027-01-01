@@ -112,7 +112,28 @@ export async function drawSheets(dir) {
     const {data,info}=await sharp('design/'+file+'.png')
       .extract({left,top,width,height}).resize(w).png().toBuffer({resolveWithObject:true})
     cuts[id]=[sheet,x,y,w,info.height]
-    ;(sheet==='cast'?cast:duo).push({input:data,left:x,top:y})
+    const list=sheet==='cast'?cast:duo
+    list.push({input:data,left:x,top:y})
+    if (id==='lifted') {
+      // Slice only the bottom 112 pixels at build time. The mobile canvas
+      // does not implement path clipping. Keep the complete still for rest.
+      const lower=await sharp(data).extract({left:0,top:518,width:300,height:112}).png().toBuffer()
+      const feet=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="112">'+
+        '<path fill="white" d="M0 13L24 17L35 10L50 7L65 12L82 27L94 56V112H0Z '+
+        'M172 112L174 74L189 54L211 39L226 35L243 38L254 45L300 50V112Z"/></svg>')
+      const split=blend=>sharp(lower).composite([{input:feet,blend}]).png().toBuffer()
+      const shoes=await split('dest-in')
+      cuts.upper=['duo',x,y,300,518]
+      cuts.hem=['duo',308,564,300,112]
+      cuts.footL=['duo',612,564,100,112]
+      cuts.footR=['duo',716,564,132,112]
+      duo.push({input:await split('dest-out'),left:308,top:564})
+      for(const [id,left] of [['footL',0],['footR',168]]) {
+        const [,,top,width,height]=cuts[id]
+        const input=await sharp(shoes).extract({left,top:0,width,height}).png().toBuffer()
+        duo.push({input,left:cuts[id][1],top})
+      }
+    }
   }
   // One amber halo sits in the unused lower corner of the character sheet.
   // Its alpha is modulated at draw time. No per-light canvas allocation.
@@ -126,7 +147,7 @@ export async function drawSheets(dir) {
     sharp('design/homebound/art/sets.png').extract({left:3,top:0,width:506,height:1024})
       .jpeg({quality:92,chromaSubsampling:'4:4:4',mozjpeg:true}).toFile(path('lobby','jpg')),
     stock('cast',cast,992,708,png),
-    stock('duo',duo,838,634,png)
+    stock('duo',duo,852,679,png)
   ])
   const labels = await typeset()
   // Place high-contrast lettering in shelves, independent of device CJK fonts.

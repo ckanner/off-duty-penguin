@@ -189,5 +189,6 @@ test('production script uses packaged cues, has no user input or posting surface
   }
   const code=(await Promise.all(['index.html','main.js','episode.js','actors.js','story.js','stage.js','sound.js']
     .map(p=>readFile('lift/'+p,'utf8')))).join('\n')
+  assert.doesNotMatch(code,/\.clip\s*\(/,'no path clipping in the mobile canvas contract')
   assert.doesNotMatch(code,/<input|textarea|contenteditable|MediaRecorder|getUserMedia|FileReader|localStorage|\.loadArchive|\.saveArchive|fetch\(|https?:|\.enterDetail|\.postMessage/i)
 })
