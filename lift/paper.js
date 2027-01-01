@@ -84,7 +84,11 @@ export function paper(c,box,oval,ray) {
     else if (id==='march') {
       bird(w*.093,h/2,w*.84,'tired'); satchel(-w*.27,h/2,w*.42)
     } else if (id==='lifted') {
-      bird(0,h/2,w,'shock'); satchel(0,-h/2+w,w*.95)
+      bird(0,h/2,w,'shock')
+      satchel(0,-h/2+w,w*.95)
+      for (const d of [-1,1]) {
+        ray(d*.37*w,.57*w,d*.37*w,-.1*w,.16*w,'#213e56')
+      }
     } else bird(0,h/2,w,id)
   }
   function text(id,size,max) {

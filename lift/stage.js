@@ -84,7 +84,7 @@ function vouchers(p,v,s) {
   const k=Math.min(1,h/123)
   const fy=y-h*.192
   const progress=out(u(a,1190,1550)), catchUp=ease(u(a,1400,1700))
-  const startY=v.ground-317*v.scale
+  const startY=v.ground-(s.path==='aa'?214:317)*v.scale
   const hook=({aa:-155,ab:111,ba:0,bb:107})[s.path]
   const handleX=v.actors.x+hook*v.scale
   const handleY=v.ground-(s.path==='ba'?450:s.path==='aa'?192:235)*v.scale
@@ -92,7 +92,7 @@ function vouchers(p,v,s) {
   const leftY=blend(startY,fy,progress)-38*arc(progress)
   const catchAt=out(u(a,1245,1435))
   const touchX=blend(v.actors.x,handleX,catchAt)+28*arc(catchAt)
-  const touchY=blend(startY,handleY,catchAt)-68*arc(catchAt)
+  const touchY=blend(startY,handleY,catchAt)-(s.path==='aa'?21:68)*arc(catchAt)
   const rightX=blend(touchX,x+49*k,catchUp)+90*arc(catchUp)
   const rightY=blend(touchY,fy,catchUp)
   // The case has no face. Its handle catches a second voucher by the red loop.

@@ -40,7 +40,6 @@ export function actors(p,v,s,pressed) {
   const {clock,age,path,hint}=s
   const bag=path[0]==='b', answer=path[1], by=v.badgeY
   const wave=Math.sin(clock*.0034), bob=Math.sin(clock*.0053)
-  const employee=bag?134:-134, cardY=bag?-113:-76
   const second=path.length===2
   const time=second?age:0
   function caseAt(x,y,r,latch) {
@@ -74,10 +73,15 @@ export function actors(p,v,s,pressed) {
     const close=answer==='b'?ease(u(time,293,685)):0
     const meet=close*12
     const giveBag=tiptoe*(1-close)
-    const x1=-134+meet+push*99,x2=134-meet-push*115
-    const y1=8-(31+6*bob)*giveBag-(bag?39:-7)*push-hop*(bag?20:5)
+    // Give the satchel vertical clearance before it travels over the face.
+    // The other take cuts on a footstep. Its two actors never have to cross.
+    const lift=bag && answer==='a' ? ease(u(time,0,143)) : 0
+    const join=bag && answer==='a' ? ease(u(time,120,260)) : 0
+    const x1=-134+meet+join*106+(bag?0:12*push)
+    const x2=134-meet-join*131-(bag?0:46*push)
+    const y1=8-(31+6*bob)*giveBag-(bag?-29:-7)*push-hop*(bag?20:5)
       +(pressed==='kun'?10:0)+(!bag?hit*7:0)
-    const y2=5-(34+5*bob)*giveBag-(bag?209:-6)*push-hop*(bag?12:90)
+    const y2=5-(34+5*bob)*giveBag-219*lift-(bag?0:12*push)-hop*(bag?12:90)
       +(pressed==='bag'?10:0)+(bag?hit*9:0)
     if (hint) {
       for (const x of [-134,134]) {
@@ -107,25 +111,27 @@ export function actors(p,v,s,pressed) {
     const wornAngle=bag?.052:-.045
     const ownerX=bag?x2:x1
     const ownerY=bag?y2-75:y1-76
-    const badgeX=blend(0,ownerX,fly)-36*arc(fly)
+    const badgeX=blend(0,ownerX,fly)+(bag?-1:1)*108*arc(fly)
     const badgeY=blend(by,ownerY,fly)-77*arc(fly)
     const reveal=arc(back)
-    group(badgeX*(1-reveal),blend(badgeY,by,reveal),wornAngle+.23*arc(fly),()=>{
+    const labelOpacity=answer==='a'?1-u(time,24,123):1
+    fade(labelOpacity,()=>group(badgeX*(1-reveal),blend(badgeY,by,reveal),wornAngle+.23*arc(fly),()=>{
       c.scale(Math.max(.04,Math.abs(Math.cos(back*Math.PI))),1)
       badge('员工',0,0,blend(198,140,fly)+54*reveal,0,t>=930 && !second)
-    })
+    }))
     const otherX=bag?x1:x2, otherY=bag?y1-66:y2-64
     const arrival=out(u(t,194,480))
     if (arrival>0 && back<.7) {
-      group(otherX,otherY-101*(1-arrival),-.06+.12*arc(arrival),()=>{
+      fade(labelOpacity,()=>group(otherX,otherY-19*(1-arrival),-.06+.12*arc(arrival),()=>{
         c.scale(arrival,1)
         tag('随身物品',0,0,198)
-      })
+      }))
     }
     if (back>=.7) {
       const land=out(u(time,246,456))
       const straighten=ease(u(time,672,900))
-      badge('家属',otherX,otherY-89*(1-land),140,(bag?-.28:.13)*(1-straighten)+.025)
+      const width=140*(.48+.52*land+.08*arc(land))
+      badge('家属',otherX,otherY-14*(1-land),width,(bag?-.28:.13)*(1-straighten)+.025)
       if (bag) glint(otherX+52,otherY-24,23*arc(straighten))
     }
     if (!answer) {

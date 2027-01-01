@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
+import { actors } from '../lift/actors.js'
 import { layout, hit, dimensions } from '../lift/layout.js'
 import { start, accept, advance, caption, frames, rows, readyToChoose, openAt } from '../lift/story.js'
 import { clips, orchestra } from '../lift/sound.js'
@@ -130,6 +131,31 @@ test('the bell and the ticket catch stay on the simulation clock across skipped 
   assert.deepEqual(heard,['clasp','bell','swish','gasp','pop','clasp'])
   accept(s,'undo')
   tick(2000); assert.equal(heard.length,6)
+})
+
+test('the satchel travels above the eyes, and the family pass opens at the chest',()=>{
+  // Sample the pre-cut choreography in its own coordinate system.
+  function pose(path,age) {
+    const marks=[],noop=()=>{}
+    const pen={c:{scale:noop},group:(x,y,r,f)=>f(),fade:(a,f)=>{if(a>.1)f()},
+      shadow:noop,glow:noop,glint:noop,ray:noop,box:noop,tag:noop,
+      stand:(id,x,y,w)=>marks.push({id,x,y,w}),
+      badge:(id,x,y,w)=>marks.push({id,x,y,w})}
+    actors(pen,sdk,{path,age,clock:2000+age},null)
+    return id=>marks.find(m=>m.id===id)
+  }
+  for (let t=0;t<260;t+=4) {
+    const at=pose('ba',t)
+    const bird=at('shock'),bag=at('bag')
+    if (bag.x-bird.x<166) assert.ok(bag.y<bird.y-210,'crossed the eyes at '+t)
+    const step=pose('aa',t)
+    assert.ok(step('bag').x-step('inspect').x>=200,'bodies overlap at '+t)
+  }
+  for (let t=240;t<=438;t+=3) {
+    const at=pose('bb',t)
+    const card=at('家属')
+    assert.ok(card && card.y-card.w*.32>at('shock').y-139,'badge over eyes at '+t)
+  }
 })
 
 test('the score ducks for cues, pauses on interruptions, never stacks on return and respects teardown',()=>{
