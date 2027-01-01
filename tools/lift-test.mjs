@@ -139,5 +139,19 @@ try {
     return result
   }
   for(const device of [[390,844,2,false],[320,568,1,false],[430,932,2,true]]) reports.push(await exercise(...device))
+  // Mouse clicks must use the letterboxed canvas coordinates. Sidebars are inert.
+  const desktop=await browser.newPage({viewport:{width:1440,height:860},offline:true})
+  await desktop.goto(url)
+  const surface=desktop.locator('canvas[data-finish]')
+  const rect=await surface.boundingBox()
+  assert.ok(Math.abs(rect.width/rect.height-9/16)<.002 && rect.x>400)
+  await desktop.mouse.click(rect.x-48,rect.height*.69)
+  assert.equal(await surface.getAttribute('data-shot'),'open')
+  await surface.click({position:{x:rect.width*.664,y:rect.height*.6}})
+  await desktop.locator('canvas[data-shot="b"][data-choose="true"]').waitFor({timeout:4000})
+  await surface.click({position:{x:rect.width*.34,y:rect.height*.71}})
+  await desktop.locator('canvas[data-shot="ba"][data-choose="true"]').waitFor({timeout:4000})
+  await desktop.screenshot({path:root+'/desktop.png'})
+  await desktop.close()
   await writeFile(root+'/offline.json',JSON.stringify(reports,null,2)+'\n')
 } finally {await browser.close()}

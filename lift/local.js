@@ -23,8 +23,11 @@ function observe(view,state,pressed,choice) {
 }
 const episode=createEpisode(canvas,ready,p=>media[p],name=>new Audio(media['./assets/'+name+'.mp3']),observe)
 function resize() {
-  episode.resize(window.innerWidth,window.innerHeight,window.devicePixelRatio,{
-    safeArea:{left:innerWidth*.05,right:innerWidth*.95,top:innerHeight*.09,bottom:innerHeight*.86}
+  // A wide desktop presents the portrait film in the centre. Match input
+  // and display to the canvas rectangle rather than the surrounding window.
+  const {width,height}=canvas.getBoundingClientRect()
+  episode.resize(width,height,window.devicePixelRatio,{
+    safeArea:{left:width*.05,right:width*.95,top:height*.09,bottom:height*.86}
   })
 }
 function visible() { episode.show(!document.hidden) }

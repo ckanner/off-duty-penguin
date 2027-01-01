@@ -1,0 +1,247 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "ask",
+      "name": "轻点空工牌，出现指向两个角色的提示",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "hint.png",
+        "region_change": {
+          "x": 0.305,
+          "y": 0.267,
+          "width": 0.39,
+          "height": 0.025,
+          "min_fraction": 0.16
+        }
+      }
+    },
+    {
+      "id": "a",
+      "name": "点名牌给小困，听到叮声后等两种选择",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "aa",
+      "name": "照章拎，十八楼再次亮起，出现两张餐券",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "undo-a",
+      "name": "保留小困的工牌，回到规矩选择",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "ab",
+      "name": "点小困胸前工牌翻面，公文包免称重",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.333,
+        "y": 0.606
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "reset-a",
+      "name": "重发工牌，回到双角色原位",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "b",
+      "name": "点公文包本体，小困成为随身物品",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.673,
+        "y": 0.566
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "ba",
+      "name": "照章拎，小困被包拎下班",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "undo-b",
+      "name": "换个做法，员工仍然是包",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "bb",
+      "name": "点翻工牌，家属证别到领带上",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "reset-b",
+      "name": "重新回到没有分配的工牌",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "a",
+      "name": "点小困本体，把工牌发给企鹅",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.329,
+        "y": 0.561
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "ab",
+      "name": "点背面还有字，亮出家属栏",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "reset",
+      "name": "重发工牌",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "b",
+      "name": "点右侧名牌，工牌发给公文包",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "bb",
+      "name": "点包上的工牌，小困拿到家属证",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.668,
+        "y": 0.585
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "restart",
+      "name": "回到开场再次发牌",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    }
+  ]
+}
