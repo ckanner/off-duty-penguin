@@ -2,11 +2,11 @@ import { build } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { clips } from '../lift/sound.js'
+import { clips, lines } from '../lift/sound.js'
 import { drawSheets } from './lift-art.mjs'
 
 export const root='out/lift', stage=root+'/stage'
-const own=['actors','episode','layout','main','paint','paper','sound','stage','story']
+const own=['actors','episode','layout','main','paint','paper','sound','speech','stage','story']
 const common=['bridge','score','tap','scenes/feed','scenes/detail']
 
 export async function prepare() {
@@ -21,8 +21,9 @@ export async function prepare() {
   for(const name of common) await copyFile('game/'+name+'.js',stage+'/'+name+'.js')
   await copyFile('game/openplay.json',stage+'/openplay.json')
   await copyFile('lift/index.html',stage+'/index.html')
+  const episodeAudio=new Set(['lobby','bell',...Object.values(lines)])
   for (const id of Object.keys(clips)) {
-    const src=id==='lobby'||id==='bell'?'lift/sounds/':'foley/'
+    const src=episodeAudio.has(id) ? 'lift/sounds/' : 'foley/'
     await copyFile(src+id+'.mp3',stage+'/assets/'+id+'.mp3')
   }
 }

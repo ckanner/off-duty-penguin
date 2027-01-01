@@ -32,7 +32,7 @@ export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe)
   const usable=()=>active && !disposed && v && !v.collided && pen
   const moving=()=>s.path.length<2 || s.age<2400
   function schedule() {
-    if (usable() && animation===null && moving()) animation=requestAnimationFrame(tick)
+    if (usable() && animation===null && (moving() || audio.mixing())) animation=requestAnimationFrame(tick)
   }
   function draw() {
     if (!usable()) return
@@ -58,6 +58,9 @@ export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe)
     last=now
     const dt=Math.min(100,ms)
     audio.step(dt)
+    // A long line can outlive the 2.4 s animation. Finish the mix without
+    // running the final pose again or leaving music permanently ducked.
+    if (!moving()) { schedule(); return }
     advance(s,dt,audio.play)
     draw()
   }
@@ -101,7 +104,7 @@ export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe)
     })
     if (action && accept(s,action)) {
       audio.gesture()
-      audio.stop()
+      audio.cut(s.hint ? 'hint' : action==='undo' ? '' : s.path)
       audio.play(beats[s.path] && !s.age ? beats[s.path][0][1] : 'click')
       if (s.path.length===1) { audio.prime('clasp'); audio.prime('bell') }
       last=null
