@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "play": "node tools/play.mjs",
+    "lift": "node tools/lift-build.mjs",
+    "lift:test": "npm run lift && node tools/lift-test.mjs",
     "sample": "node tools/sample.mjs",
     "candidate": "node tools/official.mjs",
     "bench:local": "node tools/load.mjs",
