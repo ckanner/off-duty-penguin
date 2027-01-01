@@ -2,8 +2,8 @@
   "feed_only": true,
   "steps": [
     {
-      "id": "ask",
-      "name": "轻点空工牌，出现指向两个角色的提示",
+      "id": "cue-1-hint",
+      "name": "悬空工牌只给提示",
       "scene": "feed",
       "canvas_point": {
         "x": 0.5,
@@ -24,8 +24,8 @@
       }
     },
     {
-      "id": "a",
-      "name": "点名牌给小困，听到叮声后等两种选择",
+      "id": "cue-2-a",
+      "name": "点名牌给小困",
       "scene": "feed",
       "canvas_point": {
         "x": 0.32,
@@ -46,11 +46,99 @@
       }
     },
     {
-      "id": "aa",
-      "name": "照章拎，十八楼再次亮起，出现两张餐券",
+      "id": "cue-3-aa",
+      "name": "包把十八楼按亮",
       "scene": "feed",
       "canvas_point": {
         "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-4-one",
+      "name": "直接取消亮灯，一楼白总先到",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.263,
+        "y": 0.355
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-5-hat",
+      "name": "扣包，单子退到白总头上",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-6-staff",
+      "name": "翻左券，员工餐",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.347,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "single.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-7-secret",
+      "name": "看第二张，包藏好餐券",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
         "y": 0.703
       },
       "gesture": {
@@ -68,8 +156,8 @@
       }
     },
     {
-      "id": "undo-a",
-      "name": "保留小困的工牌，回到规矩选择",
+      "id": "cue-8-aa",
+      "name": "保留身份重选楼层",
       "scene": "feed",
       "canvas_point": {
         "x": 0.68,
@@ -79,7 +167,7 @@
         "type": "tap"
       },
       "expect": {
-        "appear": "wear.png",
+        "appear": "floor.png",
         "region_change": {
           "x": 0.21,
           "y": 0.206,
@@ -90,96 +178,8 @@
       }
     },
     {
-      "id": "ab",
-      "name": "点小困胸前工牌翻面，公文包免称重",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.333,
-        "y": 0.606
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "end.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "reset-a",
-      "name": "重发工牌，回到双角色原位",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.32,
-        "y": 0.703
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "open.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "b",
-      "name": "点公文包本体，小困成为随身物品",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.673,
-        "y": 0.566
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "wear.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "ba",
-      "name": "照章拎，小困被包拎下班",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.32,
-        "y": 0.703
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "end.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "undo-b",
-      "name": "换个做法，员工仍然是包",
+      "id": "cue-9-eighteen",
+      "name": "信它一次，上楼看白总睡着",
       "scene": "feed",
       "canvas_point": {
         "x": 0.68,
@@ -189,7 +189,7 @@
         "type": "tap"
       },
       "expect": {
-        "appear": "wear.png",
+        "appear": "case.png",
         "region_change": {
           "x": 0.21,
           "y": 0.206,
@@ -200,12 +200,34 @@
       }
     },
     {
-      "id": "bb",
-      "name": "点翻工牌，家属证别到领带上",
+      "id": "cue-10-quilt",
+      "name": "单子盖到白总肚皮上",
       "scene": "feed",
       "canvas_point": {
-        "x": 0.68,
+        "x": 0.32,
         "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-11-secret",
+      "name": "直接碰红结，跳过左券",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.653,
+        "y": 0.387
       },
       "gesture": {
         "type": "tap"
@@ -222,8 +244,8 @@
       }
     },
     {
-      "id": "reset-b",
-      "name": "重新回到没有分配的工牌",
+      "id": "cue-12-open",
+      "name": "重发工牌",
       "scene": "feed",
       "canvas_point": {
         "x": 0.32,

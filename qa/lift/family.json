@@ -1,0 +1,269 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "cue-1-a",
+      "name": "点小困本体发牌",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.329,
+        "y": 0.561
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-2-ab",
+      "name": "点背面还有字，家属免称重",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-3-eighteen",
+      "name": "十八楼的白总在打盹",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-4-quilt",
+      "name": "扣包给白总盖好",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-5-guest",
+      "name": "翻券看到可以带家属",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.347,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "single.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-6-secret",
+      "name": "按下唯一的第二张按钮",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-7-open",
+      "name": "从头来",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-8-b",
+      "name": "从右侧名牌给包发工牌",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-9-ba",
+      "name": "被公文包拎下班",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-10-one",
+      "name": "下到一楼",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-11-pilot",
+      "name": "送回纸飞机",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-12-secret",
+      "name": "直接点红线餐券",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.653,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    }
+  ]
+}

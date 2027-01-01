@@ -50,22 +50,31 @@ export async function dialogueCheck(browser,url,root) {
     await pick(258,593,'bb')
     await ended('bb')
     await restored()
-    await pick(258,593,'b')
-    await pick(132,593,'ba')
+    await pick(258,593,'bbb')
+    await ended('eighteen')
+    await restored()
+    await pick(132,593,'bbba')
+    await pick(258,593,'bbbab')
     await pick(132,593,'open')
-    // Slow A. Listen to the prompt first, then carry, undo and flip.
+    // Slow A. Hear the hint and staff announcement, choose again, flip.
     await page.touchscreen.tap(195,340)
     await ended('hint')
     await pick(123,510,'a')
     await ended('a')
     await pick(132,593,'aa')
-    await pick(258,593,'a')
+    await pick(195,665,'a')
     await pick(258,593,'ab')
     await ended('ab',2)
+    await pick(132,593,'aba')
+    await ended('one')
+    await restored()
+    await pick(258,593,'abab')
+    await pick(132,593,'ababa')
+    await pick(195,593,'ababab')
     await restored()
     const {events,mix}=await page.evaluate(()=>({events:window.utterances,mix:window.mix()}))
     assert.equal(mix.attempts,2)
-    const route=['b','bb','hint','a','ab']
+    const route=['b','bb','eighteen','hint','a','ab','one']
     assert.deepEqual(events.map(e=>[e.id,e.what]),route.flatMap(k=>[[lines[k],'playing'],[lines[k],'ended']]))
     for(const [i,e] of events.entries()){
       if (e.what==='ended') {
@@ -75,8 +84,44 @@ export async function dialogueCheck(browser,url,root) {
       assert.ok(e.gain<.5,'bed not ducked under '+e.id)
       if (i>0) assert.ok(e.at>events[i-1].at,'overlapping dialogue')
     }
+    // Earliest third and fourth taps after a quick flip. The arrival can
+    // start later, but neither the family clause nor the stop may be clipped.
+    await pick(132,593,'open')
+    await pick(123,510,'a')
+    await pick(258,593,'ab')
+    await page.waitForFunction(()=>window.utterances.filter(e=>e.id==='pa-family' && e.what==='playing').length===3)
+    await pick(258,593,'abb')
+    await pick(132,593,'abba')
+    await ended('eighteen',2)
+    await restored()
+    const fast=await page.evaluate(offset=>window.utterances.slice(offset),events.length)
+    assert.deepEqual(fast.map(e=>[e.id,e.what]),['a','ab','eighteen'].flatMap(k=>[[lines[k],'playing'],[lines[k],'ended']]))
+    for(const e of fast) if(e.what==='ended') assert.ok(e.position>=e.duration-.06)
+    await pick(258,593,'abbab')
+    // A visibility change mid-ride must pause both the clocks and audio.
+    // Begin another ride after a reset, then hide while the doors are opening.
+    await pick(132,593,'open')
+    await pick(266,510,'b')
+    await pick(132,593,'ba')
+    await page.touchscreen.tap(258,593)
+    await page.waitForFunction(()=>window.utterances.filter(e=>e.id==='pa-eighteen' && e.what==='playing').length===3)
+    const hide=hidden=>page.evaluate(value=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value})
+      document.dispatchEvent(new Event('visibilitychange'))
+    },hidden)
+    await hide(true)
+    const quiet=await page.evaluate(()=>({voices:window.utterances.length,mix:window.mix()}))
+    assert.equal(quiet.mix.playing,false)
+    await page.waitForTimeout(4300)
+    assert.equal(await page.locator('canvas').getAttribute('data-choose'),'false')
+    await hide(false)
+    await page.locator('canvas[data-shot="bab"][data-choose=true]').waitFor({timeout:7000})
+    const back=await page.evaluate(()=>({voices:window.utterances.length,mix:window.mix()}))
+    assert.deepEqual(quiet.voices,back.voices)
+    assert.ok(back.mix.playing)
+    assert.equal(back.mix.level,1)
     assert.deepEqual(errors,[])
-    await writeFile(root+'/dialogue.json',JSON.stringify({events,mix},null,2)+'\n')
-    console.log('Finished '+events.length/2+' lines in two continuous runs with music restored')
+    await writeFile(root+'/dialogue.json',JSON.stringify({events,fast,mix,quiet,back},null,2)+'\n')
+    console.log('Finished '+(events.length+fast.length)/2+' lines in three continuous runs with music restored')
   } finally { await page.close() }
 }

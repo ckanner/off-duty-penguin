@@ -3,7 +3,8 @@ import { speech } from './speech.js'
 
 // Only the chosen line is prepared, and only after the user taps.
 export const lines = {
-  hint:'pa-limit', a:'pa-staff', b:'pa-item', ab:'pa-family', bb:'pa-family'
+  hint:'pa-limit', a:'pa-staff', b:'pa-item', ab:'pa-family', bb:'pa-family',
+  one:'pa-one', eighteen:'pa-eighteen'
 }
 
 // Static URLs are intentional. The mobile packer must see every clip.
@@ -12,6 +13,13 @@ export const clips = {
   'pa-staff':  () => new Audio('./assets/pa-staff.mp3'),
   'pa-item':   () => new Audio('./assets/pa-item.mp3'),
   'pa-family': () => new Audio('./assets/pa-family.mp3'),
+  'pa-one': () => new Audio('./assets/pa-one.mp3'),
+  'pa-eighteen': () => new Audio('./assets/pa-eighteen.mp3'),
+  glide:  () => new Audio('./assets/glide.mp3'),
+  thud:   () => new Audio('./assets/thud.mp3'),
+  duvet:  () => new Audio('./assets/duvet.mp3'),
+  snore:  () => new Audio('./assets/snore.mp3'),
+  paw:    () => new Audio('./assets/paw.mp3'),
   lobby:  () => new Audio('./assets/lobby.mp3'),
   bell:   () => new Audio('./assets/bell.mp3'),
   swish:  () => new Audio('./assets/swish.mp3'),
@@ -47,9 +55,17 @@ export function orchestra(create = id => clips[id]()) {
     if (!path || disposed || !visible || interrupted) voice.cancel()
     else if (path==='hint') {
       if (!voice.busy()) voice.cue(lines.hint,0)
+    } else if (path==='one' || path==='eighteen') {
+      // Drop an unstarted reminder. Never chop a name or a clause in half
+      // just because the viewer has already pressed the floor button.
+      voice.discard()
+      voice.cue(lines[path],540)
+    } else if (['hat','pilot','quilt','alarm'].includes(path)) {
+      // The doors are still open for the first beat of the return.
+      voice.discard()
     } else if (lines[path]) {
       voice.cue(lines[path],path.length===1 ? 615 : 920)
-    }
+    } else if (path!=='aa' && path!=='ba') voice.cancel()
     for (const clip of playing) {
       rewind.add(clip)
       try { clip.pause() } catch (error) { console.warn('Cue pause', error) }
@@ -64,7 +80,8 @@ export function orchestra(create = id => clips[id]()) {
       if (rewind.delete(clip) || playing.has(clip)) clip.currentTime = 0
       // The brass bell rings into the announcement. Give the spoken
       // consonants room over the ticket pops and the landing sound.
-      clip.volume=voice.speaking() ? .5 : id==='bell' ? .62 : 1
+      const gain=id==='snore' ? .48 : id==='bell' ? .62 : 1
+      clip.volume=gain*(voice.speaking() ? .5 : 1)
       playing.add(clip)
       const result = clip.play()
       score.duck()

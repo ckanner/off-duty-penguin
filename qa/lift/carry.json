@@ -1,0 +1,247 @@
+{
+  "feed_only": true,
+  "steps": [
+    {
+      "id": "cue-1-b",
+      "name": "工牌给公文包",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-2-bb",
+      "name": "翻工牌让小困变家属",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-3-b",
+      "name": "重选规定",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.786
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-4-ba",
+      "name": "照章拎",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-5-eighteen",
+      "name": "上十八楼",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-6-alarm",
+      "name": "纸飞机返航",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-7-parcel",
+      "name": "小困拿到行李餐",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.347,
+        "y": 0.387
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "single.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-8-secret",
+      "name": "看第二张",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.5,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-9-open",
+      "name": "回到开头",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "open.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-10-a",
+      "name": "小困当员工",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.329,
+        "y": 0.561
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-11-ab",
+      "name": "翻小困身上的工牌，公文包变家属",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.333,
+        "y": 0.606
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    }
+  ]
+}

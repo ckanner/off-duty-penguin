@@ -70,6 +70,26 @@ export function paper(c,box,oval,ray) {
     ray(0,-106,-9,-58,23,'#cc3120')
     c.restore()
   }
+  function seal(id,w) {
+    const sleepy=id==='doze'||id==='blanket'
+    c.save();c.scale(w/228,w/228)
+    oval(0,12,100,98,'#f7ddc2')
+    oval(0,-25,82,79,'#fff4e1')
+    for (const d of [-1,1]) {
+      oval(d*32,-30,35,34,'#174246')
+      oval(d*32,-30,29,28,'#ffecd4')
+      if (sleepy) ray(d*19,-31,d*43,-29,5,'#332822')
+      else oval(d*33,-32,7,8,'#2b211c')
+      oval(d*13,24,15,11,'#eca328')
+      oval(d*71,48,23,31,'#ffefca')
+    }
+    oval(0,-11,11,7,'#452e23')
+    if (id==='blanket') {
+      box(0,72,200,78,18,'#fff4d5')
+      ray(-93,50,93,50,4,'#cc4e2c')
+    }
+    c.restore()
+  }
   function object(id,w,h) {
     if (id==='pass') {
       box(0,-.29*w,.26*w,.22*w,9,'#d38c32')
@@ -80,7 +100,20 @@ export function paper(c,box,oval,ray) {
     } else if (id==='ticket') {
       box(0,0,w,h,6,'#b9441b')
       box(0,0,w-11,h-12,3,'#ffedbd')
-    } else if (id==='bag') satchel(0,h/2,w)
+    } else if (id==='papers') {
+      for (let i=0;i<4;i++) box(0,h*(.16-i*.079),w*.92,h*.68,7,i%2?'#ffeecd':'#c4925e')
+      ray(0,-h*.41,0,h*.46,w*.064,'#c92a1a')
+    } else if (id==='plane') {
+      c.beginPath(); c.moveTo(-w*.49,h*.3);c.lineTo(w*.17,-h*.43)
+      c.lineTo(w*.5,h*.03);c.lineTo(w*.13,h*.43)
+      c.fillStyle='#fff0d4';c.fill()
+      ray(-w*.46,h*.29,w*.36,-h*.09,3,'#bf4433')
+    } else if (id==='openBag') {
+      satchel(0,h/2,w)
+      box(0,-h*.21,w*.89,h*.48,w*.11,'#973e14')
+      box(0,-h*.2,w*.8,h*.38,w*.1,'#471611')
+    } else if (['boss','doze','gasp','blanket'].includes(id)) seal(id,w)
+    else if (id==='bag') satchel(0,h/2,w)
     else if (id==='march') {
       bird(w*.093,h/2,w*.84,'tired'); satchel(-w*.27,h/2,w*.42)
     } else if (id==='lifted') {
@@ -103,7 +136,7 @@ export function paper(c,box,oval,ray) {
       c.fillStyle='#fff4d9'; c.fillText(parts[0],-em*parts[1].length/2,0)
       c.fillStyle='#ffb85b'; c.fillText(parts[1],em*parts[0].length/2,0)
     } else {
-      c.fillStyle=['给小困','给公文包','照章拎','翻工牌','换个做法','餐券','员工','家属','随身物品','1','18'].includes(id)
+      c.fillStyle=['给小困','给公文包','照章拎','翻工牌','按掉18楼','信它一次','扣上包','打开包','翻第一张','看第二张','重选楼层','行李餐','家属餐','员工餐','带家属','加班单','餐券','员工','家属','随身物品','1','18'].includes(id)
         ? '#28251a':'#fff4d9'
       c.fillText(value,0,0)
     }

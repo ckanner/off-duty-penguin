@@ -87,7 +87,7 @@ async function produce() {
   assert.deepEqual(revision(),version)
   const receipt=await verify(dir,identity)
   await save(file('accepted'),receipt)
-  console.log('Verified all four endings. Inspect cover, crop, screens and target device separately.')
+  console.log('Verified the five acts, both stops and the red voucher. Inspect cover, crop, screens and target device separately.')
 }
 
 async function reopen(mode,path) {

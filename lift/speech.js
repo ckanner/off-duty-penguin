@@ -14,8 +14,9 @@ export function speech(prime,duck) {
     }
     gap=120
   }
+  function discard() { waiting.length=0 }
   function cancel() {
-    waiting.length=0
+    discard()
     finish(talking,true)
     gap=0
   }
@@ -41,5 +42,5 @@ export function speech(prime,duck) {
       result?.catch?.(()=>finish(take,true))
     } catch { finish(take,true) }
   }
-  return { cue, cancel, step, busy:()=>!!(talking||waiting.length), speaking:()=>!!talking }
+  return { cue, cancel, discard, step, busy:()=>!!(talking||waiting.length), speaking:()=>!!talking }
 }
