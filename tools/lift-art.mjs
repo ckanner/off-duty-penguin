@@ -1,0 +1,155 @@
+import sharp from 'sharp'
+import {chromium} from 'playwright'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {frames,controls,trace,stamp,help} from '../lift/story.js'
+
+// Keep every original at design resolution. Each slice includes a transparent
+// border. The mobile surfaces never exceed 1024 on either axis.
+const source = {
+  tired: ['raw/characters',73,15,502,562,312, 3,3],
+  bag: ['exports/props',503,40,307,339,280, 324,3],
+  inspect: ['homebound/art/acting',43,15,561,590,335, 614,3],
+  shock: ['raw/characters',53,627,543,580,316, 3,364],
+  happy: ['raw/characters',642,18,576,557,340, 326,364],
+  pass: ['homebound/art/props',13,42,392,329,255, 675,364],
+  ticket: ['homebound/art/props',836,502,409,230,196, 675,584],
+  lifted: ['homebound/art/duos',167,6,300,630,300, 2,2],
+  march: ['homebound/art/duos',667,36,545,574,527, 308,3]
+}
+const png = {palette:true,colours:256,quality:98,dither:.36,effort:8}
+const paper = '#fff5db', dark = '#3c200f', green = '#143835'
+async function typeset() {
+  const labels = []
+  function set(text,size,ink,style='body') {
+    labels.push({text,size,ink,style})
+  }
+  for (const {title,line} of Object.values(frames)) {
+    set(title,94,paper,'title')
+    set(line,52,paper,'sub')
+  }
+  for (const [key,text] of Object.entries(controls)) set(text,52,key==='reset' ? paper : dark)
+  set(stamp,35,'#ffdfa5','sub')
+  set(help,52,paper,'sub')
+  set(trace,39,paper,'sub')
+  set('员工',62,green)
+  set('家属',62,green)
+  set('随身物品',48,dark)
+  set('背面还有字',46,paper)
+  set('可带一名家属',46,paper)
+  set('餐券',44,'#822b17')
+  set('18',54,dark)
+  set('1',54,green)
+  set('只有一个名额',50,paper,'sub')
+  const fonts=await Promise.all(['cast','ticket'].map(async name =>
+    (await readFile('design/homebound/'+name+'.woff2')).toString('base64')))
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})
+  try {
+    const page=await browser.newPage()
+    return await page.evaluate(async ({labels,fonts})=>{
+      for(const [i,family] of ['Cast','Ticket'].entries()){
+        const font = new FontFace(family,'url(data:font/woff2;base64,'+fonts[i]+')')
+        document.fonts.add(await font.load())
+      }
+      const canvas=document.createElement('canvas')
+      const c=canvas.getContext('2d')
+      const results=[]
+      for (const {text,size,ink,style} of labels) {
+        const title=style==='title'
+        const font = size+'px '+(title?'Ticket':'Cast')
+        c.font=font
+        const parts=text.split('|')
+        const widths=parts.map(word=>c.measureText(word).width)
+        const width=Math.ceil(widths.reduce((a,b)=>a+b,0)+(title?5:0))
+        const pad=title?16:9
+        canvas.width = width+2*pad
+        canvas.height = size+pad*2
+        c.font=font
+        c.textBaseline='middle'
+        c.lineJoin='round'
+        let x=pad
+        const y=canvas.height/2+size*.025
+        for (const [i,part] of parts.entries()) {
+          if(title) {
+            c.lineWidth=13
+            c.strokeStyle='#24180dea'
+            c.strokeText(part,x,y+6)
+            c.strokeStyle='#151914'
+            c.lineWidth=7
+            c.strokeText(part,x,y)
+          }
+          if(style==='sub'){
+            c.lineWidth=3
+            c.strokeStyle='#091d1c95'
+            c.strokeText(part,x,y)
+            c.shadowColor='#060e11'
+            c.shadowBlur=7; c.shadowOffsetY=3
+          }
+          c.fillStyle=i?'#ffb354':ink
+          c.fillText(part,x,y)
+          x+=widths[i]+5
+        }
+        results.push({text,size,w:canvas.width,h:canvas.height,png:canvas.toDataURL().split(',')[1]})
+      }
+      return results
+    },{labels,fonts})
+  } finally {await browser.close()}
+}
+
+export async function drawSheets(dir) {
+  await mkdir(dir+'/assets',{recursive:true})
+  const cuts={},files={}
+  function path(name,ext='png') {
+    files[name]='./assets/'+name+'.'+ext
+    return dir+'/'+files[name]
+  }
+  const stock=async(name,items,width,height,options) => {
+    await sharp({create:{width,height,channels:4,background:'#00000000'}})
+      .composite(items).png(options).toFile(path(name))
+  }
+  const cast=[],duo=[]
+  for(const [id,[file,left,top,width,height,w,x,y]] of Object.entries(source)) {
+    const sheet = (id==='lifted'||id==='march')?'duo':'cast'
+    const {data,info}=await sharp('design/'+file+'.png')
+      .extract({left,top,width,height}).resize(w).png().toBuffer({resolveWithObject:true})
+    cuts[id]=[sheet,x,y,w,info.height]
+    ;(sheet==='cast'?cast:duo).push({input:data,left:x,top:y})
+  }
+  // One amber halo sits in the unused lower corner of the character sheet.
+  // Its alpha is modulated at draw time. No per-light canvas allocation.
+  const halo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108"><defs>'+
+    '<radialGradient id="lamp"><stop stop-color="#ffbc49"/>'+
+    '<stop offset="1" stop-color="#ffac32" stop-opacity="0"/></radialGradient></defs>'+
+    '<circle cx="54" cy="54" r="54" fill="url(#lamp)"/></svg>')
+  cast.push({input:halo,left:881,top:587})
+  cuts.halo=['cast',881,587,108,108]
+  await Promise.all([
+    sharp('design/homebound/art/sets.png').extract({left:3,top:0,width:506,height:1024})
+      .jpeg({quality:92,chromaSubsampling:'4:4:4',mozjpeg:true}).toFile(path('lobby','jpg')),
+    stock('cast',cast,992,708,png),
+    stock('duo',duo,838,634,png)
+  ])
+  const labels = await typeset()
+  // Place high-contrast lettering in shelves, independent of device CJK fonts.
+  const sheets=[]
+  for(const item of labels.sort((a,b)=>b.h-a.h || b.w-a.w)){
+    if (item.w>1022) throw Error('Oversized caption '+item.text)
+    let placed=false
+    for(let i=0;!placed;i++) {
+      const sheet=sheets[i]??={rows:[],items:[],height:0,width:0}
+      let row=sheet.rows.find(row=>row.h>=item.h && row.x+item.w<=1023)
+      if(!row && sheet.height+item.h+2<=1024){
+        row={x:1,h:item.h,y:sheet.height+1}
+        sheet.rows.push(row)
+        sheet.height+=item.h+2
+      }
+      if(!row)continue
+      sheet.items.push({input:Buffer.from(item.png,'base64'),left:row.x,top:row.y})
+      cuts[item.text]=['type'+i,row.x,row.y,item.w,item.h,item.size]
+      row.x+=item.w+2
+      sheet.width=Math.max(sheet.width,row.x-1)
+      placed=true
+    }
+  }
+  for(const [i,s] of sheets.entries()) await stock('type'+i,s.items,s.width,s.height,{...png,dither:0})
+  await writeFile(dir+'/atlas.js','export const files = '+JSON.stringify(files)+'\nexport const cuts = '+JSON.stringify(cuts)+'\n')
+}

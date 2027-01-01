@@ -6,9 +6,13 @@
 
 这周，白总发来一条 59 秒的语音。今晚谁回「收到」，明早谁主讲。小困管住了自己的翅膀，没管住猫。
 
+## 第 02 话 · 我的包转正了
+
+[第二条独立作品的试玩与制作说明](docs/lift.md) · 在仓库中运行 `npm run lift`，打开 `out/lift/play.html`。先点公文包，再点「照章拎」。回头翻一下工牌，你会看到另一条规定。
+
 ## 续作设计 · 下班请带好随身物品
 
-在电梯里给包发工牌，看看谁把谁拎下班。[第 2 至 6 话剧本](docs/homebound.md) · [试播、活动和发行建议](docs/homebound-release.md)。首作的七集在同一条作品中。这五条是准备独立试播的新故事。
+在电梯里给包发工牌，看看谁把谁拎下班。[第 2 至 6 话剧本](docs/homebound.md) · [试播、活动和发行建议](docs/homebound-release.md)。首作的七集在同一条作品中。续作按独立作品编号，第 03 至 06 话保留设计稿。
 
 [![五话封面](docs/homebound-boards.jpg)](design/homebound/README.md)
 

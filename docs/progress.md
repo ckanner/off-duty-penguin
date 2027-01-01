@@ -2,6 +2,15 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## M9　我的包转正了
+
+[里程碑](https://github.com/ckanner/off-duty-penguin/milestone/15)　·　首作的公开版本保持原状。先交付第二条的独立玩法，再冻结同一版 ZIP 走官方验收。
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| [M9.1](https://github.com/ckanner/off-duty-penguin/issues/85) | [可玩版](lift.md)。两次选择、四个收尾、双餐券、两级重玩。三组离线触控验收，覆盖图片延迟与恢复 |
+| [M9.2](https://github.com/ckanner/off-duty-penguin/issues/86) | 等 M9.1 合并后固定候选，自检正式 ZIP、复核封面和手机入口。上传和投稿另行确认 |
+
 ## M8　下班请带好随身物品
 
 [设计里程碑](https://github.com/ckanner/off-duty-penguin/milestone/14)　·　新故事按独立作品编号。首作含七集，已发布且公开。上期申请有成功回执，投放待核。账号数据和后台证据只留本机。
