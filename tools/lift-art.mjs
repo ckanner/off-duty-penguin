@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import {chromium} from 'playwright'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
-import {frames,controls,trace,stamp,help} from '../lift/story.js'
+import {frames,controls,trace,stamp,help,props} from '../lift/story.js'
 
 // Keep every original at design resolution. Each slice includes a transparent
 // border. The mobile surfaces never exceed 1024 on either axis.
@@ -14,20 +14,29 @@ const source = {
   pass: ['homebound/art/props',13,42,392,329,255, 675,364],
   ticket: ['homebound/art/props',836,502,409,230,196, 675,584],
   lifted: ['homebound/art/duos',167,6,300,630,300, 2,2],
-  march: ['homebound/art/duos',667,36,545,574,527, 308,3]
+  march: ['homebound/art/duos',667,36,545,574,527, 308,3],
+  boss: ['season/plates/bai',29,40,272,269,226, 2,2],
+  doze: ['season/plates/bai',337,40,280,269,228, 235,2],
+  gasp: ['season/plates/bai',31,342,274,273,226, 471,2],
+  blanket: ['homebound/art/overtime',39,653,524,571,239, 704,2],
+  papers: ['homebound/art/props',12,460,390,333,190, 2,272],
+  openBag: ['homebound/art/overtime',102,31,428,550,234, 201,272],
+  ask: ['homebound/art/overtime',706,29,488,570,281, 439,272],
+  plane: ['homebound/art/overtime',669,740,568,339,185, 729,272],
+  invite: ['homebound/art/acting',718,15,532,589,224, 728,390]
 }
 const png = {palette:true,colours:256,quality:98,dither:.36,effort:8}
 const paper = '#fff5db', dark = '#3c200f', green = '#143835'
 async function typeset() {
   const labels = []
   function set(text,size,ink,style='body') {
-    labels.push({text,size,ink,style})
+    if (!labels.some(item=>item.text===text)) labels.push({text,size,ink,style})
   }
   for (const {title,line} of Object.values(frames)) {
     set(title,94,paper,'title')
     set(line,52,paper,'sub')
   }
-  for (const [key,text] of Object.entries(controls)) set(text,52,key==='reset' ? paper : dark)
+  for (const [key,text] of Object.entries(controls)) set(text,52,key==='reset'||key==='undo' ? paper : dark)
   set(stamp,35,'#ffdfa5','sub')
   set(help,52,paper,'sub')
   set(trace,39,paper,'sub')
@@ -36,11 +45,12 @@ async function typeset() {
   set('随身物品',48,dark)
   set('背面还有字',46,paper)
   set('可带一名家属',46,paper)
-  set('餐券',44,'#822b17')
+  for (const id of ['staff','guest','parcel','relative','meal','papers']) set(props[id],44,'#822b17')
+  for (const id of ['choose','secret']) set(props[id],42,paper,'sub')
   set('18',54,dark)
   set('1',54,green)
   const fonts=await Promise.all(['cast','ticket'].map(async name =>
-    (await readFile('design/homebound/'+name+'.woff2')).toString('base64')))
+    (await readFile('design/lift/'+name+'.woff2')).toString('base64')))
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})
   try {
     const page=await browser.newPage()
@@ -105,13 +115,14 @@ export async function drawSheets(dir) {
     await sharp({create:{width,height,channels:4,background:'#00000000'}})
       .composite(items).png(options).toFile(path(name))
   }
-  const cast=[],duo=[]
+  const cast=[],duo=[],arrival=[]
   for(const [id,[file,left,top,width,height,w,x,y]] of Object.entries(source)) {
-    const sheet = (id==='lifted'||id==='march')?'duo':'cast'
+    const sheet = (id==='lifted'||id==='march')?'duo':
+      ['boss','doze','gasp','blanket','papers','openBag','ask','plane','invite'].includes(id)?'arrival':'cast'
     const {data,info}=await sharp('design/'+file+'.png')
       .extract({left,top,width,height}).resize(w).png().toBuffer({resolveWithObject:true})
     cuts[id]=[sheet,x,y,w,info.height]
-    const list=sheet==='cast'?cast:duo
+    const list={cast,duo,arrival}[sheet]
     list.push({input:data,left:x,top:y})
     if (id==='lifted') {
       // Slice only the bottom 112 pixels at build time. The mobile canvas
@@ -145,9 +156,15 @@ export async function drawSheets(dir) {
   await Promise.all([
     sharp('design/homebound/art/sets.png').extract({left:3,top:0,width:506,height:1024})
       .jpeg({quality:92,chromaSubsampling:'4:4:4',mozjpeg:true}).toFile(path('lobby','jpg')),
+    sharp('design/homebound/art/floors.png').resize(732,732)
+      .jpeg({quality:84,mozjpeg:true}).toFile(path('floors','jpg')),
     stock('cast',cast,992,708,png),
-    stock('duo',duo,852,679,png)
+    stock('duo',duo,852,679,png),
+    stock('arrival',arrival,960,644,png)
   ])
+  // The front panel occludes the paperwork as it slips into the case.
+  const [,left,top,w,h]=cuts.openBag
+  cuts.lip=['arrival',left,top+184,w,h-184]
   const labels = await typeset()
   // Place high-contrast lettering in shelves, independent of device CJK fonts.
   const sheets=[]

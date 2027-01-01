@@ -1,5 +1,6 @@
-import { caption, help, rows, controls, stamp, trace, openAt } from './story.js'
-import { u, ease, out, arc, blend } from './paint.js'
+import { caption, help, options, controls, stamp, trace, openAt, props, finale, front } from './story.js'
+import { u, out } from './paint.js'
+import { landing, indicator, castAtDoor, supper } from './doors.js'
 import { actors } from './actors.js'
 
 // Split the doors at the lintel and the threshold. On short devices it is
@@ -41,26 +42,34 @@ function heading(p,v,s) {
     ray(x-r-26,top+h*.085,x-r,top+h*.085,2,'#ffc86b95')
     ray(x+r,top+h*.085,x+r+26,top+h*.085,2,'#ffc86b95')
   }
-  const ending=s.path.length===2
+  const reaction=s.path.length===2
+  const floor=s.path.length===3
+  const returning=s.path.length===4
   // The old line leaves before the punch line is spoken.
-  const opaque=ending ? 1-u(s.age,446,531)+u(s.age,872,1017) : 1
+  const opaque=reaction ? 1-u(s.age,446,531)+u(s.age,872,1017) :
+    returning ? 1-u(s.age,865,1000)+u(s.age,1160,1380) : 1
   const {title,line}=caption(s)
-  const land=ending?9*(1-out(u(s.age,872,1064))):0
+  const land=reaction?9*(1-out(u(s.age,872,1064))):0
   fade(opaque,()=>{
     word(title,x,y-h*.015+land,Math.min(79,h*.40),w-6,-.028)
-    word(s.hint?help:line,x,y+h*.363+land,Math.min(39,h*.194),w-14)
+    const ink=floor ? u(s.age,1620,1850) : finale(s.path) && s.age>=1460 ? u(s.age,2680,2890) : 1
+    fade(ink,()=>{
+      word(s.hint?help:line,x,y+h*.363+land,Math.min(39,h*.194),w-14)
+    })
   })
-  if (ending && s.age>531 && s.age<872) glow(x,y,130,'#f99a2821')
+  if (reaction && s.age>531 && s.age<872) glow(x,y,130,'#f99a2821')
 }
 
 function buttons(p,v,s,pressed) {
   const {group,box,gradient,word,fade}=p
   const count=s.path.length
   const end=openAt(s.path)
-  const roll=count?u(s.age,end-15,end+90):1
+  const roll=count?u(s.age,end-5,end+65):1
+  const actions=options(s.path)
+  const targets=actions.length===1 ? [v.single] : v.buttons
   fade(roll,()=>{
-    for (const [i,{x,y,w,h}] of v.buttons.entries()) {
-      const id=rows[count][i]
+    for (const [i,{x,y,w,h}] of targets.entries()) {
+      const id=actions[i]
       const down=pressed===id
       const other=id==='reset'
       group(x,y,0,()=>{
@@ -75,54 +84,34 @@ function buttons(p,v,s,pressed) {
       })
     }
   })
-}
-
-function vouchers(p,v,s) {
-  const {c,ticket,knot,word,fade,group,glow}=p
-  const {x,y,h,w}=v.tail
-  const a=s.age
-  const k=Math.min(1,h/123)
-  const fy=y-h*.192
-  const progress=out(u(a,1190,1550)), catchUp=ease(u(a,1400,1700))
-  const startY=v.ground-(s.path==='aa'?214:317)*v.scale
-  const hook=({aa:-155,ab:111,ba:0,bb:107})[s.path]
-  const handleX=v.actors.x+hook*v.scale
-  const handleY=v.ground-(s.path==='ba'?450:s.path==='aa'?192:235)*v.scale
-  const leftX=blend(v.actors.x,x-49*k,progress)-93*arc(progress)
-  const leftY=blend(startY,fy,progress)-38*arc(progress)
-  const catchAt=out(u(a,1245,1435))
-  const touchX=blend(v.actors.x,handleX,catchAt)+28*arc(catchAt)
-  const touchY=blend(startY,handleY,catchAt)-(s.path==='aa'?21:68)*arc(catchAt)
-  const rightX=blend(touchX,x+49*k,catchUp)+90*arc(catchUp)
-  const rightY=blend(touchY,fy,catchUp)
-  // The case has no face. Its handle catches a second voucher by the red loop.
-  const string=a<1440?u(a,1270,1430):1-u(a,1440,1644)
-  fade(string,()=>{
-    c.strokeStyle='#ff6440'; c.lineWidth=4; c.lineCap='round'
-    c.beginPath(); c.moveTo(handleX-16,handleY+9)
-    c.bezierCurveTo(handleX-40,handleY-21,handleX+39,handleY-38,handleX+21,handleY+10)
-    c.quadraticCurveTo(rightX+61*k,rightY-58*k,rightX+48*k,rightY-22*k)
-    c.stroke()
-  })
-  fade(u(a,1170,1250),()=>{
-    ticket(leftX,leftY,114*k,-.158-.5*arc(progress))
-  })
-  fade(u(a,1230,1340),()=>{
-    ticket(rightX,rightY,114*k,.099+.39*arc(catchUp))
-    knot(rightX+48*k,rightY-22*k,k*.69)
-  })
-  fade(u(a,1530,1750),()=>{
-    group(x,y+h*.307,0,()=>{
-      glow(0,0,66,'#fdb65b12')
-      word(trace,0,0,Math.min(30,h*.283),w-4)
+  if (count===2) {
+    const {x,y,w}=v.undo
+    fade(roll,()=>{
+      const down=pressed==='undo'
+      group(x,y+(down?3:0),0,()=>{
+        box(0,0,w-18,62,31,'#85572c')
+        box(0,0,w-21,59,30,down?'#316564':'#15373a')
+        word(controls.undo,0,0,30,w-46)
+      })
     })
-  })
+  } else if (count>=4) {
+    const {x,y,h,w}=v.tail
+    const line=finale(s.path)?trace:front(s.path)?props.secret:props.choose
+    fade(roll,()=>word(line,x,y-h*.08,Math.min(33,h*.34),w-16))
+  }
 }
 
 export function paint(p,v,s,pressed) {
+  const count=s.path.length
   lobby(p,v)
+  if (count>=3) landing(p,v,s)
   heading(p,v,s)
-  actors(p,v,s,pressed)
-  if (s.path.length===2) vouchers(p,v,s)
+  if (count<=2) actors(p,v,s,pressed)
+  if (count===3 && s.age<420) {
+    p.fade(1-u(s.age,64,335),()=>actors(p,v,{...s,path:s.path.slice(0,2),age:2460},null))
+  }
+  if (count===2 || count===3) indicator(p,v,s,pressed)
+  if (count===3 || count===4) castAtDoor(p,v,s)
+  if (count>=4) supper(p,v,s,pressed)
   buttons(p,v,s,pressed)
 }

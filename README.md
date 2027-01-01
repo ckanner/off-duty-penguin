@@ -8,7 +8,9 @@
 
 ## 第 02 话 · 我的包转正了
 
-[第二条独立作品的试玩与制作说明](docs/lift.md) · [官方包和启动时间](docs/lift-acceptance.md) · 在仓库中运行 `npm run lift`，打开 `out/lift/play.html`。打开声音，先点公文包，听听电梯把谁叫作「随身物品」。再点「照章拎」，回头翻一下工牌。
+[第二条独立作品的试玩与制作说明](docs/lift.md) · [官方包和启动时间](docs/lift-acceptance.md) · 在仓库中运行 `npm run lift`，打开 `out/lift/play.html`。先给公文包发牌，再选「照章拎」「信它一次」「扣上包」。看看十八楼睡着的是谁。
+
+[五幕导演稿](docs/lift-directing.md) · 一张工牌，两层楼，四种退回加班单的方法。两张餐券里，有一张的主人还没露面。
 
 ## 续作设计 · 下班请带好随身物品
 

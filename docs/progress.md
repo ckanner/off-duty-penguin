@@ -8,9 +8,9 @@
 
 | 节点 | 范围与状态 |
 | --- | --- |
-| [#91 导演稿](https://github.com/ckanner/off-duty-penguin/issues/91) | [五幕设计与六张关键分镜](lift-directing.md)已成稿。分开验证三件事，身份、退件和第二张餐券 |
-| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | 待接入。声音、原画和动作可并行制作。故事状态先于整合和复演 |
-| [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | 待冻结。复核推荐流、独立详情、两种像素密度、静音及加载。上传和投稿单独决定 |
+| [#91 导演稿](https://github.com/ckanner/off-duty-penguin/issues/91) | [五幕设计与六张关键分镜](lift-directing.md)已通过 [PR #94](https://github.com/ckanner/off-duty-penguin/pull/94)。分开验证身份、退件和第二张餐券 |
+| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | [五幕可玩版](lift.md)接入两层布景、四种退件、四种券背、两句新广播。[测试计划](../qa/lift/README.md)随片更新 |
+| [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | [验收记录](lift-acceptance.md)待冻结。复核推荐流、独立详情、两种像素密度、静音及加载。上传和投稿单独决定 |
 
 ## M10　小困和电梯的对白
 
@@ -20,7 +20,7 @@
 | --- | --- |
 | 声音演出 | [配音分镜](lift.md)。四句普通话电梯播报，小困留给动作和字幕。公文包保留金扣。首作未改 |
 | 播放与复核 | 本机通过。点按、快选、重听、切后台和播放失败已复核。音频与动作共用场景时钟。两段离线试玩回听完成 |
-| 冻结包 | [新版验收](lift-acceptance.md)通过。双档 34 次点按，另测详情冷开。新旧版各启动 8 次，均为电脑测量。真机、上传和投稿另记 |
+| 冻结包 | [新版验收](lift-voice-acceptance.md)通过。双档 34 次点按，另测详情冷开。新旧版各启动 8 次，均为电脑测量。真机、上传和投稿另记 |
 
 ## M9　我的包转正了
 
@@ -29,7 +29,7 @@
 | 节点 | 范围与状态 |
 | --- | --- |
 | [M9.1](https://github.com/ckanner/off-duty-penguin/issues/85) | [可玩版](lift.md)。两次选择、四个收尾、双餐券、两级重玩。三组离线触控验收，覆盖图片延迟与恢复。[PR #87](https://github.com/ckanner/off-duty-penguin/pull/87) 通过 CI 并已合并 |
-| [M9.2](https://github.com/ckanner/off-duty-penguin/issues/86) | [原版记录](lift-startup.csv) 和 [配音版复验](lift-acceptance.md)。双密度 34 次点按、详情冷开、8 次启动、桌面触点与封面裁切已复核。本机通过，真机与投稿另记 |
+| [M9.2](https://github.com/ckanner/off-duty-penguin/issues/86) | [原版记录](lift-startup.csv) 和 [配音版复验](lift-voice-acceptance.md)。双密度 34 次点按、详情冷开、8 次启动、桌面触点与封面裁切已复核。本机通过，真机与投稿另记 |
 
 ## M8　下班请带好随身物品
 

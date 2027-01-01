@@ -2,12 +2,12 @@
   "feed_only": true,
   "steps": [
     {
-      "id": "a",
-      "name": "点小困本体，把工牌发给企鹅",
+      "id": "cue-1-b",
+      "name": "点包本体，小困成了随身物品",
       "scene": "feed",
       "canvas_point": {
-        "x": 0.329,
-        "y": 0.561
+        "x": 0.673,
+        "y": 0.566
       },
       "gesture": {
         "type": "tap"
@@ -24,11 +24,143 @@
       }
     },
     {
-      "id": "ab",
-      "name": "点背面还有字，亮出家属栏",
+      "id": "cue-2-ba",
+      "name": "提起小困",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-3-b",
+      "name": "保留包的工牌，换个做法",
       "scene": "feed",
       "canvas_point": {
         "x": 0.5,
+        "y": 0.786
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "wear.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-4-bb",
+      "name": "翻包上的工牌，小困领到家属证",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.668,
+        "y": 0.585
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "floor.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-5-one",
+      "name": "按掉十八楼，白总守在一楼",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-6-pilot",
+      "name": "打开包，纸飞机飞回签字人",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-7-relative",
+      "name": "翻第一张，家属餐",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.32,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "single.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-8-secret",
+      "name": "点红线券看包藏票",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.653,
         "y": 0.387
       },
       "gesture": {
@@ -46,30 +178,8 @@
       }
     },
     {
-      "id": "reset",
-      "name": "重发工牌",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.32,
-        "y": 0.703
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "open.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "b",
-      "name": "点右侧名牌，工牌发给公文包",
+      "id": "cue-9-bb",
+      "name": "保留家属证重选楼层",
       "scene": "feed",
       "canvas_point": {
         "x": 0.68,
@@ -79,7 +189,7 @@
         "type": "tap"
       },
       "expect": {
-        "appear": "wear.png",
+        "appear": "floor.png",
         "region_change": {
           "x": 0.21,
           "y": 0.206,
@@ -90,40 +200,62 @@
       }
     },
     {
-      "id": "bb",
-      "name": "点包上的工牌，小困拿到家属证",
+      "id": "cue-10-eighteen",
+      "name": "直上十八楼",
       "scene": "feed",
       "canvas_point": {
-        "x": 0.668,
-        "y": 0.585
-      },
-      "gesture": {
-        "type": "tap"
-      },
-      "expect": {
-        "appear": "end.png",
-        "region_change": {
-          "x": 0.21,
-          "y": 0.206,
-          "width": 0.58,
-          "height": 0.046,
-          "min_fraction": 0.145
-        }
-      }
-    },
-    {
-      "id": "restart",
-      "name": "回到开场再次发牌",
-      "scene": "feed",
-      "canvas_point": {
-        "x": 0.32,
+        "x": 0.68,
         "y": 0.703
       },
       "gesture": {
         "type": "tap"
       },
       "expect": {
-        "appear": "open.png",
+        "appear": "case.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-11-alarm",
+      "name": "纸飞机叫醒白总",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "tickets.png",
+        "region_change": {
+          "x": 0.21,
+          "y": 0.206,
+          "width": 0.58,
+          "height": 0.046,
+          "min_fraction": 0.145
+        }
+      }
+    },
+    {
+      "id": "cue-12-secret",
+      "name": "不翻自己的券，直接问第二张",
+      "scene": "feed",
+      "canvas_point": {
+        "x": 0.68,
+        "y": 0.703
+      },
+      "gesture": {
+        "type": "tap"
+      },
+      "expect": {
+        "appear": "end.png",
         "region_change": {
           "x": 0.21,
           "y": 0.206,

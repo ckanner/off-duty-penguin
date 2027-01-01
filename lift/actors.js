@@ -129,7 +129,8 @@ export function actors(p,v,s,pressed) {
         }
       }
     } else if (answer==='b') {
-      fade(u(time,253,365),()=>tag('可带一名家属',0,by,284,.009,'#154649'))
+      const move=ease(u(time,1350,1720))
+      fade(u(time,253,365),()=>tag('可带一名家属',68*move,by,284,.009,'#154649'))
     }
   }
 
@@ -158,6 +159,7 @@ export function actors(p,v,s,pressed) {
     stand('march',-8+15*jump,4-42*jump,418,-.049+.105*jump)
     const on=age>=594
     const x=-196,y=-345
+    if (age>=1480) return
     if (on) glow(x,y,113,'#ffba47ad')
     group(x,y,on?-.085:0,()=>{
       box(0,4,111,67,16,'#361d10')

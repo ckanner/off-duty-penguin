@@ -6,7 +6,7 @@ import { clips, lines } from '../lift/sound.js'
 import { drawSheets } from './lift-art.mjs'
 
 export const root='out/lift', stage=root+'/stage'
-const own=['actors','episode','layout','main','paint','paper','sound','speech','stage','story']
+const own=['actors','episode','layout','main','paint','paper','sound','speech','stage','story','doors']
 const common=['bridge','score','tap','scenes/feed','scenes/detail']
 
 export async function prepare() {

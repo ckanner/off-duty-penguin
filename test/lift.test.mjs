@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
 import { actors } from '../lift/actors.js'
 import { layout, hit, dimensions } from '../lift/layout.js'
-import { start, accept, advance, caption, frames, rows, readyToChoose, openAt } from '../lift/story.js'
+import { start, accept, advance, caption, frames, rows, readyToChoose, openAt, shot, options, finale, moving, beats } from '../lift/story.js'
 import { clips, lines, orchestra } from '../lift/sound.js'
 import { singleTap } from '../game/tap.js'
 import { detailArea } from '../game/scenes/detail.js'
@@ -28,7 +28,7 @@ test('the badge prompts, but never picks a character for a viewer',()=>{
   assert.equal(s.path,'')
 })
 
-test('only new releases advance a shot, every ending has both replay scopes',()=>{
+test('only new releases advance a shot; undo restores the employee without taking the elevator',()=>{
   const found=new Set()
   for(const actor of rows[0]) for(const action of rows[1]) {
     const s=start()
@@ -51,16 +51,17 @@ test('only new releases advance a shot, every ending has both replay scopes',()=
     found.add(caption(s).title)
     assert.equal(hit(sdk,s,sdk.buttons[1]),null)
     assert.equal(accept(s,'undo'),false)
-    next(s,900)
+    next(s,openAt(s.path)-872)
     const ending=s.path
     assert.ok(accept(s,'undo'))
     assert.equal(s.path,parent)
     assert.ok(readyToChoose(s))
     assert.ok(accept(s,action==='carry'?'turn':'carry'))
     assert.notEqual(s.path,ending)
-    next(s,2000)
-    assert.ok(accept(s,'reset'))
-    assert.equal(s.path,'')
+    next(s,openAt(s.path))
+    assert.equal(accept(s,'reset'),false)
+    assert.equal(hit(sdk,s,sdk.undo),'undo')
+    assert.equal(hit(sdk,s,sdk.level),'cancel')
     assert.ok(readyToChoose(s))
   }
   assert.deepEqual([...found],['它按的|加班','家属|不用称重','被包|拎下班','我有|家属证了'])
@@ -97,13 +98,13 @@ test('640 portrait combinations protect both characters, controls, text, and the
         const v=layout(w,h,{safeArea:{top,left:14,bottom:h-bottom,right:w-8},
           avoidAreas:[{left:w-right,top:h*.29,right:w,bottom:h-98}]})
         assert.equal(v.collided,false)
-        for(const r of [v.head,v.actors,v.tail,v.pin,v.fold,...v.badges,v.left,v.right,...v.buttons]) {
+        for(const r of [v.head,v.actors,v.tail,v.pin,v.fold,...v.badges,v.left,v.right,v.level,v.undo,v.single,...v.vouchers,...v.buttons]) {
           assert.ok(r.left>=v.safe.left-.001 && r.right<=v.safe.right+.001)
           assert.ok(r.top>=v.safe.top-.001 && r.bottom<=v.safe.bottom+.001)
           for (const b of v.blocks) assert.ok(r.right<b.left || r.bottom<b.top || r.top>b.bottom)
         }
         for(const r of [v.head,v.row,v.actors,v.tail]) assert.equal(r.x,v.cx)
-        for (const b of [v.left,v.right,v.pin,v.fold,...v.badges,...v.buttons]) {
+        for (const b of [v.left,v.right,v.pin,v.fold,...v.badges,v.level,v.undo,v.single,...v.vouchers,...v.buttons]) {
           assert.ok(b.w>=88 && b.h>=88,'a supplementary target shrank below 88 design units')
         }
         assert.ok(v.pin.bottom<v.left.top)
@@ -114,9 +115,25 @@ test('640 portrait combinations protect both characters, controls, text, and the
           assert.equal(hit(v,s,v.badges[1-i]),null)
         }
         assert.ok(v.left.right<v.right.left && v.right.bottom<v.row.top)
-        for(const path of Object.keys(frames)){
-          const s={path,age:2000}
-          for(const [i,button] of v.buttons.entries()) assert.equal(hit(v,s,button),rows[path.length][i])
+        for (const path of ['','a','b','aa','ab','ba','bb','baa','bab','baaa','babb','baaaa','baaab','baaaab']){
+          const s={path,age:4500}
+          const actions=options(path)
+          if (actions.length===1) {
+            assert.equal(hit(v,s,v.single),'red')
+            assert.equal(hit(v,s,v.vouchers[0]),null)
+            assert.equal(hit(v,s,v.vouchers[1]),'red')
+          } else {
+            for(const [i,button] of v.buttons.entries()) assert.equal(hit(v,s,button),actions[i])
+          }
+          if(path.length===2) {
+            assert.equal(hit(v,s,v.level),'cancel')
+            assert.equal(hit(v,s,v.undo),'undo')
+          }
+          if(path.length===4) {
+            assert.equal(hit(v,s,v.vouchers[0]),'mine')
+            assert.equal(hit(v,s,v.vouchers[1]),'red')
+            assert.equal(hit(v,s,{x:v.actors.x,y:v.vouchers[0].y}),null)
+          }
         }
         cases++
       }
@@ -137,9 +154,18 @@ test('the bell and the ticket catch stay on the simulation clock across skipped 
   tick(1); tick(600)
   accept(s,'carry')
   tick(500); tick(940); tick(500)
-  assert.deepEqual(heard,['clasp','bell','swish','gasp','pop','clasp'])
-  accept(s,'undo')
-  tick(2000); assert.equal(heard.length,6)
+  assert.deepEqual(heard,['clasp','bell','swish','gasp','click'])
+  tick(1000);assert.ok(accept(s,'undo'))
+  tick(2000);assert.equal(heard.length,5)
+  assert.ok(accept(s,'carry'));tick(5500)
+  assert.ok(accept(s,'trust'));tick(5500)
+  assert.ok(accept(s,'shut'));heard.length=0
+  tick(2489);assert.deepEqual(heard,['bounce','duvet'])
+  tick(370);tick(2);tick(4500)
+  assert.deepEqual(heard,['bounce','duvet','glide','pop','clasp'])
+  assert.ok(accept(s,'red'));tick(2689)
+  assert.equal(heard.at(-1),'swish')
+  tick(1);assert.equal(heard.at(-1),'clasp')
 })
 
 test('the satchel travels above the eyes, and the family pass opens at the chest',()=>{
@@ -197,8 +223,66 @@ test('production script uses packaged cues, has no user input or posting surface
     const file=(own.has(name)?'lift/sounds/':'foley/')+name+'.mp3'
     assert.ok((await stat(file)).size>64)
   }
-  const code=(await Promise.all(['index.html','main.js','episode.js','actors.js','story.js','stage.js','sound.js','speech.js']
+  const code=(await Promise.all(['index.html','main.js','episode.js','actors.js','story.js','doors.js','paint.js','paper.js','layout.js','stage.js','sound.js','speech.js']
     .map(p=>readFile('lift/'+p,'utf8')))).join('\n')
   assert.doesNotMatch(code,/\.clip\s*\(/,'no path clipping in the mobile canvas contract')
   assert.doesNotMatch(code,/<input|textarea|contenteditable|MediaRecorder|getUserMedia|FileReader|localStorage|\.loadArchive|\.saveArchive|fetch\(|https?:|\.enterDetail|\.postMessage/i)
+})
+
+test('32 walks retain both halves of the story, optional voucher and two replay scopes',()=>{
+  const walks=new Set()
+  for(const [first,status] of Object.entries({aa:'员工餐|一份',ab:'家属|也有份',ba:'行李|也管饭',bb:'家属餐|一份'}))
+    for(const [last,answer] of Object.entries({aa:'原单|退回',ab:'飞回|签字人',ba:'给领导|盖好',bb:'白总|醒了'}))
+      for (const extra of [false,true]) {
+        const s=start()
+        const path=first+last
+        const act=action=>{
+          assert.ok(accept(s,action),action)
+          assert.equal(s.age,0)
+          assert.ok(!readyToChoose(s))
+          assert.ok(!accept(s,action))
+          const delay=openAt(s.path)
+          next(s,delay-1)
+          for (const r of [...sdk.buttons,sdk.level,sdk.undo,...sdk.vouchers]) assert.equal(hit(sdk,s,r),null)
+          next(s,1)
+          assert.ok(readyToChoose(s))
+          next(s,120000)
+          assert.ok(beats[shot(s.path)]?.length)
+        }
+        act(first[0]==='a'?'kun':'bag')
+        act(first[1]==='a'?'carry':'turn')
+        assert.equal(s.path,first)
+        act(last[0]==='a'?'cancel':'trust')
+        assert.equal(caption(s).title,last[0]==='a'?'一楼|到了':'十八楼|到了')
+        act(last[1]==='a'?'shut':'open')
+        assert.equal(caption(s).title,answer)
+        assert.equal(s.path,path)
+        assert.deepEqual(options(s.path),['mine','red'])
+        if (extra) {
+          act('mine')
+          assert.equal(caption(s).title,status)
+          assert.ok(!accept(s,'mine'))
+          assert.deepEqual(options(s.path),['red'])
+        }
+        assert.ok(!finale(s.path))
+        act('red')
+        walks.add(s.path)
+        assert.equal(s.path,path+(extra?'ab':'b'))
+        assert.ok(finale(s.path))
+        assert.ok(!moving(s))
+        assert.equal(caption(s).title,'第二张|给谁的？')
+        assert.deepEqual(options(s.path),['reset','again'])
+        const other={...s}
+        assert.ok(accept(s,'again'))
+        assert.equal(s.path,first)
+        assert.ok(readyToChoose(s))
+        assert.ok(!accept(s,'red'))
+        act(last[0]==='a'?'trust':'cancel')
+        assert.notEqual(s.path[2],last[0])
+        assert.ok(accept(other,'reset'))
+        assert.equal(other.path,'')
+        assert.equal(other.age,0)
+        assert.equal(other.hint,false)
+      }
+  assert.equal(walks.size,32)
 })

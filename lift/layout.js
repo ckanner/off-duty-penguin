@@ -1,4 +1,4 @@
-import { rows, readyToChoose } from './story.js'
+import { options, readyToChoose, front } from './story.js'
 
 const clamp = (n,a,b) => Math.max(a,Math.min(n,b))
 const valid = r => r && [r.left,r.top,r.right,r.bottom].every(Number.isFinite)
@@ -51,7 +51,7 @@ export function layout(width,height,snapshot) {
   const end=Math.min(safe.bottom-6,h*.83)
   const top=Math.max(safe.top+4,Math.min(h*.157,end-900))
   const span=end-top
-  const tail=clamp(span*.136,81,136)
+  const tail=clamp(span*.136,94,136)
   const button=clamp(span*.104,90,106)
   const rail=end-tail-button
   v.head=strip(v,top,top+clamp(span*.213,126,219),644,294)
@@ -77,6 +77,11 @@ export function layout(width,height,snapshot) {
   v.pin=target(0,v.badgeY,206,182)
   v.fold=target(0,v.badgeY,256,104)
   v.badges=[target(-134,-76,166,148),target(134,-113,166,148)]
+  v.undo=rect(v.tail.x,v.tail.y,Math.min(v.tail.w,244),88)
+  v.single=rect(v.row.x,v.row.y,Math.min(v.row.w,326),button)
+  v.level=target(-188,-v.depth+80,142,111)
+  v.vouchers=[-1,1].map(sign=>target(sign*122,v.badgeY,226,144))
+  if (v.vouchers[0].right>=v.vouchers[1].left) v.collided=true
   if (v.pin.bottom>=v.left.top || v.left.right>=v.right.left) v.collided=true
   return v
 }
@@ -84,8 +89,13 @@ export function layout(width,height,snapshot) {
 export function hit(v,s,{x,y}) {
   if (v.collided || !readyToChoose(s) || !inside(v.safe,x,y) ||
       v.blocks.some(r=>inside(r,x,y))) return null
-  const button=v.buttons.findIndex(r=>inside(r,x,y))
-  if (button>=0) return rows[s.path.length][button]
+  const choices=options(s.path)
+  if (choices.length===1) {
+    if (inside(v.single,x,y)) return choices[0]
+  } else {
+    const button=v.buttons.findIndex(r=>inside(r,x,y))
+    if (button>=0) return choices[button]
+  }
   if (!s.path) {
     if (inside(v.pin,x,y)) return 'hint'
     if (inside(v.left,x,y)) return 'kun'
@@ -93,6 +103,12 @@ export function hit(v,s,{x,y}) {
   } else if (s.path.length===1) {
     const issued=v.badges[s.path==='b'?1:0]
     if (inside(issued,x,y) || inside(v.fold,x,y)) return 'turn'
+  } else if (s.path.length===2) {
+    if (inside(v.undo,x,y)) return 'undo'
+    if (inside(v.level,x,y)) return 'cancel'
+  } else if (s.path.length===4 || front(s.path)) {
+    if (inside(v.vouchers[1],x,y)) return 'red'
+    if (s.path.length===4 && inside(v.vouchers[0],x,y)) return 'mine'
   }
   return null
 }

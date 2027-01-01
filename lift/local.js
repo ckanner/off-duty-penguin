@@ -1,6 +1,6 @@
 // Standalone player only. The mobile build never imports this entry point.
 import { createEpisode } from './episode.js'
-import { rows, controls, frames } from './story.js'
+import { options, controls, caption, help } from './story.js'
 const canvas=document.getElementById('game')
 const start=performance.now()
 const media=JSON.parse(document.getElementById('stock').textContent)
@@ -10,16 +10,18 @@ function ready() {
 let current=''
 function observe(view,state,pressed,choice) {
   const {path,hint}=state
-  const next=[path,hint,pressed,choice].join(',')
+  const frame=caption(state)
+  const next=[path,hint,pressed,choice,frame.title].join(',')
   if (current===next) return
   current=next
   canvas.dataset.shot=path||'open'
   canvas.dataset.hint=String(hint)
   canvas.dataset.pressed=pressed||''
   canvas.dataset.choose=String(choice)
-  const line=frames[path].line
-  const options=rows[path.length].map(id=>controls[id]).join('或')
-  canvas.setAttribute('aria-label',line+(choice?options:''))
+  const line=hint?help:frame.line
+  const actions=options(path).map(id=>controls[id])
+  if (path.length===2) actions.push(controls.undo)
+  canvas.setAttribute('aria-label',frame.title.replace('|','')+'。'+line+(choice?actions.join('或'):''))
 }
 const episode=createEpisode(canvas,ready,p=>media[p],name=>new Audio(media['./assets/'+name+'.mp3']),observe)
 function resize() {

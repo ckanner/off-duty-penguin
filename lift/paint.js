@@ -107,10 +107,10 @@ export function painter(c,images,cuts) {
       }
     })
   }
-  function ticket(x,y,w,r) {
+  function ticket(x,y,w,r,label='餐券') {
     group(x,y,r,()=>{
       part('ticket',0,0,w)
-      word('餐券',-w*.02,0,w*.218,w*.65)
+      word(label,-w*.02,0,w*.218,w*.665)
     })
   }
   function knot(x,y,k) {

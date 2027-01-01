@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 import sharp from 'sharp'
 import { layout } from '../lift/layout.js'
 import { dialogueCheck } from './lift-dialogue.mjs'
-import { frames } from '../lift/story.js'
+import { frames, shot as keyOf, controls, options } from '../lift/story.js'
 
 const root='out/lift/review'
 const url=new URL('../out/lift/play.html',import.meta.url).href
@@ -24,13 +24,18 @@ try {
     page.on('request',r=>{if(!/^(file:|data:)/.test(r.url()))errors.push('External resource')})
     await page.addInitScript(withhold=>{
       const pending=[]
-      if(withhold) {
-        const Native=window.Image
-        window.Image=class extends Native {
-          set src(v) {pending.push(()=>{super.src=v})}
+      const Native=window.Image
+      window.sheets=[]
+      let assets
+      window.Image=class extends Native {
+        set src(v) {
+          assets??=JSON.parse(document.getElementById('stock').textContent)
+          window.sheets.push(Object.keys(assets).find(k=>assets[k]===v))
+          if(withhold) pending.push(()=>{super.src=v})
+          else super.src=v
         }
-        window.releaseImages=()=>pending.splice(0).forEach(load=>load())
       }
+      if(withhold) window.releaseImages=()=>pending.splice(0).forEach(load=>load())
       const nativePlay=HTMLMediaElement.prototype.play
       window.notes=[]
       HTMLMediaElement.prototype.play=function(){
@@ -62,6 +67,10 @@ try {
     await wait('open')
     if (!hold) await page.locator('canvas[data-finish]').waitFor()
     assert.equal(await attr('hint'),'false')
+    const base=await page.evaluate(()=>window.sheets)
+    const late=['./assets/duo.png','./assets/arrival.png','./assets/floors.jpg']
+    assert.ok(base.includes('./assets/lobby.jpg') && base.includes('./assets/cast.png'))
+    for(const file of late) assert.ok(!base.includes(file),'early decode '+file)
     await snap('open')
     const [x,y]=xy(v.buttons[0])
     await page.mouse.move(x,y); await page.mouse.down()
@@ -75,6 +84,7 @@ try {
     await tap(v.pin)
     assert.equal(await attr('hint'),'true')
     await snap('hint')
+    assert.deepEqual(await page.evaluate(()=>window.sheets),base)
     await tap(hold?v.buttons[1]:v.right)
     await tap(v.buttons[1])
     assert.equal(await attr('shot'),'b')
@@ -82,31 +92,54 @@ try {
     await wait('b')
     if (hold) assert.equal(await attr('finish'),null)
     await snap('b')
+    const decoded=await page.evaluate(()=>window.sheets)
+    assert.deepEqual([...decoded].sort(),[...base,...late].sort())
     await tap(v.buttons[0])
     await tap(v.buttons[0])
     assert.equal(await attr('shot'),'ba')
     await wait('ba')
     await snap('ba')
-    if(hold) {
+    const choose=async(point,path)=>{
+      await tap(point)
+      await wait(path)
+      const aria=await canvas.getAttribute('aria-label')
+      const record=path==='open'?'':path
+      const id=keyOf(record)
+      assert.ok(aria.includes(frames[id].title.replace('|','')),aria)
+      for(const id of options(record)) assert.ok(aria.includes(controls[id]),aria)
+      if (record && !snapshots.includes(root+'/'+tag+'-'+path+'.png')) await snap(path)
+    }
+    const [left,right]=v.buttons
+    const [mine,red]=v.vouchers
+    // The first ride sees the blanket and both vouchers. Even if decoding
+    // is withheld the visitor can finish, replay and change employees.
+    await choose(right,'bab')
+    await choose(left,'baba')
+    await choose(mine,'babaa')
+    await choose(hold?red:v.single,'babaab')
+    if (hold) {
       assert.equal(await attr('finish'),null)
       await page.evaluate(()=>window.releaseImages())
       await page.locator('canvas[data-finish]').waitFor()
-      assert.equal(await attr('shot'),'ba')
+      assert.equal(await attr('shot'),'babaab')
       await snap('restored')
     }
-    await tap(v.buttons[1]);await wait('b')
-    // Flipping the badge itself must have the same result as the right button.
-    await tap(hold?v.buttons[1]:{x:v.actors.x+134*v.scale,y:v.ground-113*v.scale})
-    await wait('bb')
-    await snap('bb')
-    await tap(v.buttons[0]);await wait('open')
-    await tap(hold?v.left:v.buttons[0]);await wait('a')
-    await snap('a')
-    await tap(v.buttons[0]);await wait('aa')
-    await snap('aa')
-    await tap(v.buttons[1]);await wait('a')
-    await tap(hold?v.pin:v.buttons[1]);await wait('ab')
-    await snap('ab')
+    await choose(right,'ba')
+    await choose(v.level,'baa')
+    await choose(right,'baab')
+    await choose(red,'baabb')
+    await choose(right,'ba')
+    await choose(v.undo,'b')
+    await choose(hold?right:v.badges[1],'bb')
+    await choose(left,'bba')
+    await choose(left,'bbaa')
+    await choose(left,'bbaaa')
+    await choose(v.single,'bbaaab')
+    await choose(left,'open')
+    await choose(hold?v.left:left,'a')
+    await choose(left,'aa')
+    await choose(v.undo,'a')
+    await choose(hold?v.pin:right,'ab')
     for (const [w,h] of [[360,640],[414,896],[width,height]]) {
       await page.setViewportSize({width:w,height:h})
       await page.waitForFunction(([w,h,d])=>{
@@ -115,7 +148,12 @@ try {
       },[w,h,dpr])
       assert.equal(await attr('shot'),'ab')
     }
-    await tap(v.buttons[0]);await wait('open')
+    await choose(right,'abb')
+    await choose(right,'abbb')
+    await choose(mine,'abbba')
+    await choose(red,'abbbab')
+    await choose(left,'open')
+    assert.deepEqual(await page.evaluate(()=>window.sheets),decoded,'A replay decoded images again')
     const timing=await page.evaluate(()=>{
       const c=document.querySelector('canvas')
       return {msFromScript:Number(c.dataset.ready),decoded:Number(c.dataset.finish),
@@ -129,17 +167,18 @@ try {
     assert.ok(timing.audio.every(x=>!x.error || ['NotAllowedError','AbortError'].includes(x.error)))
     assert.deepEqual(errors,[])
     await page.close()
-    const images=await Promise.all(snapshots.slice(0,8).map(async(file,i)=>({
+    const images=await Promise.all(snapshots.map(async(file,i)=>({
       input:await sharp(file).resize(230).png().toBuffer(),left:i%4*230,top:Math.floor(i/4)*Math.round(230*height/width)
     })))
-    await sharp({create:{width:920,height:2*Math.round(230*height/width),channels:3,background:'#0a1c24'}})
+    await sharp({create:{width:920,height:Math.ceil(snapshots.length/4)*Math.round(230*height/width),channels:3,background:'#0a1c24'}})
       .composite(images).jpeg({quality:88}).toFile(root+'/'+tag+'-sheet.jpg')
     const result={tag,width,height,dpr,heldImages:hold,msFromScript:timing.msFromScript,
-      decoded:timing.decoded,acceptedClips:played.length,shots:snapshots.length,endings:Object.keys(frames).filter(x=>x.length===2)}
+      openingDecoded:timing.decoded,baseSheets:base.length,laterSheets:late.length,acceptedClips:played.length,shots:snapshots.length,shotsSeen:snapshots.map(file=>file.slice(root.length+tag.length+2,-4))}
     console.log(JSON.stringify(result))
     return result
   }
-  for(const device of [[390,844,2,false],[320,568,1,false],[430,932,2,true]]) reports.push(await exercise(...device))
+  // Each context owns its clock, audio decoder, local document and screenshot names.
+  reports.push(...await Promise.all([[390,844,2,false],[320,568,1,false],[430,932,2,true]].map(device=>exercise(...device))))
   // Mouse clicks must use the letterboxed canvas coordinates. Sidebars are inert.
   const desktop=await browser.newPage({viewport:{width:1440,height:860},offline:true})
   await desktop.goto(url)

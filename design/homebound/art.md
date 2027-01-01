@@ -97,3 +97,14 @@ LOWER LEFT: The white seal with yellow bowtie and teal glasses asleep, successfu
 LOWER RIGHT: one simple dimensional folded cream paper airplane with a single thin vermilion ruling stripe folded across one wing. Pointed nose to the LEFT, three-quarter view, classic origami office stationery plane. No lettering.
 Each object centered within its own quadrant, entire, generous transparent gutters. No shadows on ground. No frames. No label, no symbols, no text. No background.
 ```
+
+### [floors.png](art/floors.png)　/　电梯停靠
+
+用内置 ImageGen 补绘的两张门后布景。参考 [第一季办公室](../season/plates/office.jpg)，左为一楼的雪夜和出租车，右为十八楼的台灯。动作和暖光门框由舞台层控制。
+
+```text
+Generate a SQUARE background plate with two equal-width portrait columns for the NEXT TWO sets of our ORIGINAL stop-motion puppet comedy. Exact borderless diptych, no line, no frame, no gaps. Reference 1 is a style and palette reference only. These are the two alternative places you see as the elevator doors part. Straight level front camera. Beautiful studio-lit tiny physical miniatures, warm gold and petrol blue, fine hand-worked texture, shallow depth of field, tactile bevels, wood and brass. Amber and deep navy. Very important in BOTH views: FLOOR begins halfway down the picture (horizon at y=50%), with softly reflecting empty wooden floor filling the entire bottom half below that, receding in perspective to the horizontal halfway line. We place our actors in post. Clearly readable silhouettes in the TOP HALF.
+LEFT COLUMN ONLY: Street level, a very cool twilight-blue lobby looking out through beautiful tall arched glass windowed brass-framed doors. Through the windows: snowy city street, glowing amber streetlights, a little yellow retro taxi in the distance with snow on its roof and lit headlights at the left. A touch of falling snow outside. No people, a little potted evergreen far right. A dark petrol blue top. Blue reflected twilight on the warm wooden entry floor.
+RIGHT COLUMN ONLY: cozy, lamp-lit, crowded and comedically overworked upstairs office at night. Big round warm working desk lamp over a low desk to the very right, tall irregular towers of ivory office paper tied with red string on both sides of the empty central space, vintage teal filing drawers and blinds with citylights behind. Golden tangerine lamp spill onto the wooden floor, shadows in deep teal. No chairs.
+Absolutely no characters, bags, letters, small symbols, no text, no signage or logos, no numbers anywhere, no elevator or lift doors framing the illustration, no UI. NO foreground items in lower half of either view.
+```
