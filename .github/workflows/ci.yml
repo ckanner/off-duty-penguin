@@ -87,7 +87,11 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - name: Exercise the elevator, all endings and withheld images
-        run: CHROMIUM="$(command -v google-chrome)" npm run lift:test
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          npm run lift:test
+          npm run lift:cover
+          node --check tools/lift-official.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lift-local-${{ github.sha }}
@@ -95,6 +99,9 @@ jobs:
             out/lift/play.html
             out/lift/review/*-sheet.jpg
             out/lift/review/offline.json
+            out/lift/review/desktop.png
+            out/lift/art/cover.png
+            out/lift/art/crop.png
           if-no-files-found: error
           retention-days: 14
 

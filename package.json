@@ -8,6 +8,8 @@
     "play": "node tools/play.mjs",
     "lift": "node tools/lift-build.mjs",
     "lift:test": "npm run lift && node tools/lift-test.mjs",
+    "lift:cover": "node tools/lift-cover.mjs",
+    "lift:candidate": "node tools/lift-official.mjs",
     "sample": "node tools/sample.mjs",
     "candidate": "node tools/official.mjs",
     "bench:local": "node tools/load.mjs",
