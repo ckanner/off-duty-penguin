@@ -2,13 +2,13 @@ import { singleTap } from '../game/tap.js'
 import { pointerToCanvasUV } from '../game/pointer-coordinates.js'
 import { layout, dimensions, hit } from './layout.js'
 import { start, accept, advance, beats, readyToChoose, moving, shot, openAt } from './story.js'
-import { files, cuts } from './atlas.js'
+import { files, cuts, decodeAt } from './atlas.js'
 import { painter } from './paint.js'
 import { paint } from './stage.js'
 import { orchestra } from './sound.js'
 
 // Each sheet can recover independently. A bad optional prop must not hold
-// back the whole cast. Later shots start decoding on the first assignment.
+// back the whole cast. Start each later batch one decision ahead.
 function pictures(resolve,names,apply) {
   return Promise.all(names.map(name=>new Promise((yes,no)=>{
     const image=new Image()
@@ -17,15 +17,14 @@ function pictures(resolve,names,apply) {
     image.src=resolve(files[name])
   })))
 }
-const later=['duo','arrival','floors']
-const opening=Object.keys(files).filter(name=>!later.includes(name))
+const batches=[0,1,2].map(beat=>Object.keys(files).filter(name=>decodeAt[name]===beat))
 
 export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe) {
   const c=canvas.getContext('2d')
   const s=start(),tap=singleTap(),audio=orchestra(createAudio)
   const images={}
   let v=null, pen=null, key='', active=false, disposed=false, sent=false
-  let animation=null, last=null, prepared=false
+  let animation=null, last=null, nextBatch=1
   function stopLoop() {
     if (animation!==null) cancelAnimationFrame(animation)
     animation=last=null
@@ -113,10 +112,9 @@ export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe)
       if (s.path.length===1) {
         audio.prime('clasp')
         audio.prime('bell')
-        if (!prepared) {
-          prepared=true
-          pictures(resolve,later,apply).catch(error=>console.warn('Using paper prop',error))
-        }
+      }
+      if (nextBatch<batches.length && s.path.length>=nextBatch) {
+        pictures(resolve,batches[nextBatch++],apply).catch(error=>console.warn('Using paper prop',error))
       }
       last=null
       draw()
@@ -145,7 +143,7 @@ export function createEpisode(canvas,ready,resolve=url=>url,createAudio,observe)
     images[name]=image
     if (animation===null) draw()
   }
-  const loaded=pictures(resolve,opening,apply).then(()=>{
+  const loaded=pictures(resolve,batches[0],apply).then(()=>{
     if (!disposed) draw()
   })
   audio.prime('swish')

@@ -9,7 +9,7 @@
 | 节点 | 范围与状态 |
 | --- | --- |
 | [#91 导演稿](https://github.com/ckanner/off-duty-penguin/issues/91) | [五幕设计与六张关键分镜](lift-directing.md)已通过 [PR #94](https://github.com/ckanner/off-duty-penguin/pull/94)。分开验证身份、退件和第二张餐券 |
-| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | [五幕可玩版](lift.md)接入两层布景、四种退件、四种券背、两句新广播。[测试计划](../qa/lift/README.md)随片更新 |
+| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | [PR #95](https://github.com/ckanner/off-duty-penguin/pull/95) 的[五幕可玩版](lift.md)接入两层布景、四种退件、四种券背、两句新广播。[测试计划](../qa/lift/README.md)随片更新 |
 | [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | [验收记录](lift-acceptance.md)待冻结。复核推荐流、独立详情、两种像素密度、静音及加载。上传和投稿单独决定 |
 
 ## M10　小困和电梯的对白

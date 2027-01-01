@@ -68,9 +68,9 @@ try {
     if (!hold) await page.locator('canvas[data-finish]').waitFor()
     assert.equal(await attr('hint'),'false')
     const base=await page.evaluate(()=>window.sheets)
-    const late=['./assets/duo.png','./assets/arrival.png','./assets/floors.jpg']
-    assert.ok(base.includes('./assets/lobby.jpg') && base.includes('./assets/cast.png'))
-    for(const file of late) assert.ok(!base.includes(file),'early decode '+file)
+    const issued=['./assets/duo.png','./assets/type1.png']
+    const late=['./assets/arrival.png','./assets/floors.jpg','./assets/type2.png']
+    assert.deepEqual([...base].sort(),['./assets/cast.png','./assets/lobby.jpg','./assets/type0.png'])
     await snap('open')
     const [x,y]=xy(v.buttons[0])
     await page.mouse.move(x,y); await page.mouse.down()
@@ -93,12 +93,14 @@ try {
     if (hold) assert.equal(await attr('finish'),null)
     await snap('b')
     const decoded=await page.evaluate(()=>window.sheets)
-    assert.deepEqual([...decoded].sort(),[...base,...late].sort())
+    assert.deepEqual([...decoded].sort(),[...base,...issued].sort())
     await tap(v.buttons[0])
     await tap(v.buttons[0])
     assert.equal(await attr('shot'),'ba')
     await wait('ba')
     await snap('ba')
+    const complete=[...base,...issued,...late].sort()
+    assert.deepEqual((await page.evaluate(()=>window.sheets)).sort(),complete)
     const choose=async(point,path)=>{
       await tap(point)
       await wait(path)
@@ -161,6 +163,7 @@ try {
     })
     assert.ok(timing.decoded>=timing.msFromScript)
     assert.equal(timing.domNodes,1)
+    assert.deepEqual((await page.evaluate(()=>window.sheets)).sort(),complete,'replay reloaded a sheet')
     const played=timing.audio.filter(x=>x.accepted)
     assert.equal(played.filter(x=>x.loop).length,1,'one accepted music loop')
     assert.ok(played.filter(x=>!x.loop).length>=18,'missing effects')
@@ -173,7 +176,7 @@ try {
     await sharp({create:{width:920,height:Math.ceil(snapshots.length/4)*Math.round(230*height/width),channels:3,background:'#0a1c24'}})
       .composite(images).jpeg({quality:88}).toFile(root+'/'+tag+'-sheet.jpg')
     const result={tag,width,height,dpr,heldImages:hold,msFromScript:timing.msFromScript,
-      openingDecoded:timing.decoded,baseSheets:base.length,laterSheets:late.length,acceptedClips:played.length,shots:snapshots.length,shotsSeen:snapshots.map(file=>file.slice(root.length+tag.length+2,-4))}
+      openingDecoded:timing.decoded,baseSheets:base.length,issuedSheets:issued.length,laterSheets:late.length,acceptedClips:played.length,shots:snapshots.length,shotsSeen:snapshots.map(file=>file.slice(root.length+tag.length+2,-4))}
     console.log(JSON.stringify(result))
     return result
   }

@@ -25,7 +25,7 @@ const source = {
   plane: ['homebound/art/overtime',669,740,568,339,185, 729,272],
   invite: ['homebound/art/acting',718,15,532,589,224, 728,390]
 }
-const png = {palette:true,colours:256,quality:98,dither:.36,effort:8}
+const png = {palette:true,colours:256,quality:98,dither:.36,effort:8,compressionLevel:9}
 const paper = '#fff5db', dark = '#3c200f', green = '#143835'
 async function typeset() {
   const labels = []
@@ -167,11 +167,23 @@ export async function drawSheets(dir) {
   cuts.lip=['arrival',left,top+184,w,h-184]
   const labels = await typeset()
   // Place high-contrast lettering in shelves, independent of device CJK fonts.
+  // Keep the first badge hand-off entirely on one small title sheet.
+  // The next sheet starts with the turn/carry responses, leaving later
+  // lettering and the two rooms cold until a viewer actually advances.
+  const phrases=keys=>keys.flatMap(k=>[frames[k].title,frames[k].line])
+  const initial=new Set([stamp,help,'员工','随身物品','背面还有字',...phrases(['','a','b']),
+    controls.kun,controls.bag,controls.carry,controls.turn,'可带一名家属','家属','18','1',
+    controls.cancel,controls.trust,controls.undo])
+  const reaction=new Set(phrases(['aa','ab','ba','bb']))
+  const phase=item=>initial.has(item.text)?0:reaction.has(item.text)?1:2
   const sheets=[]
-  for(const item of labels.sort((a,b)=>b.h-a.h || b.w-a.w)){
+  const decodeAt={lobby:0,cast:0,duo:1,arrival:2,floors:2}
+  let firstLater=0
+  for(const item of labels.sort((a,b)=>phase(a)-phase(b) || b.h-a.h || b.w-a.w)){
+    if (phase(item)>0 && !firstLater) firstLater=sheets.length
     if (item.w>1022) throw Error('Oversized caption '+item.text)
     let placed=false
-    for(let i=0;!placed;i++) {
+    for(let i=firstLater;!placed;i++) {
       const sheet=sheets[i]??={rows:[],items:[],height:0,width:0}
       let row=sheet.rows.find(row=>row.h>=item.h && row.x+item.w<=1023)
       if(!row && sheet.height+item.h+2<=1024){
@@ -180,6 +192,7 @@ export async function drawSheets(dir) {
         sheet.height+=item.h+2
       }
       if(!row)continue
+      decodeAt['type'+i]??=phase(item)
       sheet.items.push({input:Buffer.from(item.png,'base64'),left:row.x,top:row.y})
       cuts[item.text]=['type'+i,row.x,row.y,item.w,item.h,item.size]
       row.x+=item.w+2
@@ -188,5 +201,5 @@ export async function drawSheets(dir) {
     }
   }
   for(const [i,s] of sheets.entries()) await stock('type'+i,s.items,s.width,s.height,{...png,dither:0})
-  await writeFile(dir+'/atlas.js','export const files = '+JSON.stringify(files)+'\nexport const cuts = '+JSON.stringify(cuts)+'\n')
+  await writeFile(dir+'/atlas.js','export const files = '+JSON.stringify(files)+'\nexport const cuts = '+JSON.stringify(cuts)+'\nexport const decodeAt = '+JSON.stringify(decodeAt)+'\n')
 }

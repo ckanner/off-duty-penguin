@@ -2,7 +2,7 @@
 // cannot distinguish the different floors, returns and ticket backs.
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
-import { basename,join } from 'node:path'
+import { basename,dirname,join } from 'node:path'
 
 export const titles=['open','hint','a','b','aa','ab','ba','bb','one','eighteen',
   'hat','pilot','quilt','alarm','staff','guest','parcel','relative','secret']
@@ -36,10 +36,36 @@ export function match(want,seen,labels,marks,limit,gap) {
   return Math.round(one.diff*10)/10
 }
 
+export const backs=['staff','guest','parcel','relative']
+
+// The ticket moves three design units about its resting position (1.47
+// CSS pixels in this frame). Allow only vertical travel. The bow above
+// the ticket is small enough to disappear into a global error metric.
+function redPixels(rgb) {
+  assert.equal(rgb.length,78*64*3)
+  let total=0
+  for (let y=4;y<16;y++) for(let x=55;x<78;x++) {
+    const i=3*(y*78+x)
+    if (rgb[i]>145 && rgb[i]>1.8*rgb[i+1] && rgb[i]>2*rgb[i+2]) total++
+  }
+  return total
+}
+export function checkRibbon(expected,crops) {
+  assert.equal(crops.length,5)
+  const ranked=crops.map((rgb,i)=>({rgb,offset:i-2,error:distance(expected,rgb)}))
+  const best=ranked.sort((a,b)=>a.error-b.error)[0]
+  assert.ok(best.error<9,'Missing red voucher')
+  const bow=redPixels(best.rgb)
+  const target=redPixels(expected)
+  assert.ok(target>55 && bow>target*.72 && bow<target*1.4,'Missing or obscured red bow')
+  return {tickets:Math.round(best.error*10)/10,bow,offset:best.offset}
+}
+
 export async function inspectFrames(fixture,dir,result,route) {
   const expectations=routes[route]
   const text=await Promise.all(titles.map((_,i)=>pixels(fixture,0,i*82,326,82)))
   const characters=await Promise.all(poses.map((_,i)=>pixels(fixture,326,i*165,172,165)))
+  const meals=await Promise.all(backs.map((_,i)=>pixels(join(dirname(fixture),'backs.png'),0,i*30,80,30)))
   const proof=[]
   for(const run of result.selftest.pixel_ratio_runs){
     const d=run.device_pixel_ratio
@@ -72,9 +98,12 @@ export async function inspectFrames(fixture,dir,result,route) {
           // The cord and voucher are above the actors. Check them separately
           // so a missing second ticket cannot hide in a good overall pose.
           const expected=await pixels(fixture,326+88,poses.indexOf(role)*165,78,64)
-          const seen=await area(198,248,117,96,78,64)
-          record.tickets=Math.round(distance(seen,expected)*10)/10
-          assert.ok(record.tickets<9,'Missing red voucher')
+          const crops=await Promise.all([-2,-1,0,1,2].map(dy=>area(198,248+dy,117,96,78,64)))
+          Object.assign(record,checkRibbon(expected,crops))
+          if (role==='single') {
+            const meal=await area(95,280,80,30,80,30)
+            record.meal=match(id,meal,backs,meals,9,6)
+          }
         }
       }
       proof.push(record)
