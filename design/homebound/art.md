@@ -2,7 +2,7 @@
 
 [分镜试演说明](README.md)　·　[导演稿](../../docs/homebound.md)　·　[封面并排看](../../docs/homebound-boards.jpg)
 
-六张原画均用内置 ImageGen 制作。角色用本项目的模型图做参考。所有字、动词、工牌文字、票孔、光斑与红线结在 [stage.js](stage.js) 中单独绘制，便于微调。上色、打光方向和背景材质以第一季为参照。原画保留备选物件，分镜只取部分裁片。下方逐张附原始提示词，包含设计要求，实际产物以链接内的图为准。
+六张初版原画均用内置 ImageGen 制作。角色用本项目的模型图做参考。所有字、动词、工牌文字、票孔、光斑与红线结在 [stage.js](stage.js) 中单独绘制，便于微调。上色、打光方向和背景材质以第一季为参照。原画保留备选物件，分镜只取部分裁片。下方逐张附原始提示词，包含设计要求，实际产物以链接内的图为准。
 
 | 原画 | 功能和来源 |
 | --- | --- |
@@ -83,4 +83,17 @@ LOWER RIGHT ONLY: a pair of the seal's round shiny dark peacock green glasses (t
 Make the next two EMPTY SET plates for this original hand-built miniature office comedy about coming home. Exactly square image. Just as in reference 1, a DIPTYCH split exactly in half, no gap, no divider, two full-height independent portrait sets with dark quiet space in the top half for dialogue. NO figures/animals/people/words, NO UI, no letters or logos. Important to preserve the same exact design language, small-scale soft bevels, teal and amber cinematic look, imperfect handmade textures. Camera frontal at the eye level of a very small puppet.
 LEFT HALF: use the RIGHT half with the same teal door from reference 1 as your EDIT target. Maintain that composition, wood scale, brass, orange tree, window and red lantern, except the same door has just cracked OPEN a hand-width on its right side. There is a glowing vertical slit of welcoming amber light spilling out across the wood, soft dust motes, front-door edge with brass handle. This is a tender moment. A low flat woven circle welcome mat. Make the floor-wall line 64% down. No person at the door.
 RIGHT HALF: this is the FINAL SHOT edit of the teal apartment living room in reference 2, same locked-off framing and window proportions. Leave the stage empty for us to add the original couch later, with the same amber lamp, dark teal curtains, large window, ochre round rug and warm wooden floor. Through the glass in the night-blue sky above the tiny bokeh town, add only two delicate small bursts of pale gold New Year's fireworks on the left and right at mid height, with central portion kept dark teal for the actors. Make it intimate and precious. NO furniture or people or objects anywhere on either floor. Do not include the red curtain from the other half of reference 1 anywhere.
+```
+
+### [overtime.png](art/overtime.png)　/　第二话补拍
+
+[五幕分镜](../../docs/lift-directing.md)的四幅新原画用内置 ImageGen 制作，以 [公文包](../exports/props.png)、[小困](../raw/characters.png)、[白总](../season/plates/bai.png)为角色参考。左上包口打开，右上小困起疑，左下加班单当被子，右下纸飞机。原图为透明 PNG，仅在制作时裁片，成片保留各自的动作和阴影。
+
+```text
+Character design extension to the original miniature puppet film. One SQUARE sprite atlas, an exact 2 by 2 grid with four isolated subjects at the centers of the four quadrants. Transparent alpha everywhere outside the subjects. The vertical and horizontal bands across the middle 6 percent and entire outer 3 percent MUST be completely transparent, no crossing, clipping or touching. Use reference 1 ONLY for the small chestnut leather briefcase in its top right cell, reference 2 ONLY for the felt penguin, reference 3 ONLY for the white seal with round teal glasses and yellow bowtie. Precisely preserve leather colour and stitching, short proportions, felt tuft, highlights, warm plush finish, amber lighting and subtle turquoise rim.
+UPPER LEFT: The exact chestnut briefcase, alone, seen straight from the front at a very slight downward angle. Its lid is flipped fully UP and away, exposing its empty dark burgundy lined interior and the brass lock plate on the front body. Case bottom stands square, opening clearly visible, no contents, no arms, absolutely NO face or eyes. Body shape and width match the reference.
+UPPER RIGHT: the same plump navy penguin employee with a red felt tie with a single gold stripe, seated, three-quarter view facing RIGHT of the canvas, one eyebrow raised, orange beak just slightly open as if asking an incredulous question, one flipper scratching his tuft, his gaze tilted slightly down toward the right. Include both orange feet. No props.
+LOWER LEFT: The white seal with yellow bowtie and teal glasses asleep, successfully tucked under an ivory paper office document like a tiny blanket, the lower rim of his body and flippers peeking out. The paper has a little curl and a simple red rule, absolutely no writing. A tiny satisfied smile.
+LOWER RIGHT: one simple dimensional folded cream paper airplane with a single thin vermilion ruling stripe folded across one wing. Pointed nose to the LEFT, three-quarter view, classic origami office stationery plane. No lettering.
+Each object centered within its own quadrant, entire, generous transparent gutters. No shadows on ground. No frames. No label, no symbols, no text. No background.
 ```

@@ -2,6 +2,16 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## M11　我的包转正了 · 第二张餐券
+
+[里程碑](https://github.com/ckanner/off-duty-penguin/milestone/17)　·　保留首作和第二话的工牌开场。先审分镜，再制片，锁定候选后做平台验收。
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| [#91 导演稿](https://github.com/ckanner/off-duty-penguin/issues/91) | [五幕设计与六张关键分镜](lift-directing.md)已成稿。分开验证三件事，身份、退件和第二张餐券 |
+| [#92 制作](https://github.com/ckanner/off-duty-penguin/issues/92) | 待接入。声音、原画和动作可并行制作。故事状态先于整合和复演 |
+| [#93 同包验收](https://github.com/ckanner/off-duty-penguin/issues/93) | 待冻结。复核推荐流、独立详情、两种像素密度、静音及加载。上传和投稿单独决定 |
+
 ## M10　小困和电梯的对白
 
 [里程碑](https://github.com/ckanner/off-duty-penguin/milestone/16) · [任务 #89](https://github.com/ckanner/off-duty-penguin/issues/89) · [PR #90](https://github.com/ckanner/off-duty-penguin/pull/90)
