@@ -39,7 +39,6 @@ async function typeset() {
   set('餐券',44,'#822b17')
   set('18',54,dark)
   set('1',54,green)
-  set('只有一个名额',50,paper,'sub')
   const fonts=await Promise.all(['cast','ticket'].map(async name =>
     (await readFile('design/homebound/'+name+'.woff2')).toString('base64')))
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

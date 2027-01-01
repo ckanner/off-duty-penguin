@@ -67,9 +67,17 @@ export function layout(width,height,snapshot) {
   v.ground=a.bottom-Math.max(0,a.h-574*k)*.28
   v.depth=(v.ground-a.top)/k
   v.badgeY=-.5*(v.depth+291)
-  v.left=rect(a.x-134*k,v.ground-144*k,263*k,294*k)
-  v.right=rect(a.x+134*k,v.ground-128*k,252*k,262*k)
-  v.pin=rect(a.x,v.ground+v.badgeY*k,206*k,182*k)
+  function target(x,y,width,height) {
+    const w=Math.max(88,width*k),h=Math.max(88,height*k)
+    return rect(clamp(a.x+x*k,a.left+w/2,a.right-w/2),
+      clamp(v.ground+y*k,a.top+h/2,a.bottom-h/2),w,h)
+  }
+  v.left=target(-134,-144,263,294)
+  v.right=target(134,-128,252,262)
+  v.pin=target(0,v.badgeY,206,182)
+  v.fold=target(0,v.badgeY,256,104)
+  v.badges=[target(-134,-76,166,148),target(134,-113,166,148)]
+  if (v.pin.bottom>=v.left.top || v.left.right>=v.right.left) v.collided=true
   return v
 }
 
@@ -78,17 +86,13 @@ export function hit(v,s,{x,y}) {
       v.blocks.some(r=>inside(r,x,y))) return null
   const button=v.buttons.findIndex(r=>inside(r,x,y))
   if (button>=0) return rows[s.path.length][button]
-  const xx=(x-v.actors.x)/v.scale, yy=(y-v.ground)/v.scale
   if (!s.path) {
     if (inside(v.pin,x,y)) return 'hint'
     if (inside(v.left,x,y)) return 'kun'
     if (inside(v.right,x,y)) return 'bag'
   } else if (s.path.length===1) {
-    const bx=s.path==='b' ? 134 : -134
-    const by=s.path==='b' ? -113 : -76
-    // The card and its folded corner mean the same thing as the second CTA.
-    if ((Math.abs(xx-bx)<83 && Math.abs(yy-by)<74) ||
-        (Math.abs(xx)<128 && Math.abs(yy-v.badgeY)<52)) return 'turn'
+    const issued=v.badges[s.path==='b'?1:0]
+    if (inside(issued,x,y) || inside(v.fold,x,y)) return 'turn'
   }
   return null
 }

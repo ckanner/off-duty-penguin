@@ -1,4 +1,4 @@
-import { frames, caption, help, rows, controls, stamp, trace, openAt } from './story.js'
+import { caption, help, rows, controls, stamp, trace, openAt } from './story.js'
 import { u, ease, out, arc, blend } from './paint.js'
 import { actors } from './actors.js'
 
@@ -125,16 +125,4 @@ export function paint(p,v,s,pressed) {
   actors(p,v,s,pressed)
   if (s.path.length===2) vouchers(p,v,s)
   buttons(p,v,s,pressed)
-}
-
-export function cover(p) {
-  const {word,tag,shadow}=p
-  lobby(p,{w:720,h:1280,head:{top:192},ground:1035,scale:1})
-  word(stamp,360,196,26,520)
-  word(frames.b.title,360,311,101,657,-.045)
-  word('只有一个名额',360,423,43,544)
-  shadow(358,1058,120)
-  p.part('lifted',355,748,276,-.07)
-  tag('员工',546,573,115,.106,'#abe4c5')
-  tag('随身物品',143,842,194,-.1)
 }

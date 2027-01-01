@@ -97,13 +97,22 @@ test('640 portrait combinations protect both characters, controls, text, and the
         const v=layout(w,h,{safeArea:{top,left:14,bottom:h-bottom,right:w-8},
           avoidAreas:[{left:w-right,top:h*.29,right:w,bottom:h-98}]})
         assert.equal(v.collided,false)
-        for(const r of [v.head,v.actors,v.tail,v.pin,v.left,v.right,...v.buttons]) {
+        for(const r of [v.head,v.actors,v.tail,v.pin,v.fold,...v.badges,v.left,v.right,...v.buttons]) {
           assert.ok(r.left>=v.safe.left-.001 && r.right<=v.safe.right+.001)
           assert.ok(r.top>=v.safe.top-.001 && r.bottom<=v.safe.bottom+.001)
           for (const b of v.blocks) assert.ok(r.right<b.left || r.bottom<b.top || r.top>b.bottom)
         }
         for(const r of [v.head,v.row,v.actors,v.tail]) assert.equal(r.x,v.cx)
-        assert.ok(v.buttons.every(b=>b.w>=88 && b.h>=88))
+        for (const b of [v.left,v.right,v.pin,v.fold,...v.badges,...v.buttons]) {
+          assert.ok(b.w>=88 && b.h>=88,'a supplementary target shrank below 88 design units')
+        }
+        assert.ok(v.pin.bottom<v.left.top)
+        for(const [i,path] of ['a','b'].entries()) {
+          const s={age:2000,path}
+          assert.equal(hit(v,s,v.fold),'turn')
+          assert.equal(hit(v,s,v.badges[i]),'turn')
+          assert.equal(hit(v,s,v.badges[1-i]),null)
+        }
         assert.ok(v.left.right<v.right.left && v.right.bottom<v.row.top)
         for(const path of Object.keys(frames)){
           const s={path,age:2000}
