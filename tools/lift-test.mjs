@@ -5,6 +5,7 @@ import { mkdir,writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import sharp from 'sharp'
 import { layout } from '../lift/layout.js'
+import { dialogueCheck } from './lift-dialogue.mjs'
 import { frames } from '../lift/story.js'
 
 const root='out/lift/review'
@@ -153,5 +154,6 @@ try {
   await desktop.locator('canvas[data-shot="ba"][data-choose="true"]').waitFor({timeout:4000})
   await desktop.screenshot({path:root+'/desktop.png'})
   await desktop.close()
+  await dialogueCheck(browser,url,root)
   await writeFile(root+'/offline.json',JSON.stringify(reports,null,2)+'\n')
 } finally {await browser.close()}

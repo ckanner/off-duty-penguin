@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { actors } from '../lift/actors.js'
 import { layout, hit, dimensions } from '../lift/layout.js'
 import { start, accept, advance, caption, frames, rows, readyToChoose, openAt } from '../lift/story.js'
-import { clips, orchestra } from '../lift/sound.js'
+import { clips, lines, orchestra } from '../lift/sound.js'
 import { singleTap } from '../game/tap.js'
 import { detailArea } from '../game/scenes/detail.js'
 
@@ -192,11 +192,12 @@ test('the score ducks for cues, pauses on interruptions, never stacks on return 
 })
 
 test('production script uses packaged cues, has no user input or posting surface',async()=>{
+  const own=new Set(['lobby','bell',...Object.values(lines)])
   for(const name of Object.keys(clips)) {
-    const file=(name==='bell'||name==='lobby'?'lift/sounds/':'foley/')+name+'.mp3'
+    const file=(own.has(name)?'lift/sounds/':'foley/')+name+'.mp3'
     assert.ok((await stat(file)).size>64)
   }
-  const code=(await Promise.all(['index.html','main.js','episode.js','actors.js','story.js','stage.js','sound.js']
+  const code=(await Promise.all(['index.html','main.js','episode.js','actors.js','story.js','stage.js','sound.js','speech.js']
     .map(p=>readFile('lift/'+p,'utf8')))).join('\n')
   assert.doesNotMatch(code,/\.clip\s*\(/,'no path clipping in the mobile canvas contract')
   assert.doesNotMatch(code,/<input|textarea|contenteditable|MediaRecorder|getUserMedia|FileReader|localStorage|\.loadArchive|\.saveArchive|fetch\(|https?:|\.enterDetail|\.postMessage/i)

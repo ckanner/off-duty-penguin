@@ -99,6 +99,7 @@ jobs:
             out/lift/play.html
             out/lift/review/*-sheet.jpg
             out/lift/review/offline.json
+            out/lift/review/dialogue.json
             out/lift/review/desktop.png
             out/lift/art/cover.png
             out/lift/art/crop.png

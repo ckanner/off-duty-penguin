@@ -8,7 +8,7 @@
 
 ## 第 02 话 · 我的包转正了
 
-[第二条独立作品的试玩与制作说明](docs/lift.md) · [官方包和启动时间](docs/lift-acceptance.md) · 在仓库中运行 `npm run lift`，打开 `out/lift/play.html`。先点公文包，再点「照章拎」。回头翻一下工牌，你会看到另一条规定。
+[第二条独立作品的试玩与制作说明](docs/lift.md) · [官方包和启动时间](docs/lift-acceptance.md) · 在仓库中运行 `npm run lift`，打开 `out/lift/play.html`。打开声音，先点公文包，听听电梯把谁叫作「随身物品」。再点「照章拎」，回头翻一下工牌。
 
 ## 续作设计 · 下班请带好随身物品
 

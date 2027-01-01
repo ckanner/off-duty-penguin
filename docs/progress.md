@@ -2,6 +2,16 @@
 
 表中是代码和文档的交付节点。PR 合并由 GitHub 在合并时自动关闭关联任务，当前状态见[任务列表](https://github.com/ckanner/off-duty-penguin/issues?q=is%3Aissue)和[里程碑](https://github.com/ckanner/off-duty-penguin/milestones?state=all)。每轮在 PR 内记录作者自审、修订与验证，未声称外部审查。
 
+## M10　小困和电梯的对白
+
+[里程碑](https://github.com/ckanner/off-duty-penguin/milestone/16) · [任务 #89](https://github.com/ckanner/off-duty-penguin/issues/89) · [PR #90](https://github.com/ckanner/off-duty-penguin/pull/90)
+
+| 节点 | 范围与状态 |
+| --- | --- |
+| 声音演出 | [配音分镜](lift.md)。四句普通话电梯播报，小困留给动作和字幕。公文包保留金扣。首作未改 |
+| 播放与复核 | 本机通过。点按、快选、重听、切后台和播放失败已复核。音频与动作共用场景时钟。两段离线试玩回听完成 |
+| 冻结包 | [新版验收](lift-acceptance.md)通过。双档 34 次点按，另测详情冷开。新旧版各启动 8 次，均为电脑测量。真机、上传和投稿另记 |
+
 ## M9　我的包转正了
 
 [里程碑](https://github.com/ckanner/off-duty-penguin/milestone/15)　·　首作的公开版本保持原状。先交付第二条的独立玩法，再冻结同一版 ZIP 走官方验收。
@@ -9,7 +19,7 @@
 | 节点 | 范围与状态 |
 | --- | --- |
 | [M9.1](https://github.com/ckanner/off-duty-penguin/issues/85) | [可玩版](lift.md)。两次选择、四个收尾、双餐券、两级重玩。三组离线触控验收，覆盖图片延迟与恢复。[PR #87](https://github.com/ckanner/off-duty-penguin/pull/87) 通过 CI 并已合并 |
-| [M9.2](https://github.com/ckanner/off-duty-penguin/issues/86) | [固定包验收](lift-acceptance.md) 和 [四个结局](lift-results.jpg)。双密度 34 次点按、详情冷开、8 次启动、桌面触点与封面裁切已复核。本机通过，真机与投稿另记 |
+| [M9.2](https://github.com/ckanner/off-duty-penguin/issues/86) | [原版记录](lift-startup.csv) 和 [配音版复验](lift-acceptance.md)。双密度 34 次点按、详情冷开、8 次启动、桌面触点与封面裁切已复核。本机通过，真机与投稿另记 |
 
 ## M8　下班请带好随身物品
 

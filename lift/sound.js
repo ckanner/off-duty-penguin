@@ -1,7 +1,17 @@
 import { roomScore } from '../game/score.js'
+import { speech } from './speech.js'
+
+// Only the chosen line is prepared, and only after the user taps.
+export const lines = {
+  hint:'pa-limit', a:'pa-staff', b:'pa-item', ab:'pa-family', bb:'pa-family'
+}
 
 // Static URLs are intentional. The mobile packer must see every clip.
 export const clips = {
+  'pa-limit':  () => new Audio('./assets/pa-limit.mp3'),
+  'pa-staff':  () => new Audio('./assets/pa-staff.mp3'),
+  'pa-item':   () => new Audio('./assets/pa-item.mp3'),
+  'pa-family': () => new Audio('./assets/pa-family.mp3'),
   lobby:  () => new Audio('./assets/lobby.mp3'),
   bell:   () => new Audio('./assets/bell.mp3'),
   swish:  () => new Audio('./assets/swish.mp3'),
@@ -30,7 +40,16 @@ export function orchestra(create = id => clips[id]()) {
     } catch (error) { bank.set(id,null); console.warn('Missing cue', id, error) }
     return bank.get(id)
   }
-  function stop() {
+  const voice=speech(prime,score.duck)
+  function cut(path) {
+    // Cut foley on each edit, but let the PA finish over a fast second tap.
+    // Undo and reset, like leaving the scene, discard every previous line.
+    if (!path || disposed || !visible || interrupted) voice.cancel()
+    else if (path==='hint') {
+      if (!voice.busy()) voice.cue(lines.hint,0)
+    } else if (lines[path]) {
+      voice.cue(lines[path],path.length===1 ? 615 : 920)
+    }
     for (const clip of playing) {
       rewind.add(clip)
       try { clip.pause() } catch (error) { console.warn('Cue pause', error) }
@@ -43,6 +62,9 @@ export function orchestra(create = id => clips[id]()) {
     if (!clip) return
     try {
       if (rewind.delete(clip) || playing.has(clip)) clip.currentTime = 0
+      // The brass bell rings into the announcement. Give the spoken
+      // consonants room over the ticket pops and the landing sound.
+      clip.volume=voice.speaking() ? .5 : id==='bell' ? .62 : 1
       playing.add(clip)
       const result = clip.play()
       score.duck()
@@ -53,23 +75,28 @@ export function orchestra(create = id => clips[id]()) {
       })
     } catch (error) { console.warn('Cannot play', id, error) }
   }
+  function step(dt) {
+    voice.step(dt)
+    if (!voice.speaking()) score.step(dt)
+  }
+  const mixing=()=>voice.busy() || score.mixing()
   function show(value) {
     visible = value
-    if (!value) stop()
+    if (!value) cut()
     score.show(value)
   }
   function interrupt(value) {
     interrupted = value
-    if (value) stop()
+    if (value) cut()
     score.interrupt(value)
   }
   function destroy() {
     disposed = true
-    stop()
+    cut()
     for (const clip of bank.values()) if (clip) clip.onended = null
     bank.clear()
     rewind.clear()
     score.destroy()
   }
-  return { show, interrupt, destroy, stop, play, prime, gesture:score.gesture, step:score.step }
+  return { show, interrupt, destroy, cut, play, prime, gesture:score.gesture, step, mixing }
 }
